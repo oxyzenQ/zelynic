@@ -104,7 +104,9 @@ One honest note GitHub owns: its default-notes pointer chose
 own previous-release heuristic on a repo whose versions crossed a
 major boundary. That is exactly the trade the owner accepted: the
 default page means GitHub's quirks come with it, and no custom
-logic exists to fight them.
+logic exists to fight them. (Investigated and verdicted in
+section 7: GitHub's heuristic misfire, healed on this release with
+GitHub's own pinned-base endpoint.)
 
 A green run with an asset-less or custom-styled page would be a
 gimmick by the house definition — the API assertions in step 4 are
@@ -117,6 +119,51 @@ in the shape the validate job already enforces, and the release page
 renders GitHub's default style with the standard "What's Changed"
 list — the pre-release lane (`v80.5.0-simple.1`) exists precisely so
 the first real release finds the machinery already proven end to end.
+
+## 7. The compare-base verdict (the v2.7.0 mystery, investigated)
+
+The proof release's auto-generated notes compared against `v2.7.0` —
+a June 2026 release — instead of anything recent. The owner flagged
+it; the investigation, with evidence:
+
+- The 49-release dump (`created_at`, `prerelease`, `published_at`)
+  shows `v2.7.0` is nothing the rules predict: not the semver
+  previous (`v80.5.0-dragon.3`), not the previous stable
+  (`v80.4.0`), not the oldest (`v2.0.0-stable-snapshot`), not the
+  latest-stable pointer (`v80.4.0`).
+- GitHub staff on the known-issue thread
+  ([community discussion 5975](https://github.com/orgs/community/discussions/5975))
+  state the algorithm "looks for previous valid semver associated
+  with a release" and — the key design fact — **"does not look at
+  RCs as a previous release"**: pre-releases are never base
+  candidates, by design, so `dragon.3` could never have been picked.
+  The exact algorithm is undocumented
+  ([community discussion 149281](https://github.com/orgs/community/discussions/149281)),
+  and the same thread records the bug class the owner hit: the
+  generator "picks a much older release", with reported root causes
+  from semver-parse quirks to naming-format changes and multi-tag
+  commits (this repo has 99 tags and June-era releases named
+  `Zelynic v2.7.0`, a different format from today's bare-tag style).
+- **Verdict: GitHub's heuristic misfire, not a pipeline bug.** By
+  GitHub's own stated rule the base should have been `v80.4.0`;
+  the pick broke even that. The pipeline only asserted
+  `generate_release_notes: true` — the base choice is entirely
+  GitHub's engine. This is the accepted trade of the default page,
+  and it is the owner's call to keep accepting it.
+
+**The official remedy, demonstrated — zero custom logic back:** the
+REST endpoint `POST /releases/generate-notes` runs GitHub's own
+generator with an explicitly pinned base. Called with
+`previous_tag_name: v80.5.0-dragon.3`, it produced the same
+default-shape body with the correct compare
+(`v80.5.0-dragon.3...v80.5.0-simple.1`), and that body was PATCHed
+onto the proof release (notes stay editable on an immutable release;
+`isPrerelease` and asset immutability untouched) and verified via
+GET. The standing playbook for every future release: if the
+auto-notes base looks wrong, open the release, pick the right
+"Previous tag" in the notes editor (GitHub's own dropdown, available
+to all customers since Oct 2022), or one PATCH with the pinned base
+— seconds, no code, no machinery.
 
 <!-- ZELYNIC-DISCLAIMER -->
 <!--
