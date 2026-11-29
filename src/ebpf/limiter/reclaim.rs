@@ -96,8 +96,9 @@ fn census_orphans(
 
 /// Verbose trace line for one census family's orphan sweep
 /// (NIGHT-hunt-34): pure formatting so the wording is unit-pinned
-/// beside its siblings.
-fn census_sweep_trace_line(map_name: &str, reclaimed: usize) -> String {
+/// beside its siblings. `pub(super)` for the ledger's own sweep leg
+/// (policy_label.rs) — the same line format, one family over.
+pub(super) fn census_sweep_trace_line(map_name: &str, reclaimed: usize) -> String {
     format!(
         "[limiter] {map_name}: reclaimed {reclaimed} orphaned {} — no policy row names it, \
          slot returned to the census budget",
@@ -243,6 +244,16 @@ impl super::Limiter {
                 Ok(true) => reclaimed += 1,
                 Ok(false) => {}
                 Err(e) => failures.push(format!("window: {e}")),
+            }
+            // night-focus-4 (W4): the policy-name row rides the row's
+            // death — the same census-bounded gate the window rides
+            // (the ledger's own doc carries the lifecycle law). The
+            // pin-only lane stands apart from with_u32_map by design:
+            // the ledger is not in the object.
+            match super::policy_label::remove_row(cgroup_id) {
+                Ok(true) => reclaimed += 1,
+                Ok(false) => {}
+                Err(e) => failures.push(format!("policy label: {e}")),
             }
         }
 
@@ -410,6 +421,11 @@ impl super::Limiter {
             &dl_live,
             &ul_live,
         );
+        // night-focus-4 (W4): the policy-name ledger joins the
+        // census-bounded sweep — every row rides a policy row's root,
+        // the same law the window family holds. Its lane is its own
+        // (pin-only; the ledger is not in the object).
+        reclaimed += super::policy_label::sweep_orphans(&dl_live, &ul_live);
         reclaimed
     }
 

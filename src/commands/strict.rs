@@ -216,6 +216,13 @@ fn handle_strict_single(
             during_spec.as_ref(),
         )?;
         resolved_ids = ids;
+        // night-focus-4 (W4): the row carries the operator's word —
+        // the matched-name law end to end (status, the depth report
+        // and the JSON documents read the ledger back). Best-effort:
+        // a failed ledger write warns and never fails the apply.
+        if let Target::ProcessName(word) = &target {
+            crate::ebpf::limiter::policy_label::write_rows(&resolved_ids, word);
+        }
         if applied == 0 {
             // NIGHT-dinner-11: the no-match hard error — branded red
             // block + exit 1 (see commands::target_no_match_error), so

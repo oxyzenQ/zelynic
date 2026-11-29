@@ -2622,7 +2622,7 @@ one table, script-facing):
 | `watchdog` | `"enforcing"` \| `"active"` \| `"expired"` | the BPF auto-expiry deadline's state: `enforcing` when no deadline is armed (limits without `--during` never expire), `active` while the deadline is in the future, `expired` once it passed |
 | `active_limits` | number | how many limit ROWS follow (one per policed cgroup — a cgroup with both directions policed is still one row) |
 | `limits[].cgroup_id` | number | the cgroup v2 id the policy is pinned to |
-| `limits[].label` | string | the resolved identity, majority vote over the live processes inside the cgroup (`cg:89976 (brave)`) |
+| `limits[].label` | string | the resolved identity (`cg:89976 (brave)`): the name the apply confirmed (`sudo zelynic strict sleep 1mb` pins the word `sleep`, the policy-name ledger) when the row was born from a typed process name, otherwise the walk's majority vote over the live processes inside the cgroup — and the `(no live member)` marker when the walk vouches for nobody |
 | `limits[].download_bytes_per_sec` / `upload_bytes_per_sec` | number \| `null` | the enforced rate per direction, in BYTES per second (the name spells the unit — a `_bps` reading, bits, would mislead by a factor of 8); `null` when that direction is unlimited (never a fabricated zero) |
 | `limits[].download_per_socket` / `upload_per_socket` | boolean | present only when the direction was applied `--per-socket`: the rate names a PER-CONNECTION budget, not the cgroup cap |
 | `limits[].floor_bytes_per_sec` / `ceil_bytes_per_sec` | number | the per-subprocess guarantee pair, present when both directions carry the SAME pair |

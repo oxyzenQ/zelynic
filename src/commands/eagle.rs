@@ -448,6 +448,12 @@ pub(crate) fn handle_eagle_eyes_depth(
     let stats_by_id: Option<HashMap<u32, LimiterStatsRaw>> = closing_stats
         .as_ref()
         .map(|rows| rows.iter().cloned().collect());
+    // night-focus-4 (W4): the policy-name ledger, read in ONE open —
+    // the depth headline's name (and the JSON document's `name`
+    // field) prefer the operator's own word, the same law the status
+    // surfaces ride; the walk's enriched name stays the duty of the
+    // rows without a word.
+    let policy_labels = crate::ebpf::limiter::policy_label::read_all_rows();
     for (token, ids) in tokens.iter().zip(ids_per_token) {
         if ids.is_empty() {
             misses.push((token.label(), "no live cgroup matches".to_string()));
@@ -468,7 +474,12 @@ pub(crate) fn handle_eagle_eyes_depth(
                     .unwrap_or(&entry.comm)
                     .to_string()
             });
-            let name = package_name(comm.as_deref(), facts.rel_path.as_deref());
+            let name = match policy_labels.get(&id).map(String::as_str) {
+                // night-focus-4 (W4): the ledger word is uncapped by
+                // construction — it IS the full-fidelity name.
+                Some(word) if !word.is_empty() => word.to_string(),
+                _ => package_name(comm.as_deref(), facts.rel_path.as_deref()),
+            };
             let enforcement = enforcement_join(policy_maps.as_ref().map(|(dl, ul)| (dl, ul)), id);
             // The ledger row only exists for cgroups the kernel has
             // booked (a limited cgroup with zero traffic on a fresh

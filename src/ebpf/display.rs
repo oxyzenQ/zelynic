@@ -295,8 +295,14 @@ pub fn print_status(
     // night-ux-6: the name-first row order, the one law the JSON
     // document shares (crate::ebpf::display_order).
     super::display_order::sort_status_rows(&mut data, identity);
-    let rows: Vec<(String, String, String, String, String)> =
-        data.iter().map(|d| status_cells(d, identity)).collect();
+    // night-focus-4 (W4): the policy-name ledger, read in ONE open —
+    // the rows' label cells prefer the operator's own word (the
+    // census_label law); an absent pin reads as empty.
+    let labels = crate::ebpf::limiter::policy_label::read_all_rows();
+    let rows: Vec<(String, String, String, String, String)> = data
+        .iter()
+        .map(|d| status_cells(d, identity, labels.get(&d.cgroup_id).map(String::as_str)))
+        .collect();
     // night-during (schema v23): one clock pair for every lifetime
     // line under the rows that carry windows.
     let (wall_now, mono_now) = (wall_now_ns(), monotonic_ns());

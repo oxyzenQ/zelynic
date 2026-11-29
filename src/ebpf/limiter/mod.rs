@@ -34,6 +34,7 @@ mod mmspa;
 mod pace;
 mod parse;
 mod policy;
+pub mod policy_label;
 mod policy_lines;
 mod policy_write;
 pub mod rate_ring;

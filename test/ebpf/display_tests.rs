@@ -38,7 +38,7 @@ fn status_cells_one_metric_per_cell() {
         bytes_saved_by_recwn: 0,
         bytes_saved_by_ecn: 0,
     };
-    let (label, dl, ul, allowed, dropped) = status_cells(&d, &IdentityMap::new());
+    let (label, dl, ul, allowed, dropped) = status_cells(&d, &IdentityMap::new(), None);
     // night-frontier hardening: the fixture row carries no identity,
     // so the table marks it — a bare cg: id reads like a healthy
     // limit, the ghost-row lie the live session caught.
@@ -74,7 +74,7 @@ fn status_cells_one_metric_per_cell() {
         bytes_saved_by_recwn: 0,
         bytes_saved_by_ecn: 0,
     };
-    let (_, dl, ul, allowed, dropped) = status_cells(&per_socket_row, &IdentityMap::new());
+    let (_, dl, ul, allowed, dropped) = status_cells(&per_socket_row, &IdentityMap::new(), None);
     assert_eq!(dl, "500.0 KB/s /socket");
     assert_eq!(ul, "500.0 KB/s /socket");
     assert_eq!(allowed, "5.0 KB");
@@ -100,7 +100,7 @@ fn status_cells_one_metric_per_cell() {
         bytes_saved_by_recwn: 0,
         bytes_saved_by_ecn: 0,
     };
-    let (_, dl, ul, allowed, dropped) = status_cells(&one_sided, &IdentityMap::new());
+    let (_, dl, ul, allowed, dropped) = status_cells(&one_sided, &IdentityMap::new(), None);
     assert_eq!(dl, "—");
     assert_eq!(ul, "1.0 MB/s");
     assert_eq!(allowed, "0 B");
@@ -135,7 +135,7 @@ fn status_rate_cells_render_configured_rates_exactly() {
         bytes_saved_by_recwn: 0,
         bytes_saved_by_ecn: 0,
     };
-    let (_, dl, ul, allowed, dropped) = status_cells(&d, &IdentityMap::new());
+    let (_, dl, ul, allowed, dropped) = status_cells(&d, &IdentityMap::new(), None);
     assert_eq!(dl, "100.51 KB/s", "the typed rate survives the table");
     assert_eq!(ul, "50.0 KB/s", "a round rate keeps the family shape");
     assert_eq!(allowed, "0 B");
@@ -455,7 +455,7 @@ fn status_label_marks_identity_missed_rows_on_both_surfaces() {
         uid: 1000,
         comm: "brave".to_string(),
     });
-    let (label, _, _, _, _) = status_cells(&d, &identity);
+    let (label, _, _, _, _) = status_cells(&d, &identity, None);
     assert_eq!(
         label, "cg:8891 (brave)",
         "a vouched-for row keeps the plain label, never a marker"
@@ -465,4 +465,75 @@ fn status_label_marks_identity_missed_rows_on_both_surfaces() {
         "cg:14696 (no live member)",
         "the JSON document's own label rides the same helper"
     );
+}
+
+// ── night-focus-4 (W4): the policy-name ledger's label law ─────────
+
+/// The ledger word wins when the row carries one — the operator's own
+/// word, end to end (the R11/R12 find: the apply line said `sleep`,
+/// the status table re-quoted the walk's newest spawn `sudo`). The
+/// word branch keeps the ghost-row marker the walk owes.
+#[test]
+fn status_cells_ledger_word_wins() {
+    let d = status_cells_fixture_row(8576);
+    let mut identity = IdentityMap::new();
+    identity.insert(crate::ebpf::identity::ProcessIdentity {
+        cgroup_id: 8576,
+        uid: 1000,
+        comm: "sudo".to_string(),
+    });
+    let (label, _, _, _, _) = status_cells(&d, &identity, Some("sleep"));
+    assert_eq!(
+        label, "cg:8576 (sleep)",
+        "the typed word wins over the walk's census pick when a live member exists"
+    );
+}
+
+/// The word branch with NO live member: the marker still rides — the
+/// marker names what the walk owns, never what the word says (the
+/// status_label doc's law stands under the word too).
+#[test]
+fn status_cells_ledger_word_keeps_the_ghost_marker() {
+    let d = status_cells_fixture_row(8576);
+    let (label, _, _, _, _) = status_cells(&d, &IdentityMap::new(), Some("sleep"));
+    assert_eq!(
+        label, "cg:8576 (sleep) (no live member)",
+        "a worded row outliving its members is marked, never healthy-looking"
+    );
+}
+
+/// No ledger word (a cg:<id> row, a pre-ledger pin): the walk label
+/// keeps its census duty, byte for byte the pre-W4 shape.
+#[test]
+fn status_cells_absent_ledger_keeps_the_walk_label() {
+    let d = status_cells_fixture_row(8576);
+    let (label, _, _, _, _) = status_cells(&d, &IdentityMap::new(), None);
+    assert_eq!(
+        label, "cg:8576 (no live member)",
+        "the no-word rows keep the walk law unchanged"
+    );
+}
+
+/// The DisplayData fixture the label tests share — one cgroup id
+/// parameter, the rest the improve-13 row shape.
+fn status_cells_fixture_row(cgroup_id: u32) -> DisplayData {
+    DisplayData {
+        window: None,
+        download: BracketPair::UNSET,
+        upload: BracketPair::UNSET,
+        cgroup_id,
+        dl_bps: Some(100_000),
+        ul_bps: Some(100_000),
+        dl_per_socket: false,
+        ul_per_socket: false,
+        packets_allowed: 0,
+        packets_dropped: 0,
+        bytes_allowed: 0,
+        bytes_dropped: 0,
+        ce_marked_packets: 0,
+        ce_marked_bytes: 0,
+        bytes_saved_by_edt: 0,
+        bytes_saved_by_recwn: 0,
+        bytes_saved_by_ecn: 0,
+    }
 }

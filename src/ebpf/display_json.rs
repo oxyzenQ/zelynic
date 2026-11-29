@@ -100,6 +100,10 @@ fn status_json(
     let now = mono_now_ns;
     let mut data = collect_display_data(dl_policies, ul_policies, stats, windows);
     super::display_order::sort_status_rows(&mut data, identity); // night-ux-6: one sort law with the human table
+    // night-focus-4 (W4): the policy-name ledger, read in ONE open —
+    // the machine `label` field prefers the operator's own word (the
+    // census_label_full law, the F1 fidelity kept for walk rows).
+    let labels = crate::ebpf::limiter::policy_label::read_all_rows();
 
     let limits: Vec<LimitEntry> = data
         .iter()
@@ -139,7 +143,13 @@ fn status_json(
                 // to the surface F1 missed) — the uncapped enriched
                 // name a script matches verbatim; the human table
                 // keeps the display cap through status_label.
-                label: identity.status_label_full(d.cgroup_id),
+                // night-focus-4 (W4): the ledger word rides FIRST —
+                // the operator's own word, uncapped by construction.
+                label: crate::ebpf::limiter::policy_label::census_label_full(
+                    d.cgroup_id,
+                    labels.get(&d.cgroup_id).map(String::as_str),
+                    identity,
+                ),
                 download_bytes_per_sec: d.dl_bps,
                 upload_bytes_per_sec: d.ul_bps,
                 download_per_socket: d.dl_per_socket,

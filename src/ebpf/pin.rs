@@ -71,6 +71,15 @@ pub const PIN_MAP_SCHEMA_VERSION: &str = "/sys/fs/bpf/zelynic/schema_version";
 pub const PIN_MAP_POLICY_WINDOW: &str = "/sys/fs/bpf/zelynic/policy_window";
 pub const PIN_MAP_WALL_CLOCK_OFFSET: &str = "/sys/fs/bpf/zelynic/wall_clock_offset";
 
+/// The policy-name ledger (night-focus-4, W4): the matched word the
+/// apply confirmations name (`limited cg:8576 (sleep)`), persisted
+/// userspace-only beside the policies so the census surfaces carry
+/// the operator's own word end to end. NOT part of the kernel
+/// contract — the enforcement program never reads it (no schema
+/// bump, no reload, no re-apply); the lifecycle rides the policy
+/// census (limiter/policy_label.rs owns the map and the law).
+pub const PIN_MAP_POLICY_LABEL: &str = "/sys/fs/bpf/zelynic/policy_label";
+
 // The time-series rings (NIGHT-upgrade-charger-core-3a): one pinned
 // map per direction, keyed by the policy-root cgroup id — the status
 // reader's absent-lens surface (rate_ring.rs documents why a missing

@@ -51,13 +51,18 @@ pub(crate) fn cell_rate(bps: u64, per_socket: bool) -> String {
 pub(crate) fn status_cells(
     d: &DisplayData,
     identity: &IdentityMap,
+    ledger_word: Option<&str>,
 ) -> (String, String, String, String, String) {
     // night-frontier hardening: a policy row whose cgroup carries no
     // live member is MARKED, never printed as a bare cg: id that
     // reads as a healthy limit (the ghost-row shape the live session
     // caught). One helper, both surfaces — the JSON document rides
-    // the same status_label.
-    let label = identity.status_label(d.cgroup_id);
+    // the same status_label. night-focus-4 (W4): the policy-name
+    // ledger's word wins when the row carries one — the operator's
+    // own word, end to end; the walk label keeps the census duty for
+    // the rows without one.
+    let label =
+        crate::ebpf::limiter::policy_label::census_label(d.cgroup_id, ledger_word, identity);
     // charger-core-3b: a per-socket policy's rate cell names its own
     // unit — "500.0 KB/s /socket" — because the number IS per socket
     // (the cgroup total is rate x concurrent sockets); an unmarked

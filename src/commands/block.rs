@@ -118,6 +118,11 @@ fn handle_block_single(target_str: &str, force_this: bool, during: Option<&str>)
             &tips,
         ));
     }
+    // night-focus-4 (W4): the row carries the operator's word — the
+    // matched-name law end to end (strict.rs's seam carries the why).
+    if let Target::ProcessName(word) = &target {
+        crate::ebpf::limiter::policy_label::write_rows(&resolved_ids, word);
+    }
 
     // NIGHT-dinner-16 (race-window parity with the strict family): a
     // concurrent u --all can tear the pins down between apply
