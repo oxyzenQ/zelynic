@@ -69,7 +69,7 @@ below was re-verified in the current source and is already closed:
 
 | Capture | Artifact | Fixed by (verified in source) |
 | --- | --- | --- |
-| C03/R07 | `"process":"polkit-kde-authenticati…"` truncated inside the `list-apps --print-json` document | F1 — `list_apps.rs:204` rides `identity.full_name(id).unwrap_or(comm)` |
+| C03/R07 | `"process":"polkit-kde-authenticati…"` truncated inside the `list-apps --print-json` document | F1 — the law rides `identity.full_name(id).unwrap_or(comm)`, landed inside `list_apps.rs` at the capture tree and re-pinned to `identity/label.rs:98` when the fix moved into the identity map |
 | C05/C06/C07 | JSON tip repeated per candidate: `a similar subcommand exists: 's'; a similar subcommand exists: ...` | F4 — `json_error.rs` plural collapse ("some similar subcommands exist: 's', 'unstrict', 'strict'") |
 | D48/D51 | `'1kib'` / `'5.5xb'` misdiagnosed as digit crimes ("expected digits before the decimal point") | F6 — `parse.rs` names the unknown unit ("unknown unit 'kib' — the ladder is b, kb, mb, gb, tb") |
 | D77/R04 | RECWN footer truncated past the measured RTT it exists to carry | F8 — `display_recwn.rs` compact voice, ≤76 columns worst case |
