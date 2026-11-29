@@ -350,8 +350,11 @@ same pinned maintainer key this document publishes (the repo carries
 the public key at `assets/gpg/maintainer-47A50AEF4B65AAC2.asc` with
 the fingerprint single-sourced in
 `assets/gpg/pinned-maintainer-fpr.txt`, both files' bytes pinned by
-the assets BLAKE3 sidecar — `b3sum -c assets/signature.b3sum` at the
-repo root names a swapped key or fingerprint before import; build.rs
+the assets evidence sidecars — `b3sum -c assets/signature.b3sum` at the
+repo root names a swapped key or fingerprint before import (the
+SHA-512 and SHAKE256 sidecars carry the same set through independent
+hash families; see
+[assets/signature-assets.md](../assets/signature-assets.md)); build.rs
 verifies against it in an isolated throwaway keyring, never the
 building user's). The
 camera the artifact plants is the camera its build pinned — an

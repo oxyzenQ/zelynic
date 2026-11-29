@@ -236,7 +236,8 @@ readable in every checkout, never rewritten.
 
 | Doc | Covers |
 |-----|--------|
-| [BRANDING.md](BRANDING.md) | Visual identity: the purple, the dragon, the tone |
+| [BRANDING.md](BRANDING.md) | Visual identity: the purple, the dragon, the tone; section 4.3 holds the immutable-master governance (one frozen master, no redesign for the project's lifetime, the archive is git history, the scope law keeps branding out of the kernel and eBPF) |
+| [../assets/signature-assets.md](../assets/signature-assets.md) | The asset evidence protocol: three hash lanes (BLAKE3 primary, SHA-512 classical, SHAKE256 algorithm-diversity) over the eight tracked asset bytes including the D5 GPG trust anchors — the check commands, the extend ritual that regenerates all three sidecars in one commit, and the disagreeing-lanes rule |
 | [LONGEVITY.md](LONGEVITY.md) | The 100+ year survival strategy: the substrate bet, the rent-paying design, the funded economics, the knowledge that outlives the author, the refusals |
 | [../QA.md](../QA.md) | Owner question ledger — questions asked and answered, with dates |
 | [../CHANGELOG.md](../CHANGELOG.md) + [archive/CHANGELOG_PRE_V11.md](archive/CHANGELOG_PRE_V11.md) | What shipped: the v11-era active file and the pre-v11 archive (the frozen v11 campaign history lives in git history alone — NIGHT-dinner-19 removed the root duplicate) |
