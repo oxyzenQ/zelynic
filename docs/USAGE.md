@@ -785,6 +785,16 @@ their policies (the same LTS budget unstrict maintains). Safe to run
 anytime — it does nothing when state is clean. `status` tells you when
 you need it ("stale bpf pin files detected").
 
+The stream law (night-focus-2): the surfaces that only read —
+`doctor`, `status`, `list-apps`, `sig`, `eagle-eyes --depth` — render
+their reports on stdout; the state-changing verbs — `strict`, `block`,
+`unstrict`, `recover` — speak their confirmations on stderr.
+`recover`'s full report rides stderr BY this law, not by accident: it
+is a mutation verdict in the same family as the apply confirmations,
+even though it shares doctor's `━` report chrome. stdout stays
+script-quiet for the mutation verbs; the `--print-json` contract owns
+stdout for the surfaces that honor it.
+
 night-hunt-43: a dead cgroup's standing policy no longer waits for
 this command — the zombie sweep rides every mutation-capable visit
 (`status`, every apply), retiring a root whose identity entry is
