@@ -51,7 +51,7 @@
 #  20.  Index completeness - every tracked audit doc and living doc
 #                        carries a docs/README.md row
 #                        (check-audits-index.sh, NIGHT-total-lts-8)
-#  21.  Secret names   - every secrets.X reference resolves to the
+#  21.  Secret names   - every secret reference resolves to the
 #                        canonical four-secret inventory
 #                        (check-secret-names.sh, maintenance-4)
 #  22.  Fuzz includes  - harness-included files compile standalone
