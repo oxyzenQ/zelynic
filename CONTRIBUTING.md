@@ -204,9 +204,9 @@ ebpf/                   — the pure-Rust BPF source (aya-ebpf; NIGHT-improve-1
 
 scripts/
   build.sh             — check-all orchestration
-  gate-keepers.sh      — the wholesale non-code gates (21 numbered
-                sections; the shell quad's four sub-checks count
-                separately, so the summary prints 24 gates — run
+  gate-keepers.sh      — the wholesale non-code gates (the numbered
+                sections the script header owns; the shell quad's
+                four sub-checks count separately — run
                 before every commit; the first run self-installs
                 .githooks/pre-commit — the commit-time gate,
                 NIGHT-dinner-1: prebuilt lane parity, plus the
@@ -440,13 +440,14 @@ shell's `NO_COLOR`/`CLICOLOR*`/`TERM` but passes under `env -i`,
 that is the test's bug, not your environment's — fix the pin, never
 the shell.
 
-`gate-keepers.sh` runs the 21 numbered non-code gate sections (the shell
-quad's four sub-checks count separately, so the summary line prints 24
-gates) — the shell quad (bash -n + shellcheck + shfmt + source resolution) on shell scripts, yamllint + actionlint
+`gate-keepers.sh` runs the numbered non-code gate sections (the script
+header is the living inventory; the shell
+quad's four sub-checks count separately in the
+summary) — the shell quad (bash -n + shellcheck + shfmt + source resolution) on shell scripts, yamllint + actionlint
 on workflows, TOML validation,
 codespell, markdownlint (NIGHT-improve-38, the docs tidying gate), SPDX license headers (check-headers.sh), file permission guard
 (644 files / 755 executables and directories), the repo-wide emoji sweep,
-the 500-line Rust LOC cap (check-loc.sh), the toolchain-pin sync check
+the 600-line Rust LOC cap (check-loc.sh), the toolchain-pin sync check
 (check-rust-version-sync.sh — both pin families, the stable toolchain and
 the eBPF nightly, NIGHT-lts-9), rustfmt on the ebpf/ crate (the exact
 CI-parity command the Gate-keepers workflow runs — the former
