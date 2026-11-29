@@ -54,8 +54,10 @@ pub struct Cli {
     /// `--help-all` reference and the top-level help are one flag.
     /// `disable_help_flag`/`disable_help_subcommand` above stop clap
     /// from auto-generating its own `--help`/`-h`/`help`
-    /// subcommand at every level — this field is the only help surface,
-    /// intercepted in `main` to print the curated reference.
+    /// subcommand at every level — this field is the only help FLAG.
+    /// The convention door ships explicitly since night-focus-2
+    /// (P6-a): the `help` verb (`zelynic help [topic]`) prints this
+    /// same reference bare, one verb's own help with a topic.
     #[arg(short = 'h', long = "help", global = false)]
     pub help: bool,
 

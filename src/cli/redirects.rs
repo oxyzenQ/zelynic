@@ -118,18 +118,15 @@ pub(super) fn enrich_removed_subcommand_redirect(e: &mut clap::Error) {
 }
 
 /// Subcommand spellings whose successor is a top-level FLAG, not
-/// another subcommand (NIGHT-boost-13).
+/// another subcommand.
 ///
-/// `help` is the muscle memory every clap tool trains — clap's own
-/// auto-generated `help` subcommand would answer it — but zelynic
-/// runs the single-tier help surface (NIGHT-improve-3: `--help` is
-/// the one reference, the auto-generated help subcommand is disabled
-/// at every level), so `zelynic help` died as an unrecognized
-/// subcommand with no tip: the owner's terminal showed a dead end
-/// for the most natural spelling in the vocabulary. The redirect
-/// lands that muscle memory on the flag that succeeds it — the same
-/// contract the removed-subcommand table above gives observe/top.
-const SUBCOMMAND_FLAG_REDIRECTS: &[(&str, &str)] = &[("help", "zelynic --help")];
+/// Empty since night-focus-2 (P6-a): the one entry — `help` — was
+/// the single-tier surface's detour for the clap-tool muscle memory,
+/// and the owner retired it by shipping the real `help` verb (the
+/// cargo/docker/gh convention). The table stays as the mechanism's
+/// record; a future flag-shaped successor joins here the way `help`
+/// once did.
+const SUBCOMMAND_FLAG_REDIRECTS: &[(&str, &str)] = &[];
 
 /// Inject the flag successor for a subcommand spelling in the table
 /// above as a canonical `tip:` line.
@@ -138,9 +135,9 @@ const SUBCOMMAND_FLAG_REDIRECTS: &[(&str, &str)] = &[("help", "zelynic --help")]
 /// carry a non-subcommand successor: `SuggestedSubcommand` renders
 /// "a similar subcommand exists" (and there is no help subcommand to
 /// name), `SuggestedArg` renders "a similar argument exists" (and
-/// `help` was typed as a subcommand). The successor renders in the
-/// `valid` (white) style, matching every other tip's highlighted
-/// command.
+/// the spelling was typed as a subcommand). The successor renders in
+/// the `valid` (white) style, matching every other tip's highlighted
+/// command. No-op while the table above is empty.
 pub(super) fn enrich_subcommand_flag_redirect(e: &mut clap::Error, cmd: &clap::builder::Command) {
     use std::fmt::Write as _;
     if e.kind() != clap::error::ErrorKind::InvalidSubcommand {

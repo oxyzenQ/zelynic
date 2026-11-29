@@ -298,28 +298,22 @@ fn removed_snapshot_redirects_to_status() {
     );
 }
 
-// ── Subcommand-flag redirects (NIGHT-boost-13) ────────────────────
+// ── The help verb (night-focus-2, P6-a) ─────────────────────────
 
-/// `zelynic help` is the muscle memory every clap tool trains, but
-/// zelynic runs the single-tier help surface (no auto-generated help
-/// subcommand): it must die as a usage error whose ONE tip names the
-/// flag successor `zelynic --help` — never the tip-less dead end the
-/// owner's terminal showed.
+/// `zelynic help` used to die as a usage error whose one tip named
+/// `zelynic --help` (the single-tier surface's redirect detour,
+/// NIGHT-boost-13). The owner retired that detour by shipping the
+/// real help verb — the parse succeeds now, so the BRIDGE never sees
+/// the spelling; the resolver pins in test/cli/help_topic_tests.rs
+/// own the new contract. What the bridge still owns: an unknown
+/// subcommand near the help spelling renders the standard dead end
+/// with exactly one footer.
 #[test]
-fn help_subcommand_redirects_to_the_help_flag() {
-    let rendered = render_via_bridge(&["zelynic", "help"]);
+fn help_near_miss_renders_the_standard_dead_end() {
+    let rendered = render_via_bridge(&["zelynic", "helpp"]);
     assert!(
-        rendered.contains("unrecognized subcommand 'help'"),
+        rendered.contains("unrecognized subcommand 'helpp'"),
         "must name the rejected subcommand, got:\n{rendered}"
-    );
-    assert!(
-        rendered.contains("to see the reference, run '") && rendered.contains("zelynic --help"),
-        "tip must name the flag successor, got:\n{rendered}"
-    );
-    assert_eq!(
-        rendered.matches("tip:").count(),
-        1,
-        "exactly one tip line, got:\n{rendered}"
     );
     assert_eq!(rendered.matches(HELP_FOOTER).count(), 1);
 }

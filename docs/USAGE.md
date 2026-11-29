@@ -2144,13 +2144,33 @@ from an unsigned HEAD prints `status=verified commit-sig=unsigned`:
 the runtime depths hold, the commit binding does not, and
 `zelynic sig` exits 1 on that same binary by design.
 
+### help — the reference door
+
+```bash
+zelynic help
+zelynic help strict
+zelynic help s
+```
+
+The muscle memory every clap tool trains, shipped for real
+(night-focus-2, the cargo/docker/gh convention): bare, `help` prints
+the same end-to-end reference `--help` prints — the single-tier
+surface, exit 0, the broken-pipe law included. With a topic, it
+prints that verb's help door — the exact bytes `zelynic strict
+--help` prints, the same render the error bridge's `-h` door runs
+(bin name, brand styles, the 16-rung palette mapping), exit 0. Short
+aliases ride (`help s` is `help strict`); the hidden vocabulary does
+not — an unknown or hidden topic is a usage-class error (exit 2)
+naming the verbs and the whole-reference door. `zelynic <verb> -h`
+and `--help` keep their own doors unchanged.
+
 ---
 
 ## Global options
 
 | Option | Effect |
 |------|--------|
-| `-h, --help` | The single end-to-end reference (commands, options, formats, examples). No separate man page exists — this is it. |
+| `-h, --help` | The single end-to-end reference (commands, options, formats, examples). No separate man page exists — this is it. The `help` verb is the same door in command form: `zelynic help` prints the reference, `zelynic help <verb>` prints that verb's own help (night-focus-2). |
 | `-V, --version` | Version + build report (build label, hash, timestamp, lane-honest Signature). Parses at every level — after a subcommand's arguments too (NIGHT-boost-12), and the practice now matches the claim: a verbatim `-V`/`--version` typed where a verb still awaits its required positionals (`zelynic s -V`) is a version REQUEST — the report prints, exit 0, the command never runs (night-cafe-1, F7). |
 | `--check-update` | Checks the latest GitHub release. **Refuses to run as root** — it is a plain network fetch and must not ride sudo. Swarm-bounded (NIGHT-critical-infra-1): at most one completed network exchange per hour per user — a per-user runtime stamp (`$XDG_RUNTIME_DIR/zelynic-update.stamp`, `/tmp/.zelynic-update-<uid>` fallback) arms after a real exchange (success or HTTP error, never a DNS/timeout failure); an invocation inside the window prints the disclosed throttle verdict (remaining minutes, exit 0) instead of fetching. Remove the stamp to force a check. |
 | `-v, --verbose` | stderr diagnostic trace: target resolution (pids per cgroup), every policy write (rate + burst), BPF lifecycle (pin reuse, schema, link mode), plus loader-level eBPF debug — object size, kernel release, load/attach timings, and the loaded map inventory (id, type, key/value size, max_entries, the `bpftool` facts). The query lanes (`status`, `list-apps`) carry no trace trail — under `-v` they print one stderr line (`verbose: nothing to trace on this lane ...`) instead of output identical to a non-verbose run (night-focus-1). JSON output stays clean. |

@@ -54,7 +54,10 @@ pub(crate) fn print_flag_tables() {
     // night-dragon-fly-3 (the battery's suggestion): the per-verb
     // help surface is clap's own — the reference names it, so
     // `zelynic strict -h` is discoverable from the top.
-    println_safe!("                   each verb carries its own: 'zelynic strict -h'");
+    // night-focus-2: the help verb is the same door in command form.
+    println_safe!(
+        "                   each verb carries its own: 'zelynic strict -h' (or 'zelynic help strict')"
+    );
     flag_row("  ", "-V, --version", "Version and build information");
     flag_row(
         "  ",

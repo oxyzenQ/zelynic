@@ -317,6 +317,13 @@ pub(crate) fn dispatch(cli: Cli) -> Result<()> {
             }
         }
 
+        // night-focus-2 (P6-a): the help verb — the reference bare,
+        // one verb's door with a topic, the usage-class block for an
+        // unknown one (exit 2). The --print-json honesty note already
+        // rode at the dispatch gate above (help is not a JSON
+        // surface).
+        Some(Commands::Help { topic }) => crate::commands::help::handle_topic(topic.as_deref()),
+
         Some(Commands::Status) => {
             #[cfg(feature = "ebpf")]
             {

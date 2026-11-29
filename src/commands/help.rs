@@ -285,6 +285,15 @@ pub(crate) fn print_help() {
         "    Render the six-depth provenance signature (runtime-identity, embedded-marker, anchor-integrity, binary-self-hash, object-integrity, commit-signature) — exits 1 on any failed depth."
     );
     println_safe!();
+    // night-focus-2 (P6-a): the help verb joins the support group —
+    // the cargo/docker/gh convention door: the whole reference bare,
+    // one verb's help door with a topic, the exact bytes that verb's
+    // own --help prints.
+    synopsis("zelynic help [topic]");
+    println_safe!(
+        "    The reference again, or one verb's help door — 'help strict' prints exactly what 'zelynic strict --help' prints (short aliases ride: 'help s'). Bare, the whole reference."
+    );
+    println_safe!();
     // NIGHT-improve-25: the two-letter aliases — every enforcement
     // verb plus the monitor in two keystrokes. Documented as a
     // compact table after the command groups, so the canonical
@@ -458,3 +467,97 @@ fn target_row(indent: &str, token: &str, desc: &str) {
     let pad = 18usize.saturating_sub(indent.len() + token.len()).max(1);
     println_safe!("{indent}{}{}{}", grey(token), " ".repeat(pad), desc);
 }
+
+// ── The help verb (night-focus-2, P6-a) ─────────────────────────
+//
+// `zelynic help` was a dead end for the muscle memory every clap
+// tool trains: the single-tier surface (NIGHT-improve-3) disabled
+// clap's auto help subcommand, and the redirect tip answered with
+// "run 'zelynic --help'" — a deliberate detour the owner has now
+// retired (the P6 approval): cargo, docker and gh all ship `help`
+// and `help <verb>`. The verb rides the house's own surfaces: bare,
+// the exact bytes `--help` prints; with a topic, the exact bytes
+// that verb's `--help` prints (the same local-help render the error
+// bridge's `-h` door runs, styles and 16-rung mapping included);
+// unknown topic, the usage-class exit-2 block with the vocabulary
+// named.
+
+/// The pure topic resolver (pinned in test/cli/help_topic_tests.rs):
+/// the visible subcommand the topic names, by canonical name or
+/// short alias. Hidden vocabulary resolves to None — what the help
+/// hides, help cannot name (the hunt-Z9 law, the same filter the
+/// error bridge's suggestion engine runs).
+#[must_use]
+pub(crate) fn resolve_topic(topic: &str) -> Option<clap::builder::Command> {
+    use clap::CommandFactory;
+    crate::cli::Cli::command()
+        .find_subcommand(topic)
+        .filter(|sub| !sub.is_hide_set())
+        .cloned()
+}
+
+/// Handle `zelynic help [TOPIC]` — the reference bare, one verb's
+/// help door with a topic, the usage-class block for an unknown one.
+pub(crate) fn handle_topic(topic: Option<&str>) -> anyhow::Result<()> {
+    use crate::output::{ColorCapability, capability, eprintln_error_labeled};
+
+    let Some(topic) = topic else {
+        // Bare: the whole reference — the same surface `--help` and
+        // the bare invocation print. The --print-json honesty note
+        // already rode at the dispatch gate (help is not a JSON
+        // surface), one note, this render stays byte-clean.
+        print_help();
+        return Ok(());
+    };
+    match resolve_topic(topic) {
+        Some(sub) => {
+            // The exact bytes `<verb> --help` prints: the local-help
+            // door's own render — the canonical bin name, the brand
+            // styles, the 16-rung palette mapping — on stdout, exit
+            // 0. The door canonicalizes the typed alias to the
+            // canonical name (`help s` renders "Usage: zelynic
+            // strict"), the house law `zelynic s -h` already keeps.
+            let bin = format!("zelynic {}", sub.get_name());
+            let styles = if capability() == ColorCapability::Color16 {
+                crate::cli::clap_styles_16()
+            } else {
+                crate::cli::clap_styles()
+            };
+            let help = sub.bin_name(bin).styles(styles).render_long_help();
+            match capability() {
+                ColorCapability::Mono => println_safe!("{help}"),
+                _ => println_safe!("{}", help.ansi()),
+            }
+            Ok(())
+        }
+        None => {
+            // Unknown topic: a usage-class error — the color-mode
+            // grammar's exit-2 shape (the JSON door, the labeled
+            // render, exactly one footer).
+            let reason = format!("unknown help topic '{topic}'");
+            if crate::cli::argv::print_json_requested() {
+                crate::cli::json_error::exit_json(
+                    &reason,
+                    "the verbs: strict, block, unstrict, recover, status, list-apps, \
+                     eagle-eyes, doctor, sig",
+                );
+            }
+            eprintln_error_labeled(&format!(
+                "{reason}\n  \
+                 tip: the verbs: strict, block, unstrict, recover, status, \
+                 list-apps, eagle-eyes, doctor, sig\n  \
+                 tip: the whole reference: zelynic help (or 'zelynic --help')"
+            ));
+            eprintln_safe!("\n{}", crate::cli::ux::help_footer());
+            std::process::exit(2);
+        }
+    }
+}
+
+// night-focus-2: the help-verb pins — the topic resolver's contract
+// (visible verbs, the short aliases, the hidden vocabulary and junk
+// resolve to nothing), the single-test-tree wiring (cosmostrix
+// Pattern C).
+#[cfg(test)]
+#[path = "../../test/cli/help_topic_tests.rs"]
+mod help_topic_tests;

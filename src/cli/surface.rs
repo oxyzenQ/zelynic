@@ -386,6 +386,23 @@ pub enum Commands {
     #[command(name = "sig")]
     Sig,
 
+    /// Show the reference — the whole vocabulary, or one verb's help
+    /// door
+    ///
+    /// Bare, the same end-to-end reference `--help` prints. With a
+    /// topic, that verb's door: `help strict` prints exactly what
+    /// `zelynic strict --help` prints — the same bytes, the same
+    /// exit. Short aliases ride (`help s` is `help strict`); the
+    /// hidden vocabulary does not (the hunt-Z9 law: what the help
+    /// hides, help cannot name).
+    #[command(name = "help")]
+    Help {
+        /// The verb to describe (a name or its short alias — s, b,
+        /// u, ee). Omit it for the whole reference.
+        #[arg(value_name = "TOPIC")]
+        topic: Option<String>,
+    },
+
     /// Internal: the enforcement-probe server role. Hidden — spawned
     /// by strict's verification window, never typed by hand.
     #[command(name = "__probe-server", hide = true)]
