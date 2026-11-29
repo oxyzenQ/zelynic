@@ -6,15 +6,22 @@
 
 # signature assets
 
-BLAKE3 signature checksums for every image under `assets/` and for
+Three-lane evidence checksums for every image under `assets/` and for
 the D5 GPG trust anchors under `assets/gpg/` — the authenticity
-record for LTS usage. A logo that does not reproduce its digest here
-is a fake, a duplicate, or a silent re-encode, and none of those
-ships: the digests are the one command any release, mirror, or fork
-page can run before trusting an image file. The same run also pins
-the maintainer key itself: a swapped or re-keyed
+record for LTS usage. BLAKE3 is the fast primary lane, SHA-512 the
+classical independent lane, and SHAKE256 (NIST SHA-3 XOF, fixed
+64-byte output) the algorithm-diversity lane: three hash families,
+one signed set, so no single digest or toolchain revision stands
+between an asset and its proof. A logo that does not reproduce its
+digests here is a fake, a duplicate, or a silent re-encode, and none
+of those ships: the digests are the one command any release, mirror,
+or fork page can run before trusting an image file. The same run also
+pins the maintainer key itself: a swapped or re-keyed
 `maintainer-47A50AEF4B65AAC2.asc` fails by name before it can vouch
-for anything.
+for anything. The lane set matches the release tarballs' own
+triple-checksum proof (SHA-512 + BLAKE3 + SHAKE256,
+[VERIFY_RELEASE.md](../docs/VERIFY_RELEASE.md)) — one evidence
+standard across the project.
 
 The image digests were computed with `b3sum` 1.8.7 (the BLAKE3 reference
 tool — the same digest family gate 18's prebuilt-parity check pins)
@@ -24,10 +31,15 @@ the night-solid-defense-2 follow-up, same tool, same tracked-bytes
 rule; the logo row refreshed on 2026-11-28 when the final rounded
 artwork (the tools.md roundrectangle pass over the picked master)
 landed as `assets/zelynic-original-logo-2026.png` and the interim
-`z.png` name left the tracked set. The
-machine-readable sidecar is
-[signature.b3sum](signature.b3sum), kept in `b3sum -c`
-format so the check below is the whole protocol.
+`z.png` name left the tracked set; and the SHA-512 plus SHAKE256
+lanes joined on 2026-11-29 as the night-art-master-1 evidence
+standard, same signed set, each lane generated over the identical
+tracked bytes. The
+machine-readable sidecars are
+[signature.b3sum](signature.b3sum),
+[signature.sha512sum](signature.sha512sum), and
+[signature.shake256](signature.shake256), kept in `digest  path`
+format so the checks below are the whole protocol.
 
 ## signed set
 
@@ -55,21 +67,37 @@ so, same as a re-encoded logo.
 
 ## verify
 
-From the repository root, with b3sum on PATH (Ubuntu 24.04 ships the
-package; otherwise `cargo install b3sum --locked`):
+From the repository root. Lane one needs b3sum on PATH (Ubuntu 24.04
+ships the package; otherwise `cargo install b3sum --locked`); lane
+two needs only GNU coreutils; lane three needs any Python 3 — the
+same choice VERIFY_RELEASE.md makes for the tarballs, because
+openssl's `-shake256` default output length varies by version and
+distro while `hashlib.shake_256(...).hexdigest(64)` is fixed and
+consistent:
 
     b3sum -c assets/signature.b3sum
+    sha512sum -c assets/signature.sha512sum
 
-Every line prints OK, or the command exits non-zero naming the file
-that failed or went missing — treat either verdict as a fake or
-corrupted asset and do not ship it.
+    while read -r expected path; do
+        computed=$(python3 -c "import hashlib,sys; \
+print(hashlib.shake_256(open(sys.argv[1],'rb').read()).hexdigest(64))" "$path")
+        [ "$computed" = "$expected" ] && echo "$path: OK" || echo "$path: FAILED"
+    done < assets/signature.shake256
+
+Every line prints OK, or the lane exits non-zero (lanes one and two)
+or prints FAILED (lane three) naming the file that failed or went
+missing — treat any such verdict as a fake or corrupted asset and do
+not ship it. One lane disagreeing with the others is itself a
+finding: regenerate nothing until the cause is named in a commit.
 
 ## extend
 
 When a file joins or leaves the signed set (new image, re-encode,
-key re-export):
+key re-export), regenerate all three sidecars over the same set in
+the same commit — one lane refreshed without its siblings is the
+drift the set exists to prevent:
 
-1. Regenerate the sidecar over the signed set (png, webp, jpg, and
+1. Regenerate the sidecars over the signed set (png, webp, jpg, and
    any future raster format lands here the same way; everything
    under `assets/gpg/` rides along as trust anchors):
 
@@ -78,8 +106,20 @@ key re-export):
            -o -path 'assets/gpg/*' \) | sort | xargs b3sum \
            > assets/signature.b3sum
 
-2. Update the table above in the same commit — the doc and the sidecar
-   must never disagree about the signed set.
+       find assets -type f \( \( -name '*.png' -o -name '*.webp' \
+           -o -name '*.jpg' -o -name '*.jpeg' \) \
+           -o -path 'assets/gpg/*' \) | sort | xargs sha512sum \
+           > assets/signature.sha512sum
+
+       find assets -type f \( \( -name '*.png' -o -name '*.webp' \
+           -o -name '*.jpg' -o -name '*.jpeg' \) \
+           -o -path 'assets/gpg/*' \) | sort | while read -r f; do
+           printf '%s  %s\n' "$(python3 -c "import hashlib,sys; \
+print(hashlib.shake_256(open(sys.argv[1],'rb').read()).hexdigest(64))" "$f")" "$f"
+       done > assets/signature.shake256
+
+2. Update the table above in the same commit — the doc and the
+   sidecars must never disagree about the signed set.
 3. State why the bytes changed in the commit message (new artwork,
    re-export, toolchain bump, key refresh): a digest that moves
    without an explanation is the duplicate the signed set exists to
