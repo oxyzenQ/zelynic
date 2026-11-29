@@ -142,8 +142,9 @@ it; the investigation, with evidence:
   and the same thread records the bug class the owner hit: the
   generator "picks a much older release", with reported root causes
   from semver-parse quirks to naming-format changes and multi-tag
-  commits (this repo has 99 tags and June-era releases named
-  `Zelynic v2.7.0`, a different format from today's bare-tag style).
+  commits (this repo has 99 tags and June-era releases carry
+  human titles in the old format — the capitalized brand prefix
+  plus the version — instead of today's bare-tag names).
 - **Verdict: GitHub's heuristic misfire, not a pipeline bug.** By
   GitHub's own stated rule the base should have been `v80.4.0`;
   the pick broke even that. The pipeline only asserted
