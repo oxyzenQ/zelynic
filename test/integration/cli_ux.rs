@@ -247,7 +247,9 @@ fn test_removed_subcommand_redirect_successor_renders_grey() {
     let clap_grey = "\x1b[38;2;139;139;139m";
     let reset = "\x1b[0m";
     assert!(
-        stderr.contains(&format!("a similar subcommand exists: '{clap_grey}eagle-eyes{reset}'")),
+        stderr.contains(&format!(
+            "a similar subcommand exists: '{clap_grey}eagle-eyes{reset}'"
+        )),
         "the redirect successor must render calm grey (#8B8B8B), got:\n{stderr}"
     );
 }
