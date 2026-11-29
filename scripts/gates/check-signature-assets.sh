@@ -89,7 +89,7 @@ fi
 #    default length cannot move the digest).
 echo "lane 3: SHAKE256-64B (python3, fixed 64-byte output)"
 if command -v python3 >/dev/null 2>&1; then
-	if python3 - "$SHAKE_SIDECAR" <<'PYEOF'
+	if python3 - "$SHAKE_SIDECAR" <<'PYEOF'; then
 import hashlib
 import pathlib
 import sys
@@ -114,7 +114,6 @@ for line in sidecar.read_text().splitlines():
         failures += 1
 sys.exit(1 if failures else 0)
 PYEOF
-	then
 		echo "OK: lane 3 SHAKE256 — every signed-set digest reproduces the tracked bytes"
 	else
 		echo "FAIL: lane 3 SHAKE256 — a digest does not match, or a signed-set file is missing or altered"
@@ -138,11 +137,11 @@ echo "set contract: sidecar path sets and the extend inventory must be identical
 set_drift=0
 check_pair() {
 	local a="$1" b="$2" label="$3"
-	local diff
-	diff="$(comm -3 --nocheck-order <(printf '%s\n' "$a") <(printf '%s\n' "$b"))"
-	if [ -n "$diff" ]; then
+	local drift
+	drift="$(comm -3 --nocheck-order <(printf '%s\n' "$a") <(printf '%s\n' "$b"))"
+	if [ -n "$drift" ]; then
 		echo "FAIL: sidecar path sets drift ($label):"
-		echo "$diff" | sed 's/^/      /'
+		printf '%s\n' "$drift" | awk '{ printf "      %s\n", $0 }'
 		set_drift=1
 	fi
 }
@@ -150,10 +149,10 @@ check_pair "$b3_list" "$s512_list" "b3sum vs sha512sum"
 check_pair "$b3_list" "$shake_list" "b3sum vs shake256"
 check_pair "$s512_list" "$shake_list" "sha512sum vs shake256"
 
-diff="$(comm -3 --nocheck-order <(printf '%s\n' "$extend_list") <(printf '%s\n' "$b3_list"))"
-if [ -n "$diff" ]; then
+drift="$(comm -3 --nocheck-order <(printf '%s\n' "$extend_list") <(printf '%s\n' "$b3_list"))"
+if [ -n "$drift" ]; then
 	echo "FAIL: extend inventory vs signed set drift (left = extend pattern, right = sidecars):"
-	echo "$diff" | sed 's/^/      /'
+	printf '%s\n' "$drift" | awk '{ printf "      %s\n", $0 }'
 	set_drift=1
 fi
 if [ "$set_drift" -eq 0 ]; then
@@ -169,7 +168,7 @@ fi
 #    signed set fails here by name.
 escape_found=0
 while IFS= read -r file; do
-	if python3 - "$file" <<'PYEOF'
+	if python3 - "$file" <<'PYEOF'; then
 import pathlib
 import sys
 
@@ -184,7 +183,6 @@ kinds = [
 ]
 sys.exit(0 if any(kinds) else 1)
 PYEOF
-	then
 		echo "FAIL: $file looks like image data but is outside the signed set (join it via the extend commands in assets/signature-assets.md)"
 		escape_found=1
 	fi
