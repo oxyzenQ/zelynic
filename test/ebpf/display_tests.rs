@@ -294,9 +294,10 @@ fn active_limits_wording_is_lowercase() {
 /// NIGHT-private-research-3 compact order: title bar, the story
 /// line(s), stamp — the engrave-5 breathing gaps retired with the
 /// rest of the report-surface fillers (the more-compact-and-simple
-/// directive). The clean state's single line names the verdict; the
-/// stale state carries the warn finding and the suggestion-white
-/// command.
+/// directive). night-focus-2 (the box-close pass): the frame CLOSES
+/// — title, story, stamp, the `╰─╯` rail. The clean state's single
+/// line names the verdict; the stale state carries the warn finding
+/// and the suggestion-white command.
 #[test]
 fn status_branch_frames_carry_the_flagship_chrome() {
     for (name, lines, story_rows) in [
@@ -305,8 +306,8 @@ fn status_branch_frames_carry_the_flagship_chrome() {
     ] {
         assert_eq!(
             lines.len(),
-            story_rows + 2,
-            "{name}: title + {story_rows} story + stamp, zero filler, got {} lines",
+            story_rows + 3,
+            "{name}: title + {story_rows} story + stamp + the closing rail, zero filler, got {} lines",
             lines.len()
         );
         // NIGHT-engrave-12: the centered title — the status bar
@@ -322,8 +323,13 @@ fn status_branch_frames_carry_the_flagship_chrome() {
             "{name}: the compact frame carries no blank filler lines"
         );
         assert!(
-            lines[lines.len() - 1].contains("by rezky_nightky (oxyzenQ)"),
-            "{name}: the signature stamp closes the frame, got: {}",
+            lines[lines.len() - 2].contains("by rezky_nightky (oxyzenQ)"),
+            "{name}: the signature stamp rides above the closing rail, got: {}",
+            lines[lines.len() - 2]
+        );
+        assert!(
+            lines[lines.len() - 1].starts_with('╰') && lines[lines.len() - 1].ends_with('╯'),
+            "{name}: the closing rail closes the frame the title opened (night-focus-2), got: {}",
             lines[lines.len() - 1]
         );
     }

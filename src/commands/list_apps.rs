@@ -30,7 +30,7 @@ pub fn handle_list_apps(json: bool) -> Result<()> {
     use crate::ebpf::display::list_apps_header_line;
     use crate::ebpf::identity::IdentityMap;
     use crate::ebpf::limiter::format_count;
-    use crate::ebpf::render::{grid_line, title_bar};
+    use crate::ebpf::render::{close_bar, grid_line, title_bar};
 
     let mut identity = IdentityMap::new();
     let count = identity.refresh();
@@ -159,6 +159,10 @@ pub fn handle_list_apps(json: bool) -> Result<()> {
             ))
         );
     }
+
+    // night-focus-2 (the box-close pass): the report frame closes
+    // with the bottom rail the title bar opened (R06's find).
+    println_safe!("{}", close_bar(table_w));
 
     Ok(())
 }

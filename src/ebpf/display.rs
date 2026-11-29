@@ -12,7 +12,7 @@ use crate::ebpf::limiter::types::{
     BracketPair, POLICY_FLAG_PER_SOCKET, PolicyRaw, PolicyWindowRaw,
 };
 use crate::ebpf::limiter::{LimiterStatsRaw, monotonic_ns, terminal_width, wall_now_ns};
-use crate::ebpf::render::{grid_line, title_bar};
+use crate::ebpf::render::{close_bar, grid_line, title_bar};
 use crate::output::{grey, signature_footer, suggestion, warn};
 
 /// The status table's column titles (NIGHT-engrave-5): lowercase —
@@ -223,6 +223,7 @@ pub(crate) fn status_clean_lines(width: usize) -> Vec<String> {
         title_bar("zelynic status", width),
         grey("  no active limits"),
         format!("  {}", signature_footer()),
+        close_bar(width),
     ]
 }
 
@@ -243,6 +244,7 @@ pub(crate) fn status_stale_lines(width: usize) -> Vec<String> {
             grey("to clean up, then re-apply limits")
         ),
         format!("  {}", signature_footer()),
+        close_bar(width),
     ]
 }
 
@@ -464,6 +466,10 @@ pub fn print_status(
     for line in &frame.below_grid {
         println_safe!("{line}");
     }
+    // night-focus-2 (the box-close pass): the frame closes with the
+    // same bottom edge the live monitor's frame carries — the report
+    // opens with a `╭─╮` and now meets its `╰╯` (R04's find).
+    println_safe!("{}", close_bar(frame.width));
 }
 
 // NIGHT-hunt-17: pins live under the single test/ tree, #[path]-wired

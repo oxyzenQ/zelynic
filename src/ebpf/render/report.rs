@@ -40,7 +40,7 @@ use crate::output::{fit_to_width, grey, ok, pad_to_width};
 use super::depth_traffic::{TrafficFocus, traffic_section};
 use super::hist_section::HistSection;
 use super::sentences::{enforcement_sentence, pluralize};
-use super::{format_uptime, grid_line, title_bar};
+use super::{close_bar, format_uptime, grid_line, title_bar};
 
 /// The enforcement state of the target cgroup, as the pinned policy
 /// maps word it.
@@ -477,6 +477,10 @@ pub fn depth_report_lines(reports: &[DepthReport], width: usize) -> Vec<String> 
         )));
         lines.push(grey(&format!("        zelynic ee cg:{}", report.cgroup_id)));
     }
+    // night-focus-2 (the box-close pass): one report frame for the
+    // whole surface — the rail closes after the last act tail, the
+    // title bar's `╭─╮` finally meets its `╰╯` (R13's find).
+    lines.push(close_bar(width));
     lines
 }
 

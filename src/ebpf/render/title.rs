@@ -192,6 +192,50 @@ pub(crate) fn title_bar_into(core: &str, width: usize, out: &mut String) {
     GLYPHS.with(|g| push_swept_bar(out, &g.borrow(), text, width));
 }
 
+/// The frame's BOTTOM border (night-focus-2, the box-close pass):
+/// `╰───…───╯` at exactly `width` columns — the one-shot report
+/// surfaces (status, list-apps, the depth report) open their frame
+/// with the title bar and now close it with the bottom edge the
+/// live monitor's own frame has carried since NIGHT-engrave-11 (the
+/// battery's R04/R06/R13 find: the reports' `╭─╮` never met a
+/// `╰╯`, and the eye kept looking for the edge). Same geometry law
+/// as [`title_bar`]: exact width, rectangular fill on the narrowest
+/// terminals, the same flat/swept chroma split — identity-free (the
+/// core IS the fill).
+#[must_use]
+pub(crate) fn close_bar(width: usize) -> String {
+    let mut out = String::new();
+    if width == 0 {
+        return out;
+    }
+    GLYPHS.with(|g| {
+        let mut glyphs = g.borrow_mut();
+        glyphs.clear();
+        if width <= 2 {
+            // Below the corner budget: the fill alone, still
+            // rectangular (the title bar's own floor law mirrored).
+            for _ in 0..width {
+                glyphs.push('─');
+            }
+        } else {
+            glyphs.push('╰');
+            for _ in 0..width - 2 {
+                glyphs.push('─');
+            }
+            glyphs.push('╯');
+        }
+        if matches!(
+            capability(),
+            ColorCapability::Mono | ColorCapability::Color16
+        ) {
+            brand_bold_into(&mut out, &glyphs);
+        } else {
+            push_swept_bar(&mut out, &glyphs, None, width);
+        }
+    });
+    out
+}
+
 /// NIGHT-engrave-11: the swept bar composer. `glyphs` is the bar's
 /// one-char-per-column row (corner, flank fill, label, gutter,
 /// flank fill, corner — NIGHT-engrave-12 centered the label); the
@@ -411,5 +455,39 @@ mod tests {
         // chars().count() undercounts CJK by half).
         let cjk = title_bar("谷歌浏览器监控", 16);
         assert_eq!(display_width(&cjk), 16);
+    }
+
+    /// The box-close pass (night-focus-2): the bottom rail lands on
+    /// exactly `width` columns at every width, the corners ride the
+    /// full-rail shape from three columns up, and the narrow floor
+    /// stays rectangular — the title bar's own ladder mirrored.
+    #[test]
+    fn close_bar_fills_width() {
+        let bar = close_bar(40);
+        assert_eq!(bar.chars().count(), 40);
+        assert_eq!(
+            bar,
+            format!("\u{2570}{}\u{256f}", "─".repeat(38)),
+            "the closing rail: rounded bottom corners, plain fill"
+        );
+
+        // The width ladder: every width from 0 to 80 lands exactly.
+        for w in 0..=80usize {
+            let rail = close_bar(w);
+            assert_eq!(
+                rail.chars().count(),
+                w,
+                "close_bar must land on exactly {w} cols (got {}): {rail:?}",
+                rail.chars().count()
+            );
+        }
+
+        // The narrow floors: below three columns the corners yield
+        // to the fill (geometry first, the same law the title bar
+        // keeps).
+        assert_eq!(close_bar(0), "");
+        assert_eq!(close_bar(1), "─");
+        assert_eq!(close_bar(2), "──");
+        assert_eq!(close_bar(3), "╰─╯");
     }
 }
