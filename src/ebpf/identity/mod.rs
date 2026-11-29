@@ -344,6 +344,24 @@ impl IdentityMap {
         }
     }
 
+    /// The matched-name twin of [`Self::label`] (night-focus-2): when
+    /// the verb matched this cgroup THROUGH a typed process name, the
+    /// confirmation row names THAT word — the walk's comm is the
+    /// census pick (the newest spawn in a multi-process cgroup), not
+    /// the request's own, and `strict sleep` printing `limited
+    /// cg:8576 (sudo)` read as if the limit had missed the target the
+    /// user asked for. `matched` rides only for name-origin rows; a
+    /// cgroup-id or container row keeps the walk's label (no typed
+    /// word exists to prefer there). The census surfaces (status, the
+    /// depth report, the JSON document) stay on [`Self::label`] —
+    /// they describe what LIVES in the cgroup, not what was typed.
+    pub fn label_matched(&self, cgroup_id: u32, matched: Option<&str>) -> String {
+        match matched {
+            Some(name) if !name.is_empty() => format!("cg:{cgroup_id} ({name})"),
+            _ => self.label(cgroup_id),
+        }
+    }
+
     /// The status surfaces' label (night-frontier hardening): the
     /// plain label, plus the no-live-member marker when the walk
     /// (pid-based — a live member would appear) cannot vouch for any

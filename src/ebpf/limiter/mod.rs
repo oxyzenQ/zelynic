@@ -126,13 +126,23 @@ pub struct Limiter {
 }
 
 impl Limiter {
-    /// The resolved row's display label (night-cafe-1, F15): the
-    /// identity walk's own `cg:<id> (<comm>)` form — the same
-    /// vocabulary `status` prints — so the apply epilogue can name
-    /// the cgroup it just wrote instead of only the spelling the
-    /// user typed. Read-only over the resolver's own cache; no walk.
-    pub fn cgroup_label(&self, cgroup_id: u32) -> String {
-        self.identity.label(cgroup_id)
+    /// The apply epilogue's row label (night-cafe-1, F15, grown into
+    /// the matched-name law by night-focus-2): the identity walk's
+    /// `cg:<id> (<comm>)` form — the same vocabulary `status` prints
+    /// — so the apply epilogue can name the cgroup it just wrote.
+    /// When the verb matched the cgroup THROUGH a typed process name,
+    /// `matched` names THAT word instead: the walk's comm is the
+    /// census pick (the newest spawn in a multi-process cgroup), not
+    /// the request's own, and `strict sleep` printing `limited
+    /// cg:8576 (sudo)` read as if the limit had missed the target the
+    /// user asked for. `None` (cgroup-id rows, container rows) keeps
+    /// the walk's label — no typed word exists to prefer there. The
+    /// census surfaces (status, the depth report, the JSON document)
+    /// stay on the walk's label — they describe what LIVES in the
+    /// cgroup, not what was typed. Read-only over the resolver's own
+    /// cache; no walk.
+    pub fn cgroup_label_matched(&self, cgroup_id: u32, matched: Option<&str>) -> String {
+        self.identity.label_matched(cgroup_id, matched)
     }
 
     /// Load limiter BPF object and attach to cgroup v2 root (both ingress + egress).

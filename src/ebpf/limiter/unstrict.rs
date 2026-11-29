@@ -45,7 +45,7 @@ impl super::Limiter {
     /// entries — see [`Self::reclaim_cgroup_state`].
     pub fn unstrict(&mut self, target: &Target) -> Result<usize> {
         let cgroup_ids = self.resolve_target(target)?;
-        let removed = self.remove_ids(&cgroup_ids, Announce::Expired)?;
+        let removed = self.remove_ids(&cgroup_ids, Announce::Expired, None)?;
         // night-frontier-Z3: the identity pin dies with the policy it
         // describes — the by-URI sweep takes the recreated-identity
         // case (the pin's cgroup id differs from the current
@@ -82,7 +82,16 @@ impl super::Limiter {
         let mut removed = 0usize;
         let mut no_limits: Vec<String> = Vec::new();
         for (target, ids) in targets.iter().zip(ids_per_target) {
-            let n = self.remove_ids(&ids, Announce::Verdict)?;
+            // night-focus-2 (the matched-name law): a name-target
+            // removal announces itself with the word the user typed,
+            // not the walk's newest spawn (`u sleep` read "Unstrict:
+            // cg:8576 (sudo)" — R16's find). Cgroup-id and container
+            // members keep the walk's label.
+            let matched = match target {
+                Target::ProcessName(name) => Some(name.as_str()),
+                _ => None,
+            };
+            let n = self.remove_ids(&ids, Announce::Verdict, matched)?;
             if n == 0 {
                 no_limits.push(target.label());
             }
@@ -115,7 +124,17 @@ impl super::Limiter {
     /// passed — the expired row now announces ITSELF, "window expired:
     /// ... — the limit lifted itself", in the trace grey, never a verb
     /// nobody typed).
-    fn remove_ids(&mut self, cgroup_ids: &[u32], announce: Announce) -> Result<usize> {
+    ///
+    /// night-focus-2: the body carries the matched-name override —
+    /// `Some(name)` names the typed process word in every verdict
+    /// line this body prints, `None` (the window sweep, the cgroup-id
+    /// members) keeps the walk's label.
+    fn remove_ids(
+        &mut self,
+        cgroup_ids: &[u32],
+        announce: Announce,
+        matched: Option<&str>,
+    ) -> Result<usize> {
         let mut removed = 0usize;
         let mut failed: Vec<String> = Vec::new();
         // The groups whose policies this removal takes (NIGHT-lts-7):
@@ -125,7 +144,7 @@ impl super::Limiter {
         let mut superseded: Vec<u32> = Vec::new();
 
         for cgroup_id in cgroup_ids {
-            let label = self.identity.label(*cgroup_id);
+            let label = self.identity.label_matched(*cgroup_id, matched);
             let mut found = false;
             // Per-direction gone tracking (NIGHT-improve-10): a
             // direction is gone when its policy was deleted here OR

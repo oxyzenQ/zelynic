@@ -97,6 +97,44 @@ fn test_label_with_empty_comm_falls_back() {
     assert_eq!(map.label(12345), "cg:12345");
 }
 
+/// night-focus-2 (the matched-name law): the apply epilogue's row
+/// label when the verb matched the cgroup THROUGH a typed name. The
+/// battery's R11 find: the walk's comm is the NEWEST spawn in a
+/// multi-process cgroup (`strict sleep` on the terminal's own scope
+/// printed `limited cg:8576 (sudo)`), which read as if the limit had
+/// missed the target the user asked for. The matched word rides when
+/// given (it is the request's own), the walk's label stays when no
+/// word exists (cgroup-id rows, the window sweep), and an empty word
+/// never renders `cg:N ()`.
+#[test]
+fn test_label_matched_prefers_the_typed_name() {
+    let mut map = IdentityMap::new();
+    map.cache.insert(
+        8576,
+        ProcessIdentity {
+            cgroup_id: 8576,
+            uid: 1000,
+            comm: "sudo".to_string(),
+        },
+    );
+
+    // The matched word wins over the walk's census comm (R11: the
+    // user typed sleep, the walk's newest spawn was sudo).
+    assert_eq!(
+        map.label_matched(8576, Some("sleep")),
+        "cg:8576 (sleep)",
+        "the confirmation names the request's word, not the newest spawn"
+    );
+    // No typed word (cgroup-id rows, the window sweep): the walk's
+    // label stands.
+    assert_eq!(map.label_matched(8576, None), "cg:8576 (sudo)");
+    // An empty word is no word — the same fallback.
+    assert_eq!(map.label_matched(8576, Some("")), "cg:8576 (sudo)");
+    // The matched row exists even where the walk's entry has aged
+    // out: the verb DID match it through that name.
+    assert_eq!(map.label_matched(999, Some("brave")), "cg:999 (brave)");
+}
+
 #[test]
 fn test_refresh_runs_without_panic() {
     // Refresh should always succeed (even if /proc has 0 entries or

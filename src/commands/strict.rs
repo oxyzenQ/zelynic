@@ -316,10 +316,23 @@ fn handle_strict_single(
     // status vocabulary), the state-changing side's half of the
     // naming asymmetry: `strict sleep` limiting the terminal's own
     // cgroup used to print nothing but the typed spelling.
-    let labels: Vec<String> = resolved_ids
-        .iter()
-        .map(|id| limiter.cgroup_label(*id))
-        .collect();
+    let labels: Vec<String> = {
+        // night-focus-2 (the matched-name law): a name-target apply
+        // names the word the user typed — the walk's comm is the
+        // census pick (the newest spawn in a multi-process cgroup,
+        // the battery's R11 find: `strict sleep` on the terminal's
+        // own scope printed `limited cg:8576 (sudo)`), not the
+        // request's. A cgroup-id or container row keeps the walk's
+        // label — no typed word exists to prefer there.
+        let matched = match &target {
+            Target::ProcessName(name) => Some(name.as_str()),
+            _ => None,
+        };
+        resolved_ids
+            .iter()
+            .map(|id| limiter.cgroup_label_matched(*id, matched))
+            .collect()
+    };
     // The window echo (night-dragon-fly-1 rev 5): the --during promise
     // named at the moment it is made — the row lifts itself at the
     // echoed instant, the kernel tears it down, no status visit

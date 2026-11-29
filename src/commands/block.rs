@@ -124,10 +124,20 @@ fn handle_block_single(target_str: &str, force_this: bool, during: Option<&str>)
     // the rates were zero either way). night-cafe-1 (F15): the
     // epilogue names the rows it just wrote, the strict family's own
     // contract one lane over.
-    let labels: Vec<String> = resolved_ids
-        .iter()
-        .map(|id| limiter.cgroup_label(*id))
-        .collect();
+    let labels: Vec<String> = {
+        // night-focus-2 (the matched-name law): the strict single
+        // lane's contract, one lane over — a name-target block names
+        // the word the user typed, cgroup-id and container rows keep
+        // the walk's label (no typed word exists to prefer there).
+        let matched = match &target {
+            Target::ProcessName(name) => Some(name.as_str()),
+            _ => None,
+        };
+        resolved_ids
+            .iter()
+            .map(|id| limiter.cgroup_label_matched(*id, matched))
+            .collect()
+    };
     // The window echo (night-dragon-fly-1 rev 5): the --during promise
     // named at the moment it is made — the block lane's window is the
     // same kernel-owned teardown the strict family rides.
