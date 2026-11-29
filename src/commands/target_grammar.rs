@@ -92,7 +92,7 @@ pub(crate) fn validate_multi_targets(targets_str: &str, example: &str) -> Result
     if segments.iter().all(|s| s.is_empty()) {
         return Err(anyhow::anyhow!(
             "No targets specified. Use a '::'-separated list.\n  \
-             Example: {example}"
+             tip: {example}"
         ));
     }
 

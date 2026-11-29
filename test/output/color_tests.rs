@@ -104,8 +104,8 @@ fn color_mode_grammar_parses_every_alias() {
             "the reason names the flag: {err}"
         );
         assert!(
-            err.contains("allowed: 0, 16, 8/256, 24/32"),
-            "the reason carries the grammar: {err}"
+            err.contains("allowed: 0 mono, 16 palette, 8/256 cube, 24/32 truecolor"),
+            "the reason carries the labeled grammar ladder: {err}"
         );
     }
 }

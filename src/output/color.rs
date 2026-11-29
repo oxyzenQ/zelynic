@@ -240,7 +240,8 @@ pub fn parse_color_mode(value: &str) -> Result<ColorCapability, String> {
         "8" | "256" => Ok(ColorCapability::Color256),
         "24" | "32" => Ok(ColorCapability::TrueColor),
         other => Err(format!(
-            "invalid --color-mode '{other}' (allowed: 0, 16, 8/256, 24/32)"
+            "invalid --color-mode '{other}' (allowed: 0 mono, 16 palette, 8/256 cube, 24/32 \
+             truecolor)"
         )),
     }
 }

@@ -89,7 +89,7 @@ pub(crate) fn print_flag_tables() {
     flag_row(
         "  ",
         "--color-mode M",
-        "Force color depth: 0 mono, 16, 8 or 256 (cube), 24 or 32 (truecolor)",
+        "Force color depth: 0 mono, 16 palette, 8 or 256 (cube), 24 or 32 (truecolor)",
     );
     println_safe!(
         "                   (default auto-fallback; for terminals whose truecolor claim lies)"

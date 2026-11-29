@@ -148,7 +148,9 @@ pub struct Cli {
     /// terminal garbles the RGB escapes. This flag forces the depth
     /// the terminal actually honors; every surface (errors, help,
     /// the monitor's frame and gradient rails) answers to it.
-    /// Allowed: 0 (mono), 16, 8/256 (xterm cube), 24/32 (truecolor).
+    /// Allowed: 0 mono, 16 palette, 8/256 cube, 24/32 truecolor
+    /// (the labeled capability ladder, the same words the grammar
+    /// error and the reference carry).
     #[arg(long = "color-mode", global = true, value_name = "MODE")]
     pub color_mode: Option<String>,
 }

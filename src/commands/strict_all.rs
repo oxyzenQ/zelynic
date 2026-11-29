@@ -59,8 +59,8 @@ pub(crate) fn handle_strict_all(
 
     if rates.download.is_none() && rates.upload.is_none() {
         return Err(anyhow::anyhow!(
-            "No rate specified. Use positional rate or -d/-u options.\n\
-             Example: zelynic s --all 500kb"
+            "No rate specified. Use positional rate or -d/-u options.\n  \
+             tip: zelynic s --all 500kb"
         ));
     }
 

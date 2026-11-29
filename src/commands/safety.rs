@@ -226,7 +226,7 @@ pub(crate) fn validate_single_target(target_str: &str, example: &str) -> Result<
     if target_str.trim().is_empty() {
         return Err(anyhow::anyhow!(
             "target is empty — pass a process name or cgroup ID\n  \
-             Example: {example}"
+             tip: {example}"
         ));
     }
     // night-total-hardening-1 (the owner's safety call, the numeric
