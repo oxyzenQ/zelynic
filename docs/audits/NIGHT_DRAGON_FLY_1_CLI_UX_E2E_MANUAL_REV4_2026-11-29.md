@@ -24,7 +24,7 @@ rev 3's namespace so findings stay citable by ID; the case catalog with
 per-case expected verdicts remains
 `NIGHT_DRAGON_FLY_1_CLI_UX_E2E_MANUAL_2026-11-27.md` (rev 2) plus the
 drift cells of this file. The one-shot battery
-(`scripts/labs-exp/capture-cli-ux-e2e.sh`, 154 cases, ID-tagged) stays
+(`scripts/labs-exp/capture-cli-ux-e2e.sh`, 155 cases, ID-tagged) stays
 available as the fast path for an ID-tagged log.
 
 ## The safety contract (read first)
@@ -393,7 +393,7 @@ sudo zelynic u sleep
 sudo zelynic ee --focus 5s </dev/null
 ```
 
-BYHAND (R21/R22): `sudo zelynic ee cg:<ID> --depth --focus 5s` (pick
+BYHAND (R22/R23): `sudo zelynic ee cg:<ID> --depth --focus 5s` (pick
 the ID from the list-apps row) and the fleet sweep
 `sudo zelynic s --all 500kb` then `sudo zelynic u --all` — run only
 when you accept it. The cleanup tail (never skip):
@@ -406,8 +406,11 @@ R17's expectation is the W1 window echo
 (`display_lines.rs:431`: `window: lifts itself at <wall UTC>
 (<the operator's own spelling>)`), built at the apply instant
 (night-focus-3), and the status `--print-json` row's window object
-(`during` + `expires_at_utc`, `display_json_window.rs`) — the pair the
-battery has never yet caught at status time, still the one blind spot.
+(`during` + `expires_at_utc`, `display_json_window.rs`). The battery
+landed the pairing as R18 (2026-11-29): the case reads the standing
+`--during` row at status time and answers the former blind spot in the
+log itself (`window object: LIVE` / `ABSENT`), so the next capture
+proves the pair or prints the honest absence. Old R18-R22 ride R19-R23.
 
 ## The drift verdict: rev-3 cells against `fba9874`
 

@@ -361,11 +361,20 @@ else
 		run_case R15 sudo "$BIN_ABS" s sleep 1mb --per-socket
 		run_case R16 sudo "$BIN_ABS" u sleep
 		run_case R17 sudo "$BIN_ABS" s sleep 500kb --during 30s
-		run_case R18 sudo "$BIN_ABS" u sleep
+		# night-dragon-fly-1 (the queued capture gap): R17 applies a live
+		# --during 30s window, but the lane used to unstrict before any
+		# status --print-json could see the row — the window object
+		# (during + expires_at_utc, display_json_window.rs) had never
+		# been captured at status time. This case reads the row while
+		# the window still stands and answers the blind spot in the log;
+		# the ABSENT marker keeps the capture truthful if the fields
+		# ever move. Old R18-R22 shift to R19-R23.
+		run_sh R18 'sudo "$BIN_ABS" status --print-json > "$WORK/r18"; bin_rc=$?; cat "$WORK/r18"; printf "binary exit: %s\n" "$bin_rc"; json_shape "$WORK/r18"; grep -q "expires_at_utc" "$WORK/r18" && printf "window object: LIVE (the standing --during row carries expires_at_utc)\n" || printf "window object: ABSENT (no live window fields at status time)\n"'
 		run_case R19 sudo "$BIN_ABS" u sleep
-		run_sh R20 'sudo "$BIN_ABS" ee --focus 5s </dev/null'
-		byhand 'R21: sudo zelynic ee cg:<ID> --depth --focus 5s — pick <ID> from R06 output; the battery stays static, IDs move.'
-		byhand 'R22: sudo zelynic s --all 500kb then sudo zelynic u --all — the fleet sweep is destructive by definition; run only when you accept it.'
+		run_case R20 sudo "$BIN_ABS" u sleep
+		run_sh R21 'sudo "$BIN_ABS" ee --focus 5s </dev/null'
+		byhand 'R22: sudo zelynic ee cg:<ID> --depth --focus 5s — pick <ID> from R06 output; the battery stays static, IDs move.'
+		byhand 'R23: sudo zelynic s --all 500kb then sudo zelynic u --all — the fleet sweep is destructive by definition; run only when you accept it.'
 	else
 		printf 'RUN_ROOT=1 but sudo could not authenticate — the root lane is SKIPPED.\n'
 	fi
