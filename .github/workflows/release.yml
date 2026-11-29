@@ -79,11 +79,14 @@ concurrency:
 #    on the pinned SHA) replaces same-named assets, so a GitHub
 #    release the owner created by hand (or a partially-failed
 #    earlier publish that a re-run retries) cannot 422 the upload.
-# 5. The tag-list / compare API calls in the body step retry —
-#    a just-pushed ref occasionally answers a first request with
-#    a transient 5xx (the "immediately" in the owner's incident),
-#    and a 3-attempt bounded retry turns that from a red pipeline
-#    into a log line.
+# 5. The release body is GitHub's own default page (night-simple-1,
+#    the owner's ask — simple, low-cost maintenance):
+#    generate_release_notes renders the standard "What's Changed"
+#    list plus the Full Changelog compare link, with no custom
+#    generator to maintain and no boundary math to drift. GitHub
+#    derives it from the tags it already knows, so the old
+#    tag-list / compare API reads (and their bounded retry) are
+#    gone with the generator.
 # The one thing this workflow deliberately does NOT do is wait for
 # the branch CI of the same commit: the tag is the owner's verdict
 # that the commit ships, and serializing a release behind a 40-minute
@@ -730,14 +733,13 @@ jobs:
       # NIGHT-improve-20 / NIGHT-blade-11: this job carries NO
       # repository HISTORY. The old path cloned the whole repository
       # (fetch-depth 0: every branch, every tag, full history) just to
-      # run `git tag` + `git log` once for the changelog — boundaries
-      # and commits come from the GitHub REST API (tag list +
-      # compare), which is also more stable: `git tag
-      # --sort=-creatordate` misorders re-pointed / re-created tags
-      # (the v11.0.0-alpha.1 re-tag), while semver ordering is
-      # deterministic. blade-11 added the depth-1 sparse checkout
-      # below — a cone over scripts/release only, for the one generator
-      # script the body render calls; still zero bytes of history.
+      # render the changelog — and the changelog is now GitHub's own
+      # default release page (night-simple-1: generate_release_notes on
+      # the publish step; GitHub derives "What's Changed" from the tags
+      # it already knows, so the boundary math, the semver-vs-creatordate
+      # ordering hazard, and the API reads all left with the generator).
+      # blade-11 added the depth-1 sparse checkout below; still zero
+      # bytes of history.
       #
       # The v80.2.0 frontier SEAT (the sparse-cone incident): the DNS
       # hardening sweep (c4b274e) wired the harden-dns composite into
@@ -748,8 +750,8 @@ jobs:
       # "Create GitHub Release" died at step resolution in 5s with
       # "Can't find 'action.yml' ... Did you forget to run
       # actions/checkout" (the tag's own tree HAS the file; the cone
-      # hid it). The cone now carries the composite's directory beside
-      # the generator — still depth 1, still zero bytes of history.
+      # hid it). The cone carries the composite's directory — still
+      # depth 1, still zero bytes of history.
       # The class has exactly one member: a whole-estate audit found
       # this cone as the only sparse-checkout in all fourteen
       # workflows, and every other harden-dns consumer rides a full
@@ -758,14 +760,13 @@ jobs:
       - name: Checkout release tooling (sparse, depth 1)
         # The checkout must precede Download artifacts — see the
         # NIGHT-dinner-3 step-order note above. Same action pin as the
-        # build job; cone over the only paths this job reads (the body
-        # generator, the harden-dns composite).
+        # build job; cone over the only path this job reads (the
+        # harden-dns composite).
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7, NIGHT-hunt-20 SHA pin
         with:
           fetch-depth: 1
           sparse-checkout: |
             .github/actions/harden-dns
-            scripts/release
           # GITHUB_TOKEN hardening: never persists into .git/config.
           persist-credentials: false
 
@@ -825,140 +826,6 @@ jobs:
           echo "dist/ inventory verified: ${TARBALLS} tarballs, ${SIGS} GPG signatures, \
           $(( TARBALLS * 3 )) checksum files"
 
-      - name: Generate release body
-        id: body
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -euo pipefail
-          TAG="${{ needs.validate.outputs.tag }}"
-          IS_PRERELEASE="${{ needs.validate.outputs.prerelease }}"
-
-          # NIGHT-improve-32: bounded retry for the API reads below.
-          # A just-pushed tag occasionally answers its first requests
-          # with a transient 5xx (the same-repository API is
-          # eventually consistent on fresh refs), and on this step a
-          # single flaky response is the difference between a
-          # published release and a red pipeline the owner has to
-          # re-push a tag to heal. Three attempts, five seconds
-          # apart, then the real error surfaces unchanged.
-          gh_api() {
-            local attempt out
-            for attempt in 1 2 3; do
-              if out=$(gh api "$@"); then
-                printf '%s\n' "$out"
-                return 0
-              fi
-              echo "gh api attempt ${attempt} failed — retrying in 5s" >&2
-              sleep 5
-            done
-            return 1
-          }
-
-          # All tag names via the API — no clone, no local refs.
-          TAGS=$(gh_api --paginate "repos/${GITHUB_REPOSITORY}/tags" --jq '.[].name')
-
-          # Previous changelog boundary:
-          # Pre-release: prev = any previous tag by semver (users
-          #   testing pre-release builds want the changes since the
-          #   last build of any channel).
-          # Stable: prev = nearest previous STABLE tag (skip
-          #   pre-releases) — the stable changelog spans from the
-          #   last stable release.
-          # awk (never grep) so a zero-match filter is not a failed
-          # pipeline under pipefail — "no previous tag" is a legal
-          # state, not an error.
-          if [ "${IS_PRERELEASE}" = "true" ]; then
-            PREV_TAG=$(printf '%s\n' "${TAGS}" \
-              | awk -v cur="${TAG}" '$0 != cur' \
-              | sort -V | tail -1)
-          else
-            PREV_TAG=$(printf '%s\n' "${TAGS}" \
-              | awk -v cur="${TAG}" \
-                '$0 != cur && $0 !~ /^v[0-9]+\.[0-9]+\.[0-9]+-/' \
-              | sort -V | tail -1)
-          fi
-
-          # NIGHT-blade-11: the last STABLE tag (the same filter the
-          # stable PREV_TAG branch uses above) — pre-release bodies
-          # render the cosmostrix dual range line with it: "N commits
-          # since previous build · M commits since last stable".
-          LAST_STABLE=$(printf '%s\n' "${TAGS}" \
-            | awk -v cur="${TAG}" \
-              '$0 != cur && $0 !~ /^v[0-9]+\.[0-9]+\.[0-9]+-/' \
-            | sort -V | tail -1)
-
-          # Commits between the boundary and the tag, straight from the
-          # compare API. Same contract as the old inline renderer:
-          # merge commits (more than one parent) are skipped inside the
-          # generator, and the API's 250-commit listing cap carries an
-          # honest truncation note. Zero previous tags = initial
-          # release (the generator renders the marker itself).
-          COMPARE_JSON=""
-          if [ -n "${PREV_TAG}" ]; then
-            gh_api "repos/${GITHUB_REPOSITORY}/compare/${PREV_TAG}...${TAG}" > compare.json
-            COMPARE_JSON=compare.json
-          fi
-
-          # The distance from the last stable tag (one more
-          # retry-wrapped compare call; total_commits semantics —
-          # merge commits included). Only pre-release bodies need it,
-          # and only when the boundaries actually differ.
-          SINCE_STABLE=""
-          if [ -n "${COMPARE_JSON}" ] && [ -n "${LAST_STABLE}" ] \
-            && [ "${LAST_STABLE}" != "${PREV_TAG}" ]; then
-            SINCE_STABLE=$(gh_api \
-              "repos/${GITHUB_REPOSITORY}/compare/${LAST_STABLE}...${TAG}" \
-              --jq '.total_commits')
-          fi
-
-          # The cosmostrix release-page style, one implementation in
-          # the tree: scripts/release/generate-release-notes.sh (its
-          # header carries the design notes; --self-test pins the
-          # classifier battery and the body shape, rootless). The
-          # battery runs first — milliseconds, and a drifted
-          # classifier fails the pipeline BEFORE a broken body
-          # publishes, not after.
-          scripts/release/generate-release-notes.sh --self-test
-
-          scripts/release/generate-release-notes.sh \
-            --tag "${TAG}" \
-            --prerelease "${IS_PRERELEASE}" \
-            --compare-json "${COMPARE_JSON}" \
-            --prev-tag "${PREV_TAG}" \
-            --last-stable "${LAST_STABLE}" \
-            --since-stable "${SINCE_STABLE}" \
-            > release-body.md
-
-          # Release title: the bare tag name (NIGHT-blade-11, the
-          # cosmostrix convention) — GitHub's own Pre-release badge
-          # (the prerelease flag on the publish step below) marks the
-          # channel in the releases list, and the body's WARNING
-          # callout carries the expectation-setting text.
-          echo "title=${TAG}" >> "$GITHUB_OUTPUT"
-
-          echo "=== Release body ==="
-          cat release-body.md
-
-          # NIGHT-hunt-Z11 tripwire: the platform cap. GitHub silently
-          # truncates a stored release body over ~125,000 characters
-          # (observed 124,999 on the v11.0.0 stable and v20.0.0-rc.2
-          # pages — both lost their Verification section, which renders
-          # last, to that cut). The generator owns the policy budget
-          # (MAX_BODY_CHARS, scripts/release/generate-release-notes.sh)
-          # and refuses over-budget bodies itself; this check is the
-          # independent platform guard on the exact file the publish
-          # step below uploads — drift between the two numbers, a hand
-          # edit, or a future budget bump past the platform cap all
-          # die HERE, red and named, instead of shipping a silently
-          # truncated page.
-          BODY_BYTES=$(wc -c < release-body.md | tr -d ' ')
-          if [ "${BODY_BYTES}" -gt 124000 ]; then
-            echo "::error::Release body is ${BODY_BYTES} bytes — over the 124,000-byte platform cap (NIGHT-hunt-Z11)."
-            echo "Refusing to publish a body GitHub would silently truncate."
-            exit 1
-          fi
-
       # IMMUTABLE-RELEASE FIX (night-dragon-maintenance-6, the
       # reference's shape): create as a DRAFT. GitHub's
       # immutable-release feature locks assets the moment the release
@@ -972,8 +839,14 @@ jobs:
         uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3, NIGHT-hunt-20 SHA pin
         with:
           tag_name: ${{ needs.validate.outputs.tag }}
-          name: ${{ steps.body.outputs.title }}
-          body_path: release-body.md
+          # night-simple-1 — the release page is GitHub's own default:
+          # generate_release_notes renders the standard "What's
+          # Changed" list and the Full Changelog compare link, and the
+          # release title defaults to the bare tag. No custom body
+          # machinery is left to maintain (the owner's ask: simple,
+          # low-cost maintenance; the retired generator lives on in
+          # git history, not in this tree).
+          generate_release_notes: true
           files: dist/*
           # NIGHT-dinner-3 seatbelt: an unmatched `files:` glob FAILS
           # the release instead of logging the "does not match any

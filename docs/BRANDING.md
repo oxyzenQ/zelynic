@@ -466,8 +466,9 @@ leaves them exactly as their owners wrote them):
   "Cosmic Dragon Guard - Release", the retired zelynic `-V` literal
   `Architecture: Cosmic Dragon (pure eBPF)` (byte-exact history)
 - the owner-approved voice fragments ("cold, silent, cosmic dragon"
-  in the release-notes aesthetic) — motto fragments, not noun
-  phrases
+  in the release-notes generator's aesthetic — the generator itself
+  retired in night-simple-1, the fragments stay) — motto fragments,
+  not noun phrases
 
 Since NIGHT-audit-2 the casing law is machine-enforced beside the
 zelynic law: `scripts/gates/check-name-case.py` fails on any casing

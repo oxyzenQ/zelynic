@@ -322,15 +322,12 @@ scripts/
     zelynic_harness_lib.py — the python harness twin (BAND_LO/HI,
                         fleet/verdict plumbing, NIGHT-improve-11)
 
-  release/             — release-page machinery
-    generate-release-notes.sh — the release body generator (the
-                        cosmostrix release-page style, NIGHT-blade-11:
-                        stability callout, commit count, categorized
-                        collapsible changelog, compare link, GPG
-                        verification section; --self-test pins the
-                        classifier battery, the body shape, and the
-                        CLI parse contract rootless; called by
-                        .github/workflows/release.yml)
+  release/             — release-support machinery (the release
+                        PAGE itself is GitHub's default now:
+                        generate_release_notes on
+                        .github/workflows/release.yml's publish
+                        step — night-simple-1 retired the custom
+                        body generator and its classifier battery)
     refresh-prebuilt.sh — regenerates ebpf-prebuilt/ after any
                         ebpf/ change (the parity lane's own ritual;
                         the wholesale gate fails until this runs)
