@@ -509,7 +509,9 @@ the project's lifetime:
   (`assets/signature.b3sum`, `signature.sha512sum`,
   `signature.shake256`) pin all eight tracked asset bytes including
   the D5 GPG trust anchors; one `b3sum -c assets/signature.b3sum`
-  run at the repo root names a swapped or re-encoded logo. The
+  run at the repo root names a swapped or re-encoded logo; since
+  night-art-master-1 the wholesale gate (section 24) runs all three
+  lanes on every push, so the proof is enforced, not just available. The
   owner's private evidence vault holds the creative trail (design
   iterations, prompts, human contributions); this repository holds
   the master and the proofs.

@@ -90,6 +90,16 @@ missing — treat any such verdict as a fake or corrupted asset and do
 not ship it. One lane disagreeing with the others is itself a
 finding: regenerate nothing until the cause is named in a commit.
 
+The wholesale gate runs this protocol automatically now:
+`scripts/gates/check-signature-assets.sh`, wired as the
+gate-keepers section 24, executes all three lanes on every push,
+holds the set contract (three sidecars, one identical path set, the
+extend inventory), and sweeps magic bytes so an image in a format
+the extend pattern does not name fails by name. The b3sum lane
+skips with a warning on a minimal machine without the tool; the CI
+wholesale seat installs the pinned version and enforces the lane
+there.
+
 ## extend
 
 When a file joins or leaves the signed set (new image, re-encode,
