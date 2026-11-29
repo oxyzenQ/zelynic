@@ -95,29 +95,27 @@ finding: regenerate nothing until the cause is named in a commit.
 When a file joins or leaves the signed set (new image, re-encode,
 key re-export), regenerate all three sidecars over the same set in
 the same commit — one lane refreshed without its siblings is the
-drift the set exists to prevent:
+drift the set exists to prevent. The three regeneration commands
+(png, webp, jpg, and any future raster format land here the same
+way; everything under `assets/gpg/` rides along as trust anchors):
 
-1. Regenerate the sidecars over the signed set (png, webp, jpg, and
-   any future raster format lands here the same way; everything
-   under `assets/gpg/` rides along as trust anchors):
+    find assets -type f \( \( -name '*.png' -o -name '*.webp' \
+        -o -name '*.jpg' -o -name '*.jpeg' \) \
+        -o -path 'assets/gpg/*' \) | sort | xargs b3sum \
+        > assets/signature.b3sum
 
-       find assets -type f \( \( -name '*.png' -o -name '*.webp' \
-           -o -name '*.jpg' -o -name '*.jpeg' \) \
-           -o -path 'assets/gpg/*' \) | sort | xargs b3sum \
-           > assets/signature.b3sum
+    find assets -type f \( \( -name '*.png' -o -name '*.webp' \
+        -o -name '*.jpg' -o -name '*.jpeg' \) \
+        -o -path 'assets/gpg/*' \) | sort | xargs sha512sum \
+        > assets/signature.sha512sum
 
-       find assets -type f \( \( -name '*.png' -o -name '*.webp' \
-           -o -name '*.jpg' -o -name '*.jpeg' \) \
-           -o -path 'assets/gpg/*' \) | sort | xargs sha512sum \
-           > assets/signature.sha512sum
+    find assets -type f \( \( -name '*.png' -o -name '*.webp' \
+        -o -name '*.jpg' -o -name '*.jpeg' \) \
+        -o -path 'assets/gpg/*' \) | sort | while read -r f; do
+        printf '%s  %s\n' "$(python3 -c "import hashlib,sys; print(hashlib.shake_256(open(sys.argv[1],'rb').read()).hexdigest(64))" "$f")" "$f"
+        done > assets/signature.shake256
 
-       find assets -type f \( \( -name '*.png' -o -name '*.webp' \
-           -o -name '*.jpg' -o -name '*.jpeg' \) \
-           -o -path 'assets/gpg/*' \) | sort | while read -r f; do
-           printf '%s  %s\n' "$(python3 -c "import hashlib,sys; \
-print(hashlib.shake_256(open(sys.argv[1],'rb').read()).hexdigest(64))" "$f")" "$f"
-       done > assets/signature.shake256
-
+1. Run the three commands from the repository root.
 2. Update the table above in the same commit — the doc and the
    sidecars must never disagree about the signed set.
 3. State why the bytes changed in the commit message (new artwork,
