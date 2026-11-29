@@ -106,7 +106,7 @@ pub(crate) fn print_flag_tables() {
     println_safe!();
     println_safe!("{}", brand_bold("Rate formats:"));
     println_safe!("  500b    1kb    500kb    1mb    1gb    1tb    (lowercase only)");
-    println_safe!("  Min: 1kb (1000 b/s, decimal SI)    Max: 1tb (1,000,000,000,000 b/s)");
+    println_safe!("  Min: 1kb (1000 B/s, decimal SI)    Max: 1tb (1,000,000,000,000 B/s)");
     // NIGHT-improve-30: the unified safety override. The section
     // used to name the two retired spellings (--allow-dangerous for
     // the min-rate guard, --force for the blocklist); the owner
