@@ -68,24 +68,43 @@ law (pre-releases never take the latest pointer).
 ## 5. The proof protocol (the 100 percent part)
 
 The proof is a real pre-release through the real pipeline, not a
-local dry run:
+local dry run — and it took the honest two attempts the version
+contract demands:
 
-1. This change lands as a commit on `main` with the local gates
-   green (YAML parse, the commit gate, the prebuilt parity lane).
-2. Tag `v80.5.0-simple.1` — a fresh pre-release channel suffix per
-   the tag contract — is pushed pointing at that commit, so the
-   release run builds from the exact tree the simplification lives
-   in.
-3. The Dragon Guard - Release pipeline runs its full path: validate,
-   both musl build legs, the asset inventory tripwire, draft create,
-   un-draft publish.
-4. The published release is then verified from the GitHub API, not
-   from hope: `isDraft: false`, `isPrerelease: true`, the release
-   name equal to the bare tag, the body carrying GitHub's own
-   "What's Changed" + "Full Changelog" auto-notes shape (and NOT
-   the retired generator's callout sections), and the asset set
-   complete (2 tarballs, 6 checksum siblings, 2 GPG signatures).
-5. The branch CI of the commit itself is watched to full green.
+1. The change landed as `d385782` on `main` with the local gates
+   green and branch CI fully green (75 success, 1 skipped, zero
+   failures).
+2. The first tag (`v80.5.0-simple.1` at `d385782`) died RED, at the
+   right place: the build job's version contract refused it —
+   `Cargo.toml version '80.5.0-dragon.3' != tag '80.5.0-simple.1'`,
+   the error naming its own fix. The never-published tag was
+   deleted (no release existed; no moved-tag class), and the proof
+   version bump went through the one writer,
+   `scripts/dev/version-to.sh v80.5.0-simple.1`: all four Cargo
+   manifests and locks, the CHANGELOG entry, and the ebpf-prebuilt
+   lane regenerated in parity — `cb2ce56`, branch CI fully green
+   again (75 + 1 skipped).
+3. Tag `v80.5.0-simple.1` re-pushed at `cb2ce56`; the Dragon Guard -
+   Release pipeline ran its full path green: validate, both musl
+   build legs (the version contract passing this time), the asset
+   inventory tripwire, draft create, un-draft publish — all four
+   jobs success, and the tag CI lanes landed 99 success + 1 skipped
+   with zero failures across the whole commit.
+4. The published release verified from the GitHub API: `isDraft:
+   false`, `isPrerelease: true`, the name equal to the bare tag,
+   the body being GitHub's own default auto-notes (the Full
+   Changelog compare link — the "What's Changed" section appears
+   when the span carries PRs; this repo's commit-only history
+   renders the compare link alone), zero retired-generator callout
+   sections, and the asset set complete: 2 tarballs, 6 checksum
+   siblings (b3sum, sha512sum, shake256), 2 GPG signatures.
+
+One honest note GitHub owns: its default-notes pointer chose
+`v2.7.0` as the compare base rather than `v80.4.0` — the platform's
+own previous-release heuristic on a repo whose versions crossed a
+major boundary. That is exactly the trade the owner accepted: the
+default page means GitHub's quirks come with it, and no custom
+logic exists to fight them.
 
 A green run with an asset-less or custom-styled page would be a
 gimmick by the house definition — the API assertions in step 4 are
