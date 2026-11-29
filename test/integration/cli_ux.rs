@@ -215,17 +215,22 @@ fn test_error_lane_flag_mentions_render_grey() {
 
 /// The hunt-39 peak extension's redirect surface: a removed
 /// subcommand's successor renders as one valid span — command and
-/// flag spelling together, the grey grammar tier (`zelynic --help`,
-/// `strict --all`). The successor is what to type next: grammar.
-/// NIGHT-netrunner-9 hermeticity: COLORTERM joins the removal list
-/// — a hermetic test controls every color-relevant env var, so the
-/// chain stays uniform with the grey-tier pins whatever the runner
-/// terminal reports (this clap lane's raw encoding is depth-blind
-/// under force; the removal keeps the pinned run deterministic).
+/// flag spelling together, the grey grammar tier (`strict --all`,
+/// the removed-verb table's successors). The successor is what to
+/// type next: grammar. NIGHT-netrunner-9 hermeticity: COLORTERM
+/// joins the removal list — a hermetic test controls every
+/// color-relevant env var, so the chain stays uniform with the
+/// grey-tier pins whatever the runner terminal reports (this clap
+/// lane's raw encoding is depth-blind under force; the removal
+/// keeps the pinned run deterministic). night-focus-2: the drive-in
+/// verb changed — the old one was `help`, whose redirect detour the
+/// owner retired by shipping the real help verb (exit 0, the
+/// reference now); the removed-verb table's own successor
+/// (observe -> eagle-eyes) carries the same style contract.
 #[test]
 fn test_removed_subcommand_redirect_successor_renders_grey() {
     let mut cmd = zelynic_cmd();
-    cmd.arg("help")
+    cmd.arg("observe")
         .env_remove("NO_COLOR")
         .env_remove("CLICOLOR")
         .env_remove("COLORTERM")
@@ -233,7 +238,7 @@ fn test_removed_subcommand_redirect_successor_renders_grey() {
         .env("TERM", "xterm-256color");
     let colored = cmd
         .output()
-        .expect("Failed to execute zelynic help (redirect grey-tier run)");
+        .expect("Failed to execute zelynic observe (redirect grey-tier run)");
     assert_eq!(colored.status.code(), Some(2));
     let stderr = String::from_utf8_lossy(&colored.stderr);
     // clap's lane under force: the valid style's #8B8B8B rides its
@@ -242,7 +247,7 @@ fn test_removed_subcommand_redirect_successor_renders_grey() {
     let clap_grey = "\x1b[38;2;139;139;139m";
     let reset = "\x1b[0m";
     assert!(
-        stderr.contains(&format!("run '{clap_grey}zelynic --help{reset}'")),
+        stderr.contains(&format!("a similar subcommand exists: '{clap_grey}eagle-eyes{reset}'")),
         "the redirect successor must render calm grey (#8B8B8B), got:\n{stderr}"
     );
 }
