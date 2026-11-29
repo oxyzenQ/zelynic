@@ -169,7 +169,7 @@ fn try_main() -> Result<()> {
     // -V` says why the output is text. stdout and the exit code are
     // untouched.
     if cli.print_json && (cli.help || cli.version || cli.check_update || cli.reset_terminal) {
-        cli::warn_print_json_ignored();
+        cli::warn_print_json_scope();
     }
 
     // --help: print the end-to-end reference and exit 0. Checked

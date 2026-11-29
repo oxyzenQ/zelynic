@@ -92,12 +92,13 @@ pub(crate) use dispatch_common::{
 /// Top-level CLI dispatch.
 pub(crate) fn dispatch(cli: Cli) -> Result<()> {
     // NIGHT-boost-24: --print-json riding a non-JSON surface is a
-    // silent no-op no more — one stderr note names the surfaces that
-    // honor it. Dispatch-level, so every arm (including the
-    // no-subcommand help fallback) is covered exactly once; the JSON
-    // surfaces themselves pass the gate silently.
+    // silent no-op no more — one stderr note names the flag's scope
+    // (the armed error door + the JSON report list). Dispatch-level,
+    // so every arm (including the no-subcommand help fallback) is
+    // covered exactly once; the JSON surfaces themselves pass the
+    // gate silently.
     if cli.print_json && !crate::cli::command_honors_print_json(cli.command.as_ref()) {
-        crate::cli::warn_print_json_ignored();
+        crate::cli::warn_print_json_scope();
     }
     match cli.command {
         // NIGHT-improve-53 (the masterclass unification) +
@@ -358,7 +359,7 @@ pub(crate) fn dispatch(cli: Cli) -> Result<()> {
                 if depth {
                     // The one-shot mode has no refresh loop: the
                     // live-only cadence flag answers with the same
-                    // honesty the --print-json ignored-note carries —
+                    // honesty the --print-json scope-note carries —
                     // one stderr line, stdout and exit codes
                     // untouched (NIGHT-master-1). night-ux-1 (the
                     // owner's 200kb-on-Brave session): the note names

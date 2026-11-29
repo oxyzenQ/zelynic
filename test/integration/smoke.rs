@@ -117,23 +117,25 @@ fn test_doctor_print_json_is_one_compact_line() {
         );
     }
     // The honoring side of the NIGHT-boost-24 contract: doctor is a
-    // JSON surface, so no ignored-note may ride stderr — the flag did
+    // JSON surface, so no scope note may ride stderr — the flag did
     // its job, silence is the honest answer.
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(
-        !stderr.contains("--print-json ignored"),
+        !stderr.contains("--print-json arms the error door"),
         "a JSON surface must not warn about the flag, got: {stderr}"
     );
 }
 
 /// NIGHT-boost-24: `--print-json` on a non-JSON surface answers with
-/// exactly one stderr note naming the honoring surfaces — stdout and
-/// the exit code are untouched. `-V` runs unprivileged and renders the
-/// version report, so this pins the honesty contract end-to-end on
-/// the default path: the note fires in `main` before the early
-/// return, and dispatch is never reached — one note, never two.
+/// exactly one stderr note naming the flag's scope (the armed error
+/// door + the JSON report list, the W3 wording night-focus-4) —
+/// stdout and the exit code are untouched. `-V` runs unprivileged and
+/// renders the version report, so this pins the honesty contract
+/// end-to-end on the default path: the note fires in `main` before
+/// the early return, and dispatch is never reached — one note, never
+/// two.
 #[test]
-fn test_print_json_ignored_note_rides_stderr_on_version() {
+fn test_print_json_scope_note_rides_stderr_on_version() {
     let output = zelynic_cmd()
         .args(["--print-json", "--version"])
         .output()
@@ -141,21 +143,21 @@ fn test_print_json_ignored_note_rides_stderr_on_version() {
 
     assert!(
         output.status.success(),
-        "the ignored note must not change the exit code, stderr: {}",
+        "the scope note must not change the exit code, stderr: {}",
         String::from_utf8_lossy(&output.stderr)
     );
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(
-        stderr.contains("--print-json ignored (JSON surface: "),
-        "the note must name the surfaces, got: {stderr}"
+        stderr.contains("--print-json arms the error door only (JSON reports: "),
+        "the note must name the scope, got: {stderr}"
     );
     assert_eq!(
         stderr
             .lines()
-            .filter(|l| l.contains("--print-json ignored"))
+            .filter(|l| l.contains("--print-json arms the error door"))
             .count(),
         1,
-        "exactly one ignored note per invocation, got: {stderr}"
+        "exactly one scope note per invocation, got: {stderr}"
     );
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(

@@ -4,7 +4,7 @@
 //! The --print-json scope contract (NIGHT-private-research-3's
 //! LOC-cap split of cli/mod.rs — the second split after styles, one
 //! theme, one concern): which commands honor the JSON flag, the
-//! ignored-flag note, and the stderr warning. The re-export surface
+//! scope note, and the stderr warning. The re-export surface
 //! in cli/mod.rs is unchanged, so every consumer import (commands,
 //! main, the pin family) resolves identically.
 
@@ -51,15 +51,24 @@ pub(crate) fn command_honors_print_json(command: Option<&Commands>) -> bool {
     }
 }
 
-/// The ignored-flag note (pure, so the exact wording is unit-pinnable
+/// The scope note (pure, so the exact wording is unit-pinnable
 /// — it is the contract a script owner reads once and trusts).
+///
+/// night-focus-4 (W3, the owner's C09 find): the old wording claimed
+/// the flag was "ignored" — a lie on every lane where the JSON error
+/// door then spoke (the root refusal on `--print-json s brave 1kb`
+/// answered with the error object on stdout while stderr still said
+/// "ignored"). The flag IS honored on this invocation's errors — the
+/// contract reads true in every lane the note fires on: the error
+/// door is armed, the command's own report stays text, and the
+/// parenthetical keeps the report list the old wording carried.
 #[must_use]
-pub(crate) fn print_json_ignored_note() -> String {
-    format!("--print-json ignored (JSON surface: {JSON_SURFACE_COMMANDS})")
+pub(crate) fn print_json_scope_note() -> String {
+    format!("--print-json arms the error door only (JSON reports: {JSON_SURFACE_COMMANDS})")
 }
 
-/// Emit the ignored-flag note on stderr: warn yellow, one line, the
+/// Emit the scope note on stderr: warn yellow, one line, the
 /// same broken-pipe-safe write path every diagnostic uses.
-pub(crate) fn warn_print_json_ignored() {
-    eprintln_safe!("{}", crate::output::warn_bold(&print_json_ignored_note()));
+pub(crate) fn warn_print_json_scope() {
+    eprintln_safe!("{}", crate::output::warn_bold(&print_json_scope_note()));
 }

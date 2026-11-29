@@ -9,7 +9,7 @@
 //! answers EACCES), so the unprivileged table under-reports sockets
 //! without saying so. The wording pin holds the sentence a doc reader
 //! greps for; the delivery contract (stderr only, both output modes,
-//! stdout and exit codes untouched) is the --print-json ignored-note
+//! stdout and exit codes untouched) is the --print-json scope-note
 //! pattern the note deliberately reuses.
 //!
 //! Message law (night-dragon-maintenance-T1 (S4)): assert failures

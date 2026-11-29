@@ -132,9 +132,11 @@ pub struct Cli {
     /// JSON reference). Every other surface — the enforcement verbs,
     /// the live eagle-eyes monitor, this help, -V, --check-update —
     /// renders text, and the flag answers that honestly: one stderr
-    /// note names the honoring surfaces whenever the dispatched
-    /// command ignores it (stdout and exit codes are untouched, so
-    /// JSON scripts stay clean).
+    /// note names its scope (the armed error door + the JSON report
+    /// list) whenever the dispatched surface ignores it — and the
+    /// error door itself always speaks JSON when it fires (the
+    /// F9a contract, docs/USAGE.md's fatal lane). stdout and exit
+    /// codes are untouched, so JSON scripts stay clean.
     #[arg(long, global = true)]
     pub print_json: bool,
 

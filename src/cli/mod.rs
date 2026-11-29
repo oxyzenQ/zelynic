@@ -49,7 +49,7 @@ pub(crate) use styles::{clap_styles, clap_styles_16};
 // past the cap again) — same split discipline, same re-export shape:
 // every consumer import resolves identically.
 mod scope;
-pub(crate) use scope::{command_honors_print_json, warn_print_json_ignored};
+pub(crate) use scope::{command_honors_print_json, warn_print_json_scope};
 
 // NIGHT-boost-24: the --print-json scope pins live under the single
 // test/ tree (cosmostrix Pattern C), #[path]-wired exactly like the

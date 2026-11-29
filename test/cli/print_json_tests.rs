@@ -1,31 +1,38 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
 // SPDX-License-Identifier: AGPL-3.0-only OR Commercial
 
-//! Unit pins for the `--print-json` scope contract (NIGHT-boost-24),
-//! kept in the repo's single test/ tree (cosmostrix Pattern C) and
-//! #[path]-wired from cli/mod.rs. The contract has two halves that
-//! must agree: the NOTE a user reads on stderr when the flag is
-//! ignored, and the CLASSIFICATION the dispatcher consults. A surface
-//! named in the note must honor the flag, and a surface that honors
-//! the flag must never trigger the note — this file pins both
-//! directions so the two tables cannot drift apart.
+//! Unit pins for the `--print-json` scope contract (NIGHT-boost-24,
+//! the W3 wording night-focus-4), kept in the repo's single test/
+//! tree (cosmostrix Pattern C) and #[path]-wired from cli/mod.rs. The
+//! contract has two halves that must agree: the NOTE a user reads on
+//! stderr when the flag rides a text surface, and the CLASSIFICATION
+//! the dispatcher consults. A surface named in the note must honor
+//! the flag, and a surface that honors the flag must never trigger
+//! the note — this file pins both directions so the two tables
+//! cannot drift apart.
 
-use super::scope::print_json_ignored_note;
+use super::scope::print_json_scope_note;
 use super::{Commands, command_honors_print_json};
 
-/// The note's exact shape: the flag name, the word "ignored", the
-/// parenthesized surface list. A script owner reads this line once
-/// and trusts it, so the wording is pinned as literal text.
+/// The note's exact shape: the flag name, the scope verdict, the
+/// parenthesized report list. A script owner reads this line once
+/// and trusts it, so the wording is pinned as literal text. The
+/// verdict never claims "ignored" again (W3): the error door IS
+/// armed on the same invocation that carries this note.
 #[test]
-fn ignored_note_names_the_contract() {
-    let note = print_json_ignored_note();
+fn scope_note_names_the_contract() {
+    let note = print_json_scope_note();
     assert!(
-        note.starts_with("--print-json ignored (JSON surface: "),
-        "the note must lead with the flag and the verdict, got: {note}"
+        note.starts_with("--print-json arms the error door only (JSON reports: "),
+        "the note must lead with the flag and the scope verdict, got: {note}"
+    );
+    assert!(
+        !note.contains("ignored"),
+        "the error door contradicts the ignored verdict, got: {note}"
     );
     assert!(
         note.ends_with(')'),
-        "the surface list closes the note, got: {note}"
+        "the report list closes the note, got: {note}"
     );
     // The honoring set is per-build; this suite runs both shapes, so
     // the pin is the shape, and doctor — the always-compiled report —
@@ -44,9 +51,9 @@ fn ignored_note_names_the_contract() {
 /// versa) fails here.
 #[test]
 fn note_and_classification_agree_both_ways() {
-    let note = print_json_ignored_note();
+    let note = print_json_scope_note();
     let listed = note
-        .trim_start_matches("--print-json ignored (JSON surface: ")
+        .trim_start_matches("--print-json arms the error door only (JSON reports: ")
         .trim_end_matches(')');
     assert!(!listed.is_empty(), "the surface list cannot be empty");
 

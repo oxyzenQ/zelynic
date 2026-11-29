@@ -376,7 +376,7 @@ pub(crate) fn exit_clap_error(e: clap::Error) -> ! {
         // bytes land, so a JSON script watching the stream knows why
         // it is not JSON. stdout and the exit code are untouched.
         if super::argv::print_json_requested() {
-            super::warn_print_json_ignored();
+            super::warn_print_json_scope();
         }
         match capability() {
             ColorCapability::Mono => println_safe!("{}", help),
@@ -392,7 +392,7 @@ pub(crate) fn exit_clap_error(e: clap::Error) -> ! {
     // early-return honesty note, the A06-A09 contract byte for byte.
     if super::argv::version_requested_in_argv(&e, &argv) {
         if super::argv::print_json_requested() {
-            super::warn_print_json_ignored();
+            super::warn_print_json_scope();
         }
         crate::info::print_version_report();
         std::process::exit(0);
