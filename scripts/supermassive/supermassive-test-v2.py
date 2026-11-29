@@ -461,7 +461,20 @@ CLI_DEPTH_CASES = [
         "strict --all",
     ),
     ("removed la alias redirects to the s --all sweep", ["la"], "nonzero", "strict --all"),
-    ("help subcommand redirects to the flag", ["help"], "nonzero", "zelynic --help"),
+    # night-focus-2 (P6-a): the help verb ships — the old detour pin
+    # (exit 2 + the redirect tip) rides four successors: the bare verb
+    # prints the reference, the topic (name or short alias) renders
+    # the verb's own door, and an unknown topic is the usage-class
+    # block naming the vocabulary.
+    ("help verb prints the reference", ["help"], "zero", "strict"),
+    ("help topic renders the verb's door", ["help", "strict"], "zero", "Usage: zelynic strict"),
+    ("help alias renders the same door", ["help", "s"], "zero", "Usage: zelynic strict"),
+    (
+        "unknown help topic is the named block",
+        ["help", "helpp"],
+        "nonzero",
+        "unknown help topic 'helpp'",
+    ),
     # ── wrong values (exit 1: runtime validation) ─────────────────────
     (
         "strict with no rate names the fix",
