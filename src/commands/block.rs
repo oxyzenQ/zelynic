@@ -75,6 +75,17 @@ fn handle_block_single(target_str: &str, force_this: bool, during: Option<&str>)
     // policy drops everything at the verdict layer, before any
     // bucket lane is consulted — a per-socket bit would be dead
     // weight on a total block (charger-core-3b's scope call).
+    // W1 (night-focus-3): the echo is named at the apply instant —
+    // built before the write (the window_apply_echo contract holds
+    // the law; the epilogue's clock would drift the deadline by the
+    // verify loop's whole duration).
+    let window_line = during_spec.as_ref().map(|spec| {
+        crate::ebpf::display::window_apply_echo(
+            spec.duration_ns(),
+            spec.raw_spelling(),
+            crate::ebpf::limiter::wall_now_ns(),
+        )
+    });
     let (applied, resolved_ids) = limiter.apply_single(
         &target,
         &rates,
@@ -140,14 +151,9 @@ fn handle_block_single(target_str: &str, force_this: bool, during: Option<&str>)
     };
     // The window echo (night-dragon-fly-1 rev 5): the --during promise
     // named at the moment it is made — the block lane's window is the
-    // same kernel-owned teardown the strict family rides.
-    let window_line = during_spec.as_ref().map(|spec| {
-        crate::ebpf::display::window_apply_echo(
-            spec.duration_ns(),
-            spec.raw_spelling(),
-            crate::ebpf::limiter::wall_now_ns(),
-        )
-    });
+    // same kernel-owned teardown the strict family rides. W1
+    // (night-focus-3): the line was built at the apply instant, back
+    // before the write — the epilogue only carries it.
     super::apply_success_epilogue(
         &format!("zelynic unstrict {target_str}"),
         "restore access",
@@ -213,6 +219,15 @@ fn handle_block_multi(targets_str: &str, force_this: bool, during: Option<&str>)
     // — a name that matches nothing, or a direct cgroup id the
     // cgroupfs census proves dead, aborts the whole list with
     // nothing blocked (atomic.rs's refusal names the misses).
+    // W1 (night-focus-3): the echo is named at the apply instant —
+    // built before the write (the window_apply_echo contract).
+    let window_line = during_spec.as_ref().map(|spec| {
+        crate::ebpf::display::window_apply_echo(
+            spec.duration_ns(),
+            spec.raw_spelling(),
+            crate::ebpf::limiter::wall_now_ns(),
+        )
+    });
     let applied = limiter.apply_group_atomic(
         &targets,
         &rates,
@@ -245,14 +260,9 @@ fn handle_block_multi(targets_str: &str, force_this: bool, during: Option<&str>)
     // the old '<target>' placeholder was advice the user had to
     // re-assemble by hand, and the single lane does not split lists
     // without the '::' separator anyway. The window echo rides the
-    // list lane too (night-dragon-fly-1 rev 5).
-    let window_line = during_spec.as_ref().map(|spec| {
-        crate::ebpf::display::window_apply_echo(
-            spec.duration_ns(),
-            spec.raw_spelling(),
-            crate::ebpf::limiter::wall_now_ns(),
-        )
-    });
+    // list lane too (night-dragon-fly-1 rev 5). W1 (night-focus-3):
+    // the line was built at the apply instant, back before the write
+    // — the epilogue only carries it.
     super::apply_success_epilogue(
         &format!("zelynic unstrict {targets_str}"),
         "restore access",

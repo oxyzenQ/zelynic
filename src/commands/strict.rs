@@ -184,6 +184,13 @@ fn handle_strict_single(
     // The resolved rows ride out of the apply block (night-cafe-1,
     // F15): the epilogue names them after the probe's verdict gates.
     let resolved_ids: Vec<u32>;
+    // W1 (night-focus-3): the --during echo is named at the APPLY
+    // instant — built inside the lock block, before the write, and
+    // carried out to the epilogue (the window_apply_echo contract
+    // holds the law). The old shape sampled the clock at the
+    // epilogue, after the verify loop, and the echoed deadline
+    // drifted by the apply's own duration.
+    let window_line: Option<String>;
     {
         let _lock = crate::ebpf::lock::acquire()?;
 
@@ -192,6 +199,13 @@ fn handle_strict_single(
 
         // Open pinned maps and write policy.
         limiter = Limiter::open_pinned()?;
+        window_line = during_spec.as_ref().map(|spec| {
+            crate::ebpf::display::window_apply_echo(
+                spec.duration_ns(),
+                spec.raw_spelling(),
+                crate::ebpf::limiter::wall_now_ns(),
+            )
+        });
         let (applied, ids) = limiter.apply_single(
             &target,
             &rates,
@@ -336,14 +350,9 @@ fn handle_strict_single(
     // The window echo (night-dragon-fly-1 rev 5): the --during promise
     // named at the moment it is made — the row lifts itself at the
     // echoed instant, the kernel tears it down, no status visit
-    // needed to learn when (the battery's D59/R17 find).
-    let window_line = during_spec.as_ref().map(|spec| {
-        crate::ebpf::display::window_apply_echo(
-            spec.duration_ns(),
-            spec.raw_spelling(),
-            crate::ebpf::limiter::wall_now_ns(),
-        )
-    });
+    // needed to learn when (the battery's D59/R17 find). W1
+    // (night-focus-3): the line was built at the apply instant, back
+    // inside the lock block — the epilogue only carries it.
     super::apply_success_epilogue(
         &format!("zelynic unstrict {target_str}"),
         "remove",
@@ -448,6 +457,10 @@ fn handle_strict_multi(
     // before the window opens and a concurrent unstrict stays
     // observable as the measurement's own FAILED verdict.
     let mut limiter;
+    // W1 (night-focus-3): the echo is named at the apply instant —
+    // declared out here, built before the write (the
+    // window_apply_echo contract).
+    let window_line: Option<String>;
     {
         let _lock = crate::ebpf::lock::acquire()?;
 
@@ -471,6 +484,13 @@ fn handle_strict_multi(
         // exact trap for scripted fleet automation, which now sees the
         // transaction fail whole or land whole. night-during (schema
         // v23): the window rides the same atomic contract.
+        window_line = during_spec.as_ref().map(|spec| {
+            crate::ebpf::display::window_apply_echo(
+                spec.duration_ns(),
+                spec.raw_spelling(),
+                crate::ebpf::limiter::wall_now_ns(),
+            )
+        });
         let applied = limiter.apply_group_atomic(
             &targets,
             &rates,
@@ -543,14 +563,9 @@ fn handle_strict_multi(
     // the '::' separator (the old suggestion was advice that could
     // not round-trip). The window echo rides the list lane too — one
     // translated window covers every member (the group's own
-    // contract, the --during shape).
-    let window_line = during_spec.as_ref().map(|spec| {
-        crate::ebpf::display::window_apply_echo(
-            spec.duration_ns(),
-            spec.raw_spelling(),
-            crate::ebpf::limiter::wall_now_ns(),
-        )
-    });
+    // contract, the --during shape). W1 (night-focus-3): the line
+    // was built at the apply instant, back inside the lock block —
+    // the epilogue only carries it.
     super::apply_success_epilogue(
         &format!("zelynic unstrict {targets_str}"),
         "remove",

@@ -410,6 +410,17 @@ pub(crate) fn window_lifetime_line(win: &PolicyWindowRaw, wall_now: u64, mono_no
 /// it named). The same two facts the status table's
 /// `window: until ... (X left)` lifetime line keeps current. Pure:
 /// (duration, spelling, wall now) in, one grey line out.
+///
+/// W1 (night-focus-3): the caller contract — `wall_now` is the APPLY
+/// instant, sampled before the write, never the epilogue's clock. The
+/// verify loop sits between the write and the epilogue, so a
+/// post-verify sample drifted the echoed deadline by the apply's own
+/// duration (the field's 10:52:33 announce vs the row's 10:52:29
+/// truth; on a 30s window the drift ate a tenth of the promise). The
+/// row's own mono stamp lands microseconds after the caller's sample
+/// (the bridge stamp and the rollback ledger sit between) — the echo
+/// and the status surfaces agree within the write's latency, never
+/// the verify loop's.
 pub(crate) fn window_apply_echo(duration_ns: u64, raw: &str, wall_now: u64) -> String {
     grey(&format!(
         "window: lifts itself at {} ({raw})",

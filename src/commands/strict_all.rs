@@ -189,11 +189,22 @@ pub(crate) fn handle_strict_all(
     let mut limiter;
     let applied;
     let saturated;
+    // W1 (night-focus-3): the echo is named at the apply instant —
+    // declared out here, built before the write (the
+    // window_apply_echo contract).
+    let window_line: Option<String>;
     {
         let _lock = crate::ebpf::lock::acquire()?;
         crate::ebpf::limiter::Limiter::attach()?;
 
         limiter = Limiter::open_pinned()?;
+        window_line = during_spec.as_ref().map(|spec| {
+            crate::ebpf::display::window_apply_echo(
+                spec.duration_ns(),
+                spec.raw_spelling(),
+                crate::ebpf::limiter::wall_now_ns(),
+            )
+        });
         let (applied_count, saturated_count) =
             limiter.apply_group_sweep(&targets, &rates, &bracket, during_spec.as_ref())?;
         applied = applied_count;
@@ -301,14 +312,9 @@ pub(crate) fn handle_strict_all(
     // 'zelynic unstrict 3 apps', which is not a target at all.
     // NIGHT-improve-54: the sledgehammer is the --all lane now.
     // The window echo rides the sweep too (night-dragon-fly-1 rev 5):
-    // one translated window covers every applied row.
-    let window_line = during_spec.as_ref().map(|spec| {
-        crate::ebpf::display::window_apply_echo(
-            spec.duration_ns(),
-            spec.raw_spelling(),
-            crate::ebpf::limiter::wall_now_ns(),
-        )
-    });
+    // one translated window covers every applied row. W1
+    // (night-focus-3): the line was built at the apply instant, back
+    // inside the lock block — the epilogue only carries it.
     super::apply_success_epilogue("zelynic u --all", "remove", "", window_line.as_deref());
     if let Some(outcome) = &probe_outcome {
         for line in probe_report::report_lines(outcome) {
