@@ -487,6 +487,40 @@ The official logo is located at [`assets/zelynic-original-logo-2026.png`](../ass
 - **Clear space**: maintain padding equal to at least 25% of the logo height on all sides
 - **Aspect ratio**: always preserve the original aspect ratio — do not stretch or distort
 
+### 4.3. The immutable master (LTS governance)
+
+[`assets/zelynic-original-logo-2026.png`](../assets/zelynic-original-logo-2026.png)
+is the one and only approved master identity, permanently frozen for
+the project's lifetime:
+
+- **No redesign** — no regeneration, replacement, or reinterpretation;
+  geometry, proportions, emblem, colors, and visual character do not
+  move. LTS means no future redesign.
+- **Technical conversions only** — format and size changes that
+  preserve the original visual identity are permitted; every export
+  must reproduce the master, never reinterpret it.
+- **The archive is git history** — superseded artwork is a commit,
+  not a file: the interim `z.png` pass retired at `b9a7766` (2026-11-28)
+  and every earlier iteration stay retrievable forever; nothing is
+  deleted, and the active `assets/` set carries only the master.
+- **Provenance is time plus bytes** — the GPG-signed commit chain
+  dates every change, and the three evidence sidecars
+  (`assets/signature.b3sum`, `signature.sha512sum`,
+  `signature.shake256`) pin all eight tracked asset bytes including
+  the D5 GPG trust anchors; one `b3sum -c assets/signature.b3sum`
+  run at the repo root names a swapped or re-encoded logo. The
+  owner's private evidence vault holds the creative trail (design
+  iterations, prompts, human contributions); this repository holds
+  the master and the proofs.
+- **Scope law** — branding lives in `assets/` and documentation only:
+  no image dependencies, no embedded artwork in the kernel, eBPF, or
+  runtime components. The binary's identity is the `sig` provenance
+  depth system, not a picture.
+- **The fork boundary rides the same proofs** — a contribution fork
+  must keep the asset bytes digest-identical or name the change in a
+  signed commit; see the trademark rules and the
+  [signature-assets](../assets/signature-assets.md) protocol.
+
 ---
 
 ## 5. Tone of Voice
