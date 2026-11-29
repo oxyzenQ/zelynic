@@ -126,6 +126,16 @@
 #       docs/MAINTENANCE.md's rotation table. A rogue spelling is a
 #       silent no-op: Actions reads it as the empty string and the lane
 #       publishes unauthenticated or skips signing with nothing failing)
+#  24.  Signature-asset evidence (night-art-master-1 —
+#       scripts/gates/check-signature-assets.sh: the three-lane
+#       protocol in assets/signature-assets.md (BLAKE3, SHA-512,
+#       SHAKE256-64B) runs against the tracked bytes on every push —
+#       the master logo, the eagle-eyes and QR artwork, and the D5
+#       GPG trust anchors cannot be swapped or re-encoded while the
+#       signed set still names the old digests; the gate also holds
+#       the set contract (three sidecars, one identical path set, the
+#       extend inventory) and a magic-byte sweep so an image in a
+#       format the extend pattern does not name fails by name)
 # Pre-commit hook (NIGHT-dinner-1): the first wholesale run on a
 # clone self-installs .githooks/pre-commit (git config
 # core.hooksPath=.githooks — repo-local, never --global), so every
@@ -980,6 +990,29 @@ elif [ ! -f scripts/gates/check-timeout-caps.py ]; then
 	skip "check-timeout-caps.py not found — skipping"
 else
 	skip "python3 not installed — skipping"
+fi
+
+# ── 24. Signature-Asset Evidence (night-art-master-1) ────────────────
+# The three-lane evidence protocol in assets/signature-assets.md was
+# verified by hand once and owned by nothing afterwards: a re-encoded
+# master logo or a re-keyed GPG anchor passed every lane while the
+# signed set still described the old bytes. The gate runs all three
+# lanes (b3sum, sha512sum, the fixed-64-byte SHAKE256 loop) and holds
+# the set contract — three sidecars, one identical path set, the
+# extend inventory — plus a magic-byte sweep for image formats the
+# extend pattern does not name. Fail-closed by test: a corrupted
+# digest row, a dropped sidecar row, and an unregistered image all
+# red the push (the night-art-master-1 negative battery).
+header "Signature-Asset Evidence (check-signature-assets.sh)"
+if [ -f scripts/gates/check-signature-assets.sh ]; then
+	if bash scripts/gates/check-signature-assets.sh 2>&1; then
+		info "signature assets: the three evidence lanes reproduce the tracked bytes and the signed set is complete"
+		PASS=$((PASS + 1))
+	else
+		fail "signature-asset evidence drift found (a digest does not match, the signed set drifted, or an image escaped it — see the gate output above)"
+	fi
+else
+	skip "check-signature-assets.sh not found — skipping"
 fi
 
 # ── Summary ────────────────────────────────────────────────────────────────
