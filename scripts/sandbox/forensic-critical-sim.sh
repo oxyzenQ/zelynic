@@ -355,9 +355,15 @@ HIST_CLIENT_PID=$!
 # boots (run 45243696285: 2407 packets at read time, zero samples,
 # the lane's first red on a doc-only push). The row now POLLS the
 # depth read until the histogram books samples, bounded by six
-# attempts at 2s spacing — inside the stream's own drain length
-# (24000 x 100B under the 200kb cap) — and fails only when the
-# stream genuinely cannot feed the sampler, every number attached.
+# attempts at 2s spacing, and fails only when the stream genuinely
+# cannot feed the sampler, every number attached. The window is
+# WIDER than the stream's own drain (24000 x 100B under the 200kb
+# cap drains in roughly 12s; six attempts at 2s spacing plus each
+# read's own runtime span far longer), and that is by design: a
+# sample booked mid-stream PERSISTS in the row, so a later attempt
+# reading settled map state confirms the booking just as well —
+# the poll exists to cover the booking race, never to demand live
+# traffic at read time.
 HIST_OK=0
 HIST_ATTEMPTS=0
 HIST_TAIL=""
@@ -392,8 +398,57 @@ done
 if [ "$HIST_OK" -eq 1 ]; then
 	row "json: the depth report carries the eBPF histogram lane, read mid-traffic (night-verify-1)" 0
 else
+	# The null-branch discriminator (the engine battery's
+	# _hist_null_facts twin; run 46459078095's lesson: a red row
+	# with no kernel facts bisects nothing). bpftool rides this
+	# rootfs; the JSON lane keeps the parse off bpftool's text
+	# shape (key and value share one line there — the engine
+	# probe's first landing anchored on a "value:"-prefixed line
+	# and never matched). Facts degrade to unknowns; the row
+	# stays the verdict.
+	HIST_FACTS="$(python3 - "$CG" <<'PYFACTS'
+import json, shutil, subprocess, sys
+bpftool = shutil.which("bpftool")
+if bpftool is None:
+    print(" (null-branch facts: bpftool absent)")
+    raise SystemExit
+want = list(int(sys.argv[1]).to_bytes(4, "little"))
+
+def dump(path):
+    try:
+        p = subprocess.run([bpftool, "-j", "map", "dump", "pinned", path],
+                           capture_output=True, text=True, timeout=10)
+    except Exception:
+        return "unknown"
+    if p.returncode != 0:
+        return f"dump-failed rc={p.returncode}"
+    try:
+        entries = json.loads(p.stdout or "")
+    except json.JSONDecodeError:
+        return "dump-failed rc=0 (unparsable)"
+    if not isinstance(entries, list):
+        return "dump-failed rc=0 (unparsable)"
+    hit = any(e.get("key", [])[:4] == want for e in entries)
+    return f"{len(entries)} rows, target-row={'present' if hit else 'absent'}"
+
+facts = []
+try:
+    p = subprocess.run([bpftool, "-j", "map", "dump", "pinned",
+                        "/sys/fs/bpf/zelynic/schema_version"],
+                       capture_output=True, text=True, timeout=10)
+    e = json.loads(p.stdout) if p.returncode == 0 else []
+    v = e[0].get("value") if isinstance(e, list) and e else None
+    facts.append("schema_stamp=" + (str(v[0]) if v else "unreadable")
+                 + " (expected 35 = schema v35)")
+except Exception:
+    facts.append("schema_stamp=unknown")
+for d in ("dl", "ul"):
+    facts.append(f"hist_{d}={dump('/sys/fs/bpf/zelynic/depth_hist_' + d)}")
+print(" (null-branch facts: " + ", ".join(facts) + ")")
+PYFACTS
+)" || HIST_FACTS=""
 	row "json: the depth report carries the eBPF histogram lane, read mid-traffic (night-verify-1)" 1 \
-		"rc=${RC} after ${HIST_ATTEMPTS} attempts: ${HIST_TAIL}"
+		"rc=${RC} after ${HIST_ATTEMPTS} attempts: ${HIST_TAIL}${HIST_FACTS}"
 fi
 kill "$HIST_CLIENT_PID" "$HIST_SRV_PID" 2>/dev/null || true
 
