@@ -455,6 +455,26 @@ nightly `nightly-2026-09-18` + `bpf-linker 0.11.1`, b3sum `1.8.7`):
   Class C candidate, the owner's call.
 - The wording watchlist carries over open (three items above).
 
+## Rev-4 freshness re-proof (2026-11-30, tree `911648dd`)
+
+The CLI estate was re-diffed at the current head:
+`git diff fba9874..911648dd -- src/cli src/commands` is empty —
+every help byte, door, redirect, suggestion line and drift cell in
+this file carries over unchanged; the walk below is still the
+current surface. The one source-family commit between (`cb2ce561`,
+night-simple-1) moved the version channel only (the Cargo surfaces
+to `80.5.0-simple.1`, locks and the ebpf-prebuilt lane in parity):
+a fresh build at head prints `v80.5.0-simple.1` on `-V` — expected,
+not a finding; the `v80.5.0-dragon.3` mention above is this rev's
+own sandbox record. Coverage re-proven from source at `911648dd`:
+all ten canonical verbs (strict, block, unstrict, recover, status,
+list-apps, eagle-eyes, doctor, sig, help) hold a door cell in the
+walk, all four short aliases are typed, every example the reference
+prints has an X-series lane, and every flag literal in
+`src/commands/help_flags.rs` — including the retired
+`--deep` / `--no-probe` / `--allow-dangerous` rescue lanes —
+appears in the paste blocks.
+
 ## What to send back
 
 The whole terminal scrollback, setup line through the last S-series
