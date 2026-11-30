@@ -45,9 +45,12 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$REPO_ROOT"
 
 # The canonical inventory. Order never matters; the set is the contract.
-CANONICAL_SECRETS="GITHUB_TOKEN CRATES_IO_TOKEN GPG_PRIVATE_KEY GPG_PASSPHRASE"
+# night-simple-2: MAINTENANCE_PAT joins — the Sunday ship lane's own
+# fine-grained PAT (this repo only, Contents: read/write), wired into
+# maintenance.yml's preflight and commit-job checkout.
+CANONICAL_SECRETS="GITHUB_TOKEN CRATES_IO_TOKEN GPG_PRIVATE_KEY GPG_PASSPHRASE MAINTENANCE_PAT"
 # The non-builtin members — the ones a human configures and the docs must track.
-MANAGED_SECRETS="CRATES_IO_TOKEN GPG_PRIVATE_KEY GPG_PASSPHRASE"
+MANAGED_SECRETS="CRATES_IO_TOKEN GPG_PRIVATE_KEY GPG_PASSPHRASE MAINTENANCE_PAT"
 
 is_canonical() {
 	local name="$1"
