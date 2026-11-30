@@ -102,7 +102,7 @@ pub(crate) fn print_flag_tables() {
     // Rate formats, a screen away from the color controls a reader
     // looks for). Still default prose: an environment variable, not a
     // flag — the tier law's boundary (hunt-39).
-    println_safe!("                   Color output is always on — set NO_COLOR=1 to disable");
+    println_safe!("                   Color output follows the terminal — NO_COLOR=1 forces mono");
     println_safe!();
     println_safe!("{}", brand_bold("Rate formats:"));
     println_safe!("  500b    1kb    500kb    1mb    1gb    1tb    (lowercase only)");
