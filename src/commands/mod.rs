@@ -327,7 +327,9 @@ pub(crate) fn dispatch(cli: Cli) -> Result<()> {
         // unknown one (exit 2). The --print-json honesty note already
         // rode at the dispatch gate above (help is not a JSON
         // surface).
-        Some(Commands::Help { topic }) => crate::commands::help_topic::handle_topic(topic.as_deref()),
+        Some(Commands::Help { topic }) => {
+            crate::commands::help_topic::handle_topic(topic.as_deref())
+        }
 
         Some(Commands::Status) => {
             #[cfg(feature = "ebpf")]

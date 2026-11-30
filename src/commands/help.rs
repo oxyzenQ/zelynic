@@ -467,4 +467,3 @@ fn target_row(indent: &str, token: &str, desc: &str) {
     let pad = 18usize.saturating_sub(indent.len() + token.len()).max(1);
     println_safe!("{indent}{}{}{}", grey(token), " ".repeat(pad), desc);
 }
-

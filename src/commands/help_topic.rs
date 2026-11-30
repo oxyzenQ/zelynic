@@ -45,8 +45,8 @@ pub(crate) fn resolve_topic(topic: &str) -> Option<clap::builder::Command> {
 /// verb list stays the honest shape, and the door never fabricates
 /// advice.
 fn nearest_topic_suggestion(topic: &str) -> Option<String> {
-    use clap::error::{ContextKind, ContextValue, ErrorKind};
     use clap::CommandFactory;
+    use clap::error::{ContextKind, ContextValue, ErrorKind};
 
     if topic.starts_with('-') {
         return None;
