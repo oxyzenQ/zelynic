@@ -134,7 +134,8 @@ pub fn parse_monitor_interval(s: &str) -> Result<u64> {
 }
 
 /// Parse the eagle-eyes `--depth` network-traffic focus window
-/// (NIGHT-private-research-3): 1s to 30s, default 3s.
+/// (NIGHT-private-research-3): 1s..30s, default 3s — the range token
+/// the flag table carries (the wording watchlist's law).
 ///
 /// The same duration grammar as [`parse_monitor_interval`] (plain
 /// seconds, `3s`, `30`), bounded by the one-shot report's own

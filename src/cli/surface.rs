@@ -123,7 +123,11 @@ pub enum Commands {
         ///
         /// The KERNEL decides when the window is over — no daemon,
         /// no cron; every zelynic visit re-stamps the clock bridge.
-        #[arg(long = "during", value_name = "DURATION")]
+        ///
+        /// The value name is the reference table's token (the wording
+        /// watchlist's unification law): the flag table says
+        /// `--during DUR`, so clap's placeholder says `<DUR>`.
+        #[arg(long = "during", value_name = "DUR")]
         during: Option<String>,
 
         /// Per-LEAF guaranteed minimum: every subprocess under the
@@ -326,15 +330,19 @@ pub enum Commands {
         #[arg(value_name = "TARGETS")]
         targets: Option<String>,
 
-        /// Refresh interval: 1s to 60s (default: 1s)
-        #[arg(long)]
+        /// Refresh interval: 1s..60s (default: 1s) — the range token
+        /// the flag table carries (the wording watchlist's law: one
+        /// spelling per range, everywhere it renders)
+        #[arg(long, value_name = "SEC")]
         interval: Option<String>,
 
-        /// The traffic window for --depth: 1s to 30s (default: 3s)
+        /// The traffic window for --depth: 1s..30s (default: 3s) —
+        /// the range token the flag table carries, not a fourth
+        /// spelling
         ///
         /// Ignored on the live monitor (one stderr note). Full
         /// contract: docs/USAGE.md, "eagle-eyes --depth".
-        #[arg(long = "focus", value_name = "SECONDS")]
+        #[arg(long = "focus", value_name = "SEC")]
         focus: Option<String>,
 
         /// One-shot deep inspection: print the full report, then

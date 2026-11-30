@@ -155,6 +155,11 @@ pub struct Cli {
     /// Allowed: 0 mono, 16 palette, 8/256 cube, 24/32 truecolor
     /// (the labeled capability ladder, the same words the grammar
     /// error and the reference carry).
-    #[arg(long = "color-mode", global = true, value_name = "MODE")]
+    ///
+    /// The value name is the reference table's token (the wording
+    /// watchlist's unification law): the flag table says
+    /// `--color-mode M`, so clap's placeholder says `<M>` — one
+    /// token on both surfaces, the bracket is clap's own grammar.
+    #[arg(long = "color-mode", global = true, value_name = "M")]
     pub color_mode: Option<String>,
 }

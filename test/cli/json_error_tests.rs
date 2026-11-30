@@ -98,8 +98,10 @@ fn valueless_flag_says_value_required_not_invalid_empty() {
         "--focus",
     ]);
     assert_eq!(
-        message, "a value is required for '--focus <SECONDS>' but none was supplied",
-        "the empty-value shape must match clap's prose verdict, got: '{message}'"
+        message, "a value is required for '--focus <SEC>' but none was supplied",
+        "the empty-value shape must match clap's prose verdict — and the
+         placeholder is the flag table's token (the wording watchlist's
+         unification law: SEC, not SECONDS), got: '{message}'"
     );
     let (message, _tip) = parts_of(&[
         "zelynic",
@@ -109,7 +111,7 @@ fn valueless_flag_says_value_required_not_invalid_empty() {
         "--interval",
     ]);
     assert_eq!(
-        message, "a value is required for '--interval <INTERVAL>' but none was supplied",
+        message, "a value is required for '--interval <SEC>' but none was supplied",
         "the interval twin must match too, got: '{message}'"
     );
 }
