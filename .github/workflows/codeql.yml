@@ -10,7 +10,7 @@
 # `rust`, which now covers the whole shipped surface. The ebpf/
 # crate itself compiles on the nightly pin via the nested build —
 # outside CodeQL's stable-toolchain autobuild, and gated by the
-# Gnu Dynamic CI jobs instead. Python tooling scripts are covered by
+# ebpf-host CI jobs instead. Python tooling scripts are covered by
 # the codespell and ruff gates; shell scripts by the shell quad —
 # all running CI-side via the wholesale gate-keepers job on every
 # push, unfiltered (NIGHT-hunt-23; the non-code gates moved out of
@@ -87,7 +87,7 @@ jobs:
 
       # Pinned to rust: the security surface users run is the Rust
       # binary — the whole shipped code is Rust (phase 3). The ebpf/
-      # BPF crate is compiled by the Gnu Dynamic CI jobs on the
+      # BPF crate is compiled by the ebpf-host CI jobs on the
       # nightly pin (outside CodeQL's stable autobuild).
       #
       # codeql-action is the ONE action deliberately left on a moving

@@ -27,7 +27,7 @@
 # tag publishes), workflow_dispatch (manual verification), and the
 # Monday clock — the drift-watch sees external inputs move (a runner
 # image, a linker republish, a toolchain bump) before a release does,
-# the same external-state posture audit.yml's schedule carries.
+# the same external-state posture audit.yml's push lane carries.
 #
 # Cost note (deliberate): this lane builds the flagship v3 package
 # twice, cold, no cache — the cache would be a third opinion about

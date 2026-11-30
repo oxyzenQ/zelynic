@@ -17,7 +17,7 @@
 # micro-VM, with zelynic installed and the four-line proof driven
 # through the serial console.
 #
-# Approach A, argued (the owner's own bar: "bukan basic distro, harus
+# Approach A, argued (the owner's own bar: "not a basic distro, a
 # server distro"): a kernel+server-userland tarball under the existing
 # boot contract would repeat the kernel-span shape the pair already
 # owns — no systemd target graph, no daemon population, no server

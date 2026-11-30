@@ -59,9 +59,9 @@
 # recorded as a PASS-with-note); rc=non-zero WITH a resolver-error
 # marker is a real bug (FAIL).
 #
-# The build mirrors ci.yml's gnu-dynamic job (rust 1.98.1 + the dated
+# The build mirrors ci.yml's ebpf-host job (rust 1.98.1 + the dated
 # nightly pin + bpf-linker 0.11.1 + the pure-Rust eBPF crate build),
-# so the binary these legs run is the same shape the gnu flagship
+# so the binary these legs run is the same shape the musl flagship
 # compiles everywhere else. The eBPF enforcement the micro-VM pair
 # already proves on known kernels rides here on the runner's own
 # kernel — a green docker-e2e leg is a real docker resolve + a real
@@ -143,7 +143,7 @@ jobs:
             ${{ runner.os }}-cargo-
 
       # The v3 codegen flag, composed inline (the same env-beats-config
-      # rule ci.yml's gnu-dynamic job documents — RUSTFLAGS shadows
+      # rule ci.yml's ebpf-host job documents — RUSTFLAGS shadows
       # ebpf/.cargo/config.toml without it, and the BPF backend cannot
       # select BPF_ATOMIC).
       - name: Build pure-Rust eBPF objects (direct crate build)
@@ -360,7 +360,7 @@ jobs:
             ${{ runner.os }}-cargo-
 
       # The v3 codegen flag, composed inline (the same env-beats-config
-      # rule ci.yml's gnu-dynamic job documents — RUSTFLAGS shadows
+      # rule ci.yml's ebpf-host job documents — RUSTFLAGS shadows
       # ebpf/.cargo/config.toml without it, and the BPF backend cannot
       # select BPF_ATOMIC).
       - name: Build pure-Rust eBPF objects (direct crate build)
@@ -446,7 +446,7 @@ jobs:
             ${{ runner.os }}-cargo-
 
       # The v3 codegen flag, composed inline (the same env-beats-config
-      # rule ci.yml's gnu-dynamic job documents — RUSTFLAGS shadows
+      # rule ci.yml's ebpf-host job documents — RUSTFLAGS shadows
       # ebpf/.cargo/config.toml without it, and the BPF backend cannot
       # select BPF_ATOMIC).
       - name: Build pure-Rust eBPF objects (direct crate build)
