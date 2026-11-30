@@ -96,6 +96,53 @@ can retire or reshape it with one commit. The private evidence vault
 repository by policy and is untouched. CI enforcement of the new
 section rides the Gate-keepers workflow on the push that carries it.
 
+## 6. Addendum 2026-11-30 — independently reproduced on a fresh clone, second seat
+
+The record above was re-derived from scratch the next day on a fresh
+shallow clone at main (`224eb79`), with the claims treated as claims:
+every digest was recomputed by independent implementations, not by
+re-reading the doc. The python `blake3` wheel (1.0.11) reproduced the
+BLAKE3 lane, `hashlib.sha512` the SHA-512 lane, and
+`hashlib.shake_256(..., 64)` the fixed-64-byte SHAKE256 lane — eight
+of eight rows in all three lanes, byte-accurate against the tracked
+bytes, and all six PNGs decode with canonical magic (the master
+1254x1254 at 1,311,465 bytes, the eagle-eyes pair 1076x720 and
+1083x717, the QR trio 205x205). The gate ran clean (exit 0) and the
+negative battery re-proved fail-closed by hand: one flipped byte in
+`assets/qr/bitcoin.png` exited 1 naming the file, a planted
+`assets/escape-test.gif` exited 1 naming the escape, and the restored
+tree exited 0 again. One check the original record did not carry: the
+mature reference standard was cross-verified too — the `zejtron`
+`IP-EVIDENCE/manifests/` triple set (BLAKE3SUMS, SHA512SUMS,
+SHAKE256-512SUMS, paths relative to `IP-EVIDENCE/`) reproduced eight
+of eight rows per lane against its own evidence tree, so the
+evidence-hash standard now has two independent repository
+implementations whose digests both verify.
+
+The second seat also closed the two environmental reds the original
+record left standing, and the recipe is now known end to end. A
+minimal rustup install (stable, `--profile minimal`, plus the pinned
+`nightly-2026-09-18` toolchain with rustfmt — the version-family gate
+already cross-checks every pin) turned rustfmt green; the linter trio
+(`ruff`, `codespell`, `yamllint`, all pip-installable) joined; and
+`check-prebuilt-parity.sh` was failing on nothing but the missing
+digest tool — a wheel-backed `b3sum` equivalent (digests verified
+identical to the committed sidecars, and CI runs the pinned Rust
+binary) put the ebpf-prebuilt lane in parity, manifest rows and the
+`ebpf/` tree pin included. Final local wholesale: 25 passed,
+0 failed, 4 skipped (shellcheck, shfmt, actionlint, markdownlint-cli2
+— npm/go binaries the wholesale seat documents as CI-owned), exit 0.
+The one lane still unreachable locally is clippy-on-host:
+`build/preflight.rs` hard-requires `bpf-linker` (pinned 0.11.1) for
+the ebpf feature before any clippy run, and compiling that toolchain
+pair is exactly the bootstrap work the record already assigns to CI —
+fmt, policy, version anti-pattern, family sync (all at
+v80.5.0-simple.1, zero drift) and the host test suite all read green
+from this seat. No code changed for this addendum: the protocol held
+under a second, adversarial pass, so the finding is that there is
+nothing to fix — the evidence system is real, enforced, and now
+reproduced twice.
+
 <!-- ZELYNIC-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
