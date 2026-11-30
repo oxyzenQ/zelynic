@@ -82,7 +82,7 @@ publish probe targets crates.io with its required User-Agent.
 Every image under `assets/` — seven pngs: the two eagle-eyes
 captures, the three qr codes, the two original-logo files — now
 carries its b3sum digest in assets/signature-assets.md with the
-machine-readable sidecar assets/signature-assets.b3sum in `b3sum -c`
+machine-readable sidecar assets/signature.b3sum in `b3sum -c`
 format. Verified before landing: `b3sum -c` prints OK for all seven
 and exits zero; the tamper contract was exercised live (one appended
 byte to a signed image names the file FAILED; the restored tree

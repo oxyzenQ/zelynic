@@ -87,7 +87,7 @@ enforce and the other did not.
 ## What each run actually executes
 
 The bypass lane (every ul run, 233ns average): policy-map lookup
-miss, then `amssp_resolve_root` (ebpf/src/amssp_resolve.rs) reads
+miss, then `mmspa_resolve_root` (ebpf/src/mmspa_resolve.rs) reads
 the generation array and hits the direction-scoped LRU memo - the
 negative memo (current generation, root 0) - and returns allow.
 Past the cgroup-id helper that is TWO hash lookups and ONE array
@@ -188,7 +188,7 @@ asymmetric; that is what falsifiable means.
 The ACK egress packets riding the ul bypass today are the exact
 traffic class that once poisoned the v10..v17 SHARED MMSPA memo
 (NIGHT-hunt-Z1 - the v18 schema notes in ebpf/src/bin/limiter.rs
-and the mmspa_leaf_cache_ul map docs in ebpf/src/amssp_resolve.rs
+and the mmspa_leaf_cache_ul map docs in ebpf/src/mmspa_resolve.rs
 carry the full find): handshake and ACK egress memoized the leaf
 onto the root catch-all, and every download data packet then
 enforced at the ANCESTOR's rate - 3.5-4.7x over budget
@@ -212,7 +212,7 @@ for its correctness with a live over-admission find.
   drr_flow in ebpf/src/drr_flow.rs, the refill/consume/book math in
   ebpf/src/math.rs.
 - The bypass lane: mmspa_resolve_root and the direction-scoped memo
-  maps in ebpf/src/amssp_resolve.rs.
+  maps in ebpf/src/mmspa_resolve.rs.
 - The traffic shape constants: PURE_RATE = 5,000,000 and the 5.0s
   window in scripts/bench/proof-claims.py; default_burst in
   src/ebpf/limiter/format.rs; GSO_ADMIT_FLOOR = 65,536 in
