@@ -653,7 +653,7 @@ The owner's build order, bound to the sections above — each step's
    collision check — pinned rootlessly.
 5. **The docs**: USAGE.md (grammar + example), GLOSSARY.md (the
    term), INNOVATIONS.md (ledger entry **18** — the current count
-   ends at 17, the depth histogram), COSMIC_DRAGON_ARC.md (a new
+   ends at 20, the identity drift alarm), COSMIC_DRAGON_ARC.md (a new
    scale row), QUOTA_SAVER_PHYSICS.md untouched (section 9).
 6. **The tests**: the rootless pins of steps 1-2, the grammar pins
    of step 4, and the live harness `scripts/bench/per-tenant-test.sh`

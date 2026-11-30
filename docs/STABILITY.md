@@ -29,7 +29,7 @@
 | **Build from source** | rustup with the stable `1.98.1` pin (userspace), the dated `nightly-2026-09-18` pin (eBPF objects only, nested build in `build.rs`), bpf-linker `0.11.1` prebuilt. | All three installed by one command: `scripts/dev/bootstrap-ebpf.sh` |
 
 The split is deliberate. The userspace binary — the CLI, output
-rendering, rate parsing, all 15 commands' plumbing — builds on the
+rendering, rate parsing, every verb's plumbing — builds on the
 pinned STABLE toolchain and would keep building on any future stable.
 The nightly exists for exactly one reason: the `aya-ebpf` crates
 require `#![feature()]` gates that stable rustc rejects, so the BPF

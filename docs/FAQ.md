@@ -131,7 +131,7 @@ live per-app board at the product's 1 fps cadence, `strict` and
 its budget in string building — the frame harness measures the render
 ceiling thousands of times above what the cadence needs
 (docs/PERFORMANCE.md). On a server, the headless lane is the point:
-`strict`, `rates`, `list-apps`, and `doctor` run as one-shot commands
+`strict`, `list-apps`, and `doctor` run as one-shot commands
 from cron, units, or orchestration, the eBPF programs do their work in
 the kernel, and there is no resident userspace daemon to babysit — the
 binary acts, reports, and exits.

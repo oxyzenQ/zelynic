@@ -334,9 +334,9 @@ by that id; the kernel does the rest with zero zelynic processes
 alive.
 
 **Surviving process exit** is pinning, and it is the whole design
-(`Limiter::attach`, src/ebpf/limiter/mod.rs): the two programs AND
-the two cgroup bpf_links are pinned under `/sys/fs/bpf/zelynic/`,
-and all nine maps ride `LIBBPF_PIN_BY_NAME`. A bpf_link is a kernel
+(`Limiter::attach`, src/ebpf/limiter/mod.rs): the four programs AND
+the four cgroup bpf_links are pinned under `/sys/fs/bpf/zelynic/`,
+and the maps ride `LIBBPF_PIN_BY_NAME`. A bpf_link is a kernel
 object — once created and pinned, the attachment it represents is
 kernel state, not process state. `zelynic s brave 100kb` is a
 one-shot: load, pin, write policy, exit. The limit then runs for as
@@ -472,12 +472,13 @@ will trip over it.
 
 ## Q11 — How is the documentation organized? (The 228-Markdown question)
 
-The honest split first: zelynic's own tree carries **34 .md files**
-today (root governance docs + docs/ + the test-tree rule files;
-counted live after NIGHT-dinner-19 removed the root changelog-era
-duplicate). The 228-file figure is the cross-project aggregate of
-the owner's documentation discipline at scale — cosmostrix's tree
-alone indexes dozens (its docs/README.md quick-nav + per-engine
+The honest split first: zelynic's own tree carries **172 .md files**
+today (everything tracked minus the IP-EVIDENCE evidence lane and
+the legacy-for-test vendor note; counted live at
+night-depth-cleanup-2C-1). The 228 in the question's title is the
+cross-project aggregate recorded when this answer was first
+written — cosmostrix's tree alone indexes dozens (its
+docs/README.md quick-nav + per-engine
 specs + benchmarking suite + workflow/ + archive/), and both
 projects share the same organization scheme. The scheme, which is
 the actual answer to "how is it all managed":
@@ -549,15 +550,15 @@ against the two alternatives deliberately:
   (docs/STABILITY.md: users install prebuilt objects on a stable
   toolchain; only source builders meet the nightly pin).
 
-## Q13 — What is the future — v12? v100?
+## Q13 — What is the future — v81? v100?
 
-v11 is maintenance mode, by recorded decision (README §Maintenance
-Mode: "future releases prioritize stability, compatibility,
+The v80 family is maintenance mode, by recorded decision (README
+§Maintenance Mode: "future releases prioritize stability, compatibility,
 performance, and bug fixes over feature expansion" — no new
 features unless critical for security or compatibility; the release
 cadence is "when needed"). The honest answer has three parts:
 
-- **What v11.x will keep doing**: kernel-compatibility deepening on
+- **What v80.x will keep doing**: kernel-compatibility deepening on
   the verified matrix (the 6.1 and 6.6 LTS rows closed at
   night-kernel-matrix-1 — run 44163461435 — and the five-envelope
   kernel span now boots live on every push, the 6.6 LTS leg on
@@ -566,12 +567,12 @@ cadence is "when needed"). The honest answer has three parts:
   bpf-linker pairing, and hardening passes like dinner-18 —
   the tree is at "ready for server and desktop LTS" precisely
   because the roadmap stopped growing and started deepening.
-- **What a v12 would have to be**: not a feature dump. The
+- **What a v81 would have to be**: not a feature dump. The
   architecture's own unscheduled ideas list
   (COSMIC_DRAGON_ARCHITECTURE.md §Future ideas) names the honest
   candidates — a DSCP policer program, an XDP ingress counter,
   systemd-unit-name resolution — and each one would have to clear
-  the same bar v11 did: one hooking layer, fail-safe, verified
+  the same bar v80 did: one hooking layer, fail-safe, verified
   across the distro matrix. A version bump that cannot meet the
   bar does not ship (the CHANGELOG's schema-version discipline —
   nine schema versions inside v11, each a measured behavioral
@@ -579,8 +580,9 @@ cadence is "when needed"). The honest answer has three parts:
   versions are labels).
 - **What v100 means**: that number already exists in the family —
   cosmostrix is at v100.0.0-beta.1 — and it stands for the same
-  thing there that v11 stands for here: a version number is the
-  campaign ledger's bookmark, not a promise of scope. zelynic's
+  thing there that the v80 family stands for here: a version
+  number is the campaign ledger's bookmark, not a promise of
+  scope. zelynic's
   future is bounded by its non-goals (no Windows, no macOS eBPF, no
   daemon, no REST/MCP surface — all recorded as permanent), and
   within those bounds the ceiling is the eBPF one the project

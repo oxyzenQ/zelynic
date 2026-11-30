@@ -163,7 +163,8 @@ first-time reader, and this page pays it once, up front.
 - **The policy family**: the two policy maps and their per-root
   state maps (buckets, stats, window, rings) — 1024 slots each, the
   capacity class every sweep respects.
-- **Group lane**: `--group` — members share one bucket keyed by a
+- **Group lane**: the `::`-separated target list (e.g.
+  `brave::curl::pacman`) — members share one bucket keyed by a
   fresh quasi-random group id; the LAST reference out reclaims it.
 - **Fail-open**: a bookkeeping failure (full map, torn pin) never
   bricks the network — the packet is allowed, never dropped on
@@ -337,7 +338,7 @@ first-time reader, and this page pays it once, up front.
 - **Pattern C**: the single `test/` tree with `#[path]`-wired
   module includes — one pin file per contract, no parallel test
   tree (the cosmostrix lineage).
-- **The 500-LOC cap**: the owner's module-size discipline — a file
+- **The 600-LOC cap**: the owner's module-size discipline — a file
   past the cap splits by contract, never by convenience.
 - **The frame bench**: `scripts/bench/frame-bench.py` — the
   render-path A/B instrument (density_gini, frame_entropy, fps,
