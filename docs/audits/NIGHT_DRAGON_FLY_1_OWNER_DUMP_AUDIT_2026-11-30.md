@@ -196,6 +196,48 @@ over all refs and the fetched tag set (`v80.5.0-dragon.1/.2/.3`,
 task ships documentation only — no runtime code path changed — so no
 10s A/B run is spent on it.
 
+## The F3 landing — the same day, the class C queue closes (2026-11-30)
+
+The owner approved the F3 queue ("fix ini sekalian"), and the three
+items landed as micro-commits the same afternoon, verified by the
+full suite (1227 bin tests + 74 integration, 0 failed) and the fresh
+hash pins:
+
+- **S-H5 closes (commit 176f3315)**: the help topic door parses the
+  unknown topic against a fresh command tree — clap's own
+  InvalidSubcommand candidates ride, the hidden ones drop (the Z9
+  law), and the sentence comes from the shared law the JSON contract
+  renders (the plural join lifted out of `clap_parts` into
+  `subcommand_suggestion_sentence`, one source of truth for both
+  doors and the JSON tip). Live shape: `zelynic help blockk` prints
+  `tip: some similar subcommands exist: 'b', 'block'` — byte-identical
+  to the direct door's tip on the same binary. The shared-engine
+  invariant (the doors may never disagree) is what the fix locks;
+  the candidate list itself stays clap's scorer's to move. Five new
+  test pins ride: the singular join, the plural family, junk answers
+  nothing, the hidden pair (`__probe-serve` exact and typo'd) never
+  surfaces, flag-shaped topics answer nothing.
+- **The color note stops lying (commit dfdba618)**: `Color output is
+  always on` became `Color output follows the terminal — NO_COLOR=1
+  forces mono` — the note now agrees with its own auto-fallback
+  sentence and with the three-mode byte law this audit named.
+- **The unification laws (commit f3a7a02d)**: the flag table's
+  tokens ARE clap's value names now — `--color-mode M`, `--during
+  DUR`, `--focus SEC`, `--interval SEC` — so the usage errors print
+  the same token the reference prints (`<M>`, `<DUR>`, `<SEC>`);
+  the positional shapes (TARGET/RATE/TARGETS) stay, pinned by the
+  battery's D60/D61 grammar. The range token is `1s..30s` everywhere
+  it renders — the root reference (was `--focus <1s-30s>`), the
+  local help's doc comments (was `1s to 30s`), the interval twin
+  (`1s..60s`, was `1s to 60s`). USAGE.md's `--color-mode` row says M
+  and names the law. The two clap-prose test pins updated to the
+  `<SEC>` shapes.
+- **The pins moved with the wording, as pins must**: mono bare pair
+  `616b9ee7…` → `83e044bd…`, mono four-door pair `941665a6…` →
+  `9408d54f…` (the manual's G block carries both trees). The F1
+  provenance item stays the owner's call — the dragon build commits
+  are still unpublished as of this landing.
+
 <!-- ZELYNIC-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.

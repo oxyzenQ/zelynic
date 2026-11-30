@@ -337,10 +337,27 @@ environment-independent lane.
 - S-H4: the scope note rides the help verb's bare door
   (`zelynic --print-json help`) — one stderr line, the reference on
   stdout, exit 0.
-- S-H5: the suggestion gap. `zelynic blockk` (the direct typo door)
-  answers with clap's `a similar subcommand exists: 'block'`; the
-  help-topic door `zelynic help blockk` answers with the flat verb
-  list and no nearest-repair line. The analyzer diffs the two shapes.
+- S-H5: the suggestion gap — **CLOSED by the 2026-11-30 fix
+  (commit 176f3315)**. `zelynic blockk` (the direct typo door)
+  answers with clap's nearest-repair join; the help-topic door
+  `zelynic help blockk` NOW carries the same sentence — the shared
+  engine (the topic parses against a fresh command tree, clap's
+  candidates ride, hidden ones drop — the hunt-Z9 law) and the
+  shared sentence law the JSON contract renders. The live shape:
+
+  ```text
+  error: unknown help topic 'blockk'
+    tip: some similar subcommands exist: 'b', 'block'
+    tip: the verbs: strict, block, unstrict, recover, status, list-apps, eagle-eyes, doctor, sig
+    tip: the whole reference: zelynic help (or 'zelynic --help')
+  ```
+
+  The JSON door joins the repair ahead of the verb list, exit 1:
+  `{"error": "unknown help topic 'blockk'", "tip": "some similar
+  subcommands exist: 'b', 'block'; the verbs: …"}`. The candidate
+  list is the shared engine's, not a frozen one — clap bumps may
+  shift it; the doors may never disagree (the test pin freezes the
+  live bytes the way the strictt pin does).
 - S-H6: `zelynic help --help` — the flag-shaped topic word lands on
   the help door's own help (exit 0), not an unknown-topic death.
 - S-H7: the sweep-lane stray word, re-run on this tree: `s --all
@@ -359,12 +376,18 @@ zelynic --print-json s --all brave
 zelynic s --all 500kb extra
 ```
 
-The wording watchlist (still open on this tree, the S05 paperwork of
-rev 3): the always-on color note (`help_flags.rs:105`), the
-`--color-mode M` flag-table name versus clap's `<MODE>`
-(`help_flags.rs:95` against the per-verb local help), and the focus
-range spelled three ways (`--focus <1s-30s>` at `help.rs:253`,
-`1s..30s` at `help_flags.rs:275`, `1s to 30s` at `surface.rs:333`).
+The wording watchlist — **CLOSED by the 2026-11-30 unification
+(commits dfdba618 + f3a7a02d)**: the color note speaks the truth
+(`Color output follows the terminal — NO_COLOR=1 forces mono`), the
+flag table's tokens ARE clap's value names (`--color-mode M` /
+`--during DUR` / `--focus SEC` / `--interval SEC` — the usage errors
+print the same token, `<M>`/`<DUR>`/`<SEC>`), and the range token is
+`1s..30s` everywhere it renders (the root reference's `--focus
+<1s..30s>`, the local help's doc comments, the interval twin
+`1s..60s`). The pins above moved with the wording: on the fixed tree
+the bare pair hashes `83e044bd…` and the four-door pair hashes
+`9408d54f…` (mono lanes; the 2026-11-30 owner-dump audit's addendum
+carries the record).
 
 ## R — the root lane (opt-in, owns its cleanup)
 
