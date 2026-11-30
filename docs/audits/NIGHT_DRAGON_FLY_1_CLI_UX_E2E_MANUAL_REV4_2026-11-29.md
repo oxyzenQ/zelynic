@@ -316,13 +316,21 @@ The `wc -l` cell is the one-line JSON contract: exactly 1.
 ```sh
 a=$(zelynic --help | sha256sum | cut -d" " -f1); b=$(zelynic --help | sha256sum | cut -d" " -f1); [ "$a" = "$b" ] && echo HELP-DETERMINISTIC || echo HELP-NONDETERMINISTIC
 zelynic doctor --print-json >/tmp/zg-a 2>/dev/null; sleep 1; zelynic doctor --print-json >/tmp/zg-b 2>/dev/null; diff /tmp/zg-a /tmp/zg-b >/dev/null && echo DOCTOR-JSON-DETERMINISTIC || echo DOCTOR-JSON-DIFFERS
-zelynic --help | sha256sum | cut -d" " -f1; zelynic help | sha256sum | cut -d" " -f1
-zelynic strict --help | sha256sum | cut -d" " -f1; zelynic help strict | sha256sum | cut -d" " -f1; zelynic s --help | sha256sum | cut -d" " -f1; zelynic help s | sha256sum | cut -d" " -f1
+NO_COLOR=1 sh -c 'zelynic --help | sha256sum | cut -d" " -f1; zelynic help | sha256sum | cut -d" " -f1'
+NO_COLOR=1 sh -c 'zelynic strict --help | sha256sum | cut -d" " -f1; zelynic help strict | sha256sum | cut -d" " -f1; zelynic s --help | sha256sum | cut -d" " -f1; zelynic help s | sha256sum | cut -d" " -f1'
 ```
 
 Rev-4 pinned values on `fba9874`: the bare pair hashes identical
 (`616b9ee7…`), the four-door verb pair hashes identical
 (`941665a6…`) — the alias canonicalization renders the same bytes.
+The hash lanes ride `NO_COLOR=1` ON PURPOSE (the 2026-11-30
+owner-dump audit, F2): the capability probe keys on STDERR
+(`src/output/color.rs`), so a piped help render in a tty-attached
+shell still walks the ladder, reads the terminal's truecolor TERM,
+and hashes STYLED bytes — a third deterministic mode, not
+nondeterminism. Pinned mono (`616b9ee7…` / `941665a6…`) is what the
+captures and the pins compare: forced mono is the one
+environment-independent lane.
 
 ## S — the rev-4 hunts (this session, grounded in the current tree)
 
