@@ -21,6 +21,10 @@ pub(crate) mod help;
 // spelling surface one module, the flag_row tier law included.
 // Pure reference rendering (no eBPF dependency), like help.
 pub(crate) mod help_flags;
+// The help verb's topic door (S-H5's nearest-repair engine included)
+// split from help.rs at the 600-line no-mercy cap — a pure move, the
+// shapes byte-for-byte what help.rs carried.
+pub(crate) mod help_topic;
 #[cfg(feature = "ebpf")]
 pub(crate) mod list_apps;
 #[cfg(feature = "ebpf")]
@@ -323,7 +327,7 @@ pub(crate) fn dispatch(cli: Cli) -> Result<()> {
         // unknown one (exit 2). The --print-json honesty note already
         // rode at the dispatch gate above (help is not a JSON
         // surface).
-        Some(Commands::Help { topic }) => crate::commands::help::handle_topic(topic.as_deref()),
+        Some(Commands::Help { topic }) => crate::commands::help_topic::handle_topic(topic.as_deref()),
 
         Some(Commands::Status) => {
             #[cfg(feature = "ebpf")]
