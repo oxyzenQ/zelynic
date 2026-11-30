@@ -186,7 +186,7 @@ pub(crate) use pool::format_rate_or_dash;
 ///
 /// `deep` (night-netrunner-4, the netrunner-3 design's section 4.3):
 /// the --deep figure family — one grey deep line under every ranked
-/// row (the hungriest endpoint's rtt Â± jitter and the window's
+/// row (the hungriest endpoint's rtt ± jitter and the window's
 /// retransmit share, or the protocol tag), the deep suffixes on the
 /// focus view's endpoint lines, and the Full-tier footer legend. The
 /// figures ride the walk's own data; the flag gates DISPLAY, never

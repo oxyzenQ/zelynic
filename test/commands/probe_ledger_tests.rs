@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only OR Commercial
 
 //! The verdict-family pins (pure, rootless): the flow bands
-//! (NIGHT-repair-1's move from probe_tests.rs) and the NIGHT-hunt-Z7
+//! (NIGHT-repair-1's verdict-family move) and the NIGHT-hunt-Z7
 //! ledger family — the ledger-refusal proof, the leak lane and its
 //! span allowance, the per-socket lane skip, the flow band's own
 //! authority, and the starved-notes stack. One theme, one file: the
@@ -13,7 +13,7 @@ use super::*;
 use crate::commands::probe::PROBE_SECS;
 use crate::ebpf::limiter::default_burst;
 
-// ── The verdict bands (moved from probe_tests.rs with the family,
+// ── The verdict bands (moved with the family in NIGHT-repair-1's split,
 //    NIGHT-repair-1) ─────────────────────────────────────────────
 
 /// The canonical case: 100kb over the 3s window, burst = 1s of rate

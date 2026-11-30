@@ -3,7 +3,7 @@
 
 //! Unit pins for the policy surface — kept in the repo's single test/
 //! tree (NIGHT-hunt-17, cosmostrix Pattern C) and #[path]-wired from
-//! policy.rs to hold the module under the 500-LOC cap (the check-loc
+//! policy.rs to hold the module under the LOC cap (the check-loc
 //! policy). Covers the NIGHT-hunt-9 trace wording and the
 //! NIGHT-hunt-20 mid-flight error-path contract: rollback reporting,
 //! ENOENT-vs-failure classification, and partial-removal honesty.

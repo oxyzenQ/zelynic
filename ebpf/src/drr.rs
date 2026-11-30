@@ -93,8 +93,8 @@ pub const GSO_ADMIT_FLOOR: u64 = 65_536;
 /// The fair-share window, in milliseconds: one quantum equals the
 /// policy's rate over this window — the share a single leaf may draw
 /// from the pool per draw. 100 ms is the owner's specced shape
-/// ("sisa token leaf balik ke pool root setelah 1 window (misal
-/// 100ms)"), reinterpreted as the quantum horizon: a leaf may hold
+/// ("leaf tokens return to the root pool after one window, e.g.
+/// 100 ms"), reinterpreted as the quantum horizon: a leaf may hold
 /// at most one window's share in flight, which bounds the greedy
 /// advantage to one window plus whatever the starved siblings leave.
 pub const DRR_WINDOW_MS: u64 = 100;

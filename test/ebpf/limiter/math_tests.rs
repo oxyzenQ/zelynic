@@ -366,7 +366,7 @@ fn hostile_frac_just_above_one_second_is_zeroed() {
 /// broke — a blocked cgroup with traffic on several CPUs lost
 /// packets_dropped/bytes_dropped increments exactly the way the
 /// pre-v7 ledger lost allowed bytes. Lives here (not in
-/// math_smp_tests.rs) because that file rides the 500-LOC cap; the
+/// math_smp_tests.rs) because that file rides the LOC cap; the
 /// concurrency model is the same one-CPU-per-`&mut`-on-one-map-value
 /// reality its SharedHandle reproduces.
 #[test]

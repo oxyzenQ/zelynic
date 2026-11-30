@@ -9,10 +9,11 @@
 //! 0-sentinel min, the max ratchet).
 
 // The production arithmetic itself, compiled into this test module:
-// the SAME file the BPF object builds. pub(super) so a sibling pin
-// module reuses THIS copy (one inclusion of selfcost.rs per test
-// binary — the duplicate-mod lint clippy -D warnings rightly rejects
-// two).
+// the law file the live lane's kernel half will build when it wires
+// back (the preserved deferred-by-verdict asset). pub(super) so a
+// sibling pin module reuses THIS copy (one inclusion of
+// selfcost_core.rs per test binary — the duplicate-mod lint
+// clippy -D warnings rightly rejects two).
 #[path = "selfcost_core.rs"]
 pub(super) mod ebpf_selfcost;
 
