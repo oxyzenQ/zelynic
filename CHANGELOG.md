@@ -50,6 +50,41 @@ v80.0.0
 
 ### Added
 
+- **night-simple-2: the Sunday lane ships as the owner, not as the
+  bot — the MAINTENANCE_PAT preflight and the push-identity law ride
+  the commit job.** The estate's quality rulesets evaluate the
+  PUSH's identity, and the built-in `github-actions[bot]` cannot
+  enter a ruleset bypass list at all — the sibling estate proved both
+  halves live (run 46364076567: the GraphQL `createPullRequest` wall;
+  run 46376783688: `remote rejected (push declined due to repository
+  rule violations)` on a dispatch by the very user the bypass names —
+  the ruleset scores the token's identity, not the dispatch actor),
+  so the sentinel's commit job — a `GITHUB_TOKEN` checkout with
+  credentials persisted — became a Sunday-morning time bomb the week
+  the ruleset landed: the sweep would run green for twenty minutes
+  and the push would die cryptic, every Sunday, forever. The commit
+  job's checkout now carries
+  `token: ${{ secrets.MAINTENANCE_PAT || github.token }}` — the
+  owner's own fine-grained PAT (this repo only, **Contents:
+  read/write**, nothing else: no Workflows, no Administration, no PR
+  rights), the quality ruleset's always-bypass user, direct to
+  `main`, no PR — while the validate job gains the fail-fast
+  preflight: a secret that is empty, expired, revoked, or wrong-scoped
+  fails loud inside the first minute with the exact fix in the
+  message, instead of a cryptic remote-rejected after the whole sweep
+  lane burns (the `scan_only` red button ships nothing and skips it).
+  The lane's own walls are unchanged and make the small token safe in
+  principle as well as in scope: both jobs' diff gates accept Cargo.lock
+  files, the prebuilt lane and the repos-for-ci catalog and nothing
+  else, so a leaked ship credential can force a dependency update and
+  no more — it cannot touch a workflow, a source file, or the
+  rulesets. No ruleset was edited, removed, or re-created for this
+  (night-focus-1's law); the lane simply pushes under an identity the
+  ruleset already trusts. Reference: the zylaxion production line
+  landed the same law the same day (commit `a09b0b7`, 2026-11-30
+  08:43 UTC) — the first chore commit to clear the sibling ruleset,
+  Cargo.lock-only, every step green.
+
 - **night-cafe-mclaren-5: the registry tarball gets its own CI gate
   (the 413 refusal class fails in CI now, not at crates.io), and the
   README media re-homes on absolute GitHub raw URLs.** The sibling

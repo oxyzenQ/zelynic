@@ -237,6 +237,23 @@ hash pins:
   `9408d54f…` (the manual's G block carries both trees). The F1
   provenance item stays the owner's call — the dragon build commits
   are still unpublished as of this landing.
+- **The proof block closes the queue on the owner machine
+  (2026-11-30, 15:08)**: the corrected `f3-proof.sh` reports **15/15
+  PASS** on the installed `v80.5.0-simple.1` — the five S-H5 door
+  rows, the six watchlist rows, both mono pins and the
+  `--print-json help` scope note. The correction itself is the
+  three-mode byte law applied to the harness: the two hash rows now
+  carry their own `NO_COLOR=1` guard, because the capability probe
+  keys on stderr and the proof shell's stderr is a tty — an unguarded
+  hash captures the styled bytes and reads a phantom miss
+  (`c6d054bf…`, reproduced byte-exact by a sandbox pty harness: 210
+  escape sequences against the mono lane's zero). The same block
+  re-verified 15/15 on both sandbox tiers — the dev build and the
+  owner's exact `pro-linux-amd64-v3-musl` alias build — the same two
+  pins from either tier, the mono lane tier-independent, and the
+  owner's manual one-liners answer the recorded values byte-for-byte
+  (`83e044bd627fba95…`, `9408d54fdf18b8a3…`). F3 closes end to end:
+  the tree, the binary that ships, and the machine that judges it.
 
 <!-- ZELYNIC-DISCLAIMER -->
 <!--
