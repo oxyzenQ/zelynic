@@ -173,7 +173,7 @@ if [ "$FAILED" -gt 0 ]; then
 	echo "To fix (stable family): ./scripts/dev/rust-version-to.sh <X.Y.Z>"
 	echo "To fix (eBPF nightly family): bump ebpf/rust-toolchain.toml AND every"
 	echo "duplicate site together — the workflows' toolchain: pins, build.rs's"
-	echo "EBPF_TOOLCHAIN const, scripts/package/install.sh, scripts/package/uninstall.sh."
+	echo "EBPF_TOOLCHAIN const, scripts/package/uninstall.sh."
 	exit 1
 else
 	echo "OK: all Rust version sources in sync (stable family + eBPF nightly family)"

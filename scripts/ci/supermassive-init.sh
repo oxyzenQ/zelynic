@@ -82,7 +82,7 @@
 # The battery selector (night-T-1): the workflow builds ONE initramfs
 # per kernel envelope and every CI shard boots it, naming its battery
 # set on the kernel cmdline (zelynic-batteries=engine|legacy|
-# survival|rigs|desktop) — the wall clock of the lane belongs to the
+# survival|rigs|desktop|verifier) — the wall clock of the lane belongs to the
 # slowest SINGLE battery, never to the sum. The prelude below (kernel
 # floor, surfaces, egress, payload probes) runs on EVERY boot, selector
 # or not: every shard still proves the floor. No cmdline parameter =
@@ -336,11 +336,12 @@ esac
 # inside the profile's derived resource envelope.
 # night-T-1: the harness's own --server-only / --desktop-only phase
 # flags are the shard boundary — the per-push engine shard rides the
-# server depth phase, the nightly desktop shard rides the desktop
-# matrix, and "all" keeps the full server-first matrix (the local
+# server depth phase, the desktop shard rides the desktop matrix on
+# every push (the nightly clock retired, night-fly-1), and "all"
+# keeps the full server-first matrix (the local
 # shape). run_heavy is ONE stateful sequence (baseline threaded
 # through every stage, the realnet lane's own teardown) — the
-# desktop half is never sharded inside, only scheduled.
+# desktop half is never sharded inside.
 case "$BATTERIES" in
 engine)
 	if python3 scripts/supermassive/supermassive-test.py \

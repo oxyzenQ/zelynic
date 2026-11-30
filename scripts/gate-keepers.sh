@@ -117,15 +117,21 @@
 #       physics page and the v20-era archive had no rows)
 #  21.  Secret-name consistency (night-dragon-maintenance-4 —
 #       scripts/gates/check-secret-names.sh: every secrets.X reference
-#       in any tracked file resolves to the canonical four-secret
+#       in any tracked file resolves to the canonical five-secret
 #       inventory (GITHUB_TOKEN, CRATES_IO_TOKEN, GPG_PRIVATE_KEY,
-#       GPG_PASSPHRASE); the crates.io alias spellings (CARGO_TOKEN,
+#       GPG_PASSPHRASE, MAINTENANCE_PAT); the crates.io alias spellings (CARGO_TOKEN,
 #       CRATES_TOKEN) are forbidden repo-wide and CARGO_REGISTRY_TOKEN
 #       lives only at the workflow consumption site; every managed
 #       secret stays wired to a workflow and named in
 #       docs/MAINTENANCE.md's rotation table. A rogue spelling is a
 #       silent no-op: Actions reads it as the empty string and the lane
 #       publishes unauthenticated or skips signing with nothing failing)
+#  22.  Fuzz includes (maintenance-5 —
+#       scripts/gates/check-fuzz-includes.sh: harness-included files
+#       compile standalone)
+#  23.  CI runtime caps (night-zen-2 —
+#       scripts/gates/check-timeout-caps.py: every job capped, none
+#       below the 10-minute floor)
 #  24.  Signature-asset evidence (night-art-master-1 —
 #       scripts/gates/check-signature-assets.sh: the three-lane
 #       protocol in assets/signature-assets.md (BLAKE3, SHA-512,
@@ -147,7 +153,7 @@
 #
 # Missing tools are skipped with a warning so the gate stays usable
 # on minimal development machines; CI runs this script WHOLESALE
-# (the ci.yml gatekeepers job, full tool set installed, the
+# (the gate-keepers.yml wholesale job, full tool set installed, the
 # NIGHT-hunt-23 class closure): every section, current and
 # future, executes on every push — no gate can rot silently
 # behind a missing CI mirror step again.
@@ -933,7 +939,7 @@ else
 fi
 
 # ── 21. Secret-Name Consistency (night-dragon-maintenance-4) ────────
-# The CI secret surface is exactly four names (see the gate header for
+# The CI secret surface is exactly five names (see the gate header for
 # the inventory and the silent no-op failure mode). The gate holds all
 # four contracts — canonical references repo-wide, contained crates.io
 # alias spellings, workflow liveness, rotation-table parity — so a
@@ -942,7 +948,7 @@ fi
 header "Secret-Name Consistency (check-secret-names.sh)"
 if [ -f scripts/gates/check-secret-names.sh ]; then
 	if bash scripts/gates/check-secret-names.sh 2>&1; then
-		info "secret names: the four-secret inventory is canonical across workflows, docs, and scripts"
+		info "secret names: the five-secret inventory is canonical across workflows, docs, and scripts"
 		PASS=$((PASS + 1))
 	else
 		fail "secret-name drift found (a secrets.X reference outside the canonical inventory, or the rotation table out of sync — see the gate output above)"

@@ -46,8 +46,10 @@
 #                             it via ci.yml's cancel-in-progress). Re-run
 #                             CI for the SHA, or re-push the tag.
 #   - No ci.yml run exists after the grace period -> gate PASSES:
-#       the commit touched nothing in ci.yml's Rust-surface `paths:`
-#       filter (a docs-only release), so there is no run to wait for.
+#       ci.yml runs unfiltered on every push (the Rust-surface
+#       `paths:` filter retired in night-dragon-maintenance-2), so a
+#       missing run means Actions never registered one at push time,
+#       not a filtered-out lane, and there is no run to wait for.
 #       The unconditional gate-keepers.yml still covered that push
 #       (it runs on EVERY push, unfiltered — see ci.yml's header for
 #       the split contract).

@@ -16,8 +16,10 @@
 # shard still proves the floor. No cmdline parameter = all five
 # suites, the canonical order, the pre-split behavior. Depth is
 # never cut: the endurance clocks (the 300-cycle churn that exists
-# to cross the 256-slot map boundary) run WHOLE, on the nightly
-# schedule's own shard — never sharded, never shortened.
+# to cross the 256-slot map boundary) run WHOLE — never sharded,
+# never shortened (the nightly schedule retired, night-fly-1: the
+# 40-minute endurance shard left CI by the owner's exhaust call and
+# the clocks ride the owner's own host now, at full depth on demand).
 #
 # The contract: every surface, every guard, every error path,
 # exercised against the REAL alias-built release binary, on two

@@ -5,8 +5,8 @@
 #
 # ZELYNIC SECRET NAME CONSISTENCY CHECK
 #
-# night-dragon-maintenance-4: the repo's CI secret surface is exactly four
-# names, and it stays exactly four names:
+# night-dragon-maintenance-4: the repo's CI secret surface is exactly five
+# names, and it stays exactly five names:
 #   GITHUB_TOKEN      — the automatic per-job token, scoped by permissions:
 #   CRATES_IO_TOKEN   — the crates.io publish-update token. Never a
 #                       CARGO_REGISTRY_TOKEN / CRATES_TOKEN / CARGO_TOKEN

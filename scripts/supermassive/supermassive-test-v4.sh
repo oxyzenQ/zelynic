@@ -42,9 +42,9 @@
 # exactly as it refuses a real one, and a dropped uid cannot pass
 # the root gate, so no v4 case ever makes an enforcement attempt
 # (only a host without setpriv keeps the honest SKIP). The rootless
-# CI leg still carries all 155 rows on every push that touches the
-# Rust/scripts surface (ci.yml is paths-filtered — NIGHT-hunt-32
-# corrected the unqualified "every push").
+# CI leg still carries all 155 rows on every push (ci.yml runs
+# unfiltered since night-dragon-maintenance-2 — NIGHT-hunt-32's
+# paths-era correction retired with the filters).
 #
 # Full design notes live in the .py header.
 

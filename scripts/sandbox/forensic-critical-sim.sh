@@ -11,7 +11,7 @@
 # surface, JSON, a measured critical-usage simulation, and the
 # regression pins for this session's fatal finds. Runs ROOT inside
 # the sandbox micro-VM (zelynic-sandbox.sh --run) and in CI
-# (.github/workflows/netrunner-night-C77.yml).
+# (.github/workflows/netrunner-night-c77.yml).
 #
 # What it proves, one FORENSIC-RESULT row at a time:
 #   * THE REGRESSION PINS — the owner's live-run fatal finds, each

@@ -53,9 +53,9 @@ pass the root gate, so no v4 case ever executes a policy (the same
 reason the rows are safe on the rootless CI leg). Only a host
 without setpriv keeps the old honest SKIP. The rootless CI leg
 (.github/workflows/ci.yml) still runs all 155 rows end to end on
-every push that touches the Rust/scripts surface (ci.yml is
-paths-filtered — NIGHT-hunt-32 corrected the unqualified "every
-push"); the garbage/typo shadow rows run under every uid because
+every push (ci.yml runs unfiltered since night-dragon-maintenance-2;
+NIGHT-hunt-32's paths-era correction retired with the filters);
+the garbage/typo shadow rows run under every uid because
 their refusals fire at the parse boundary, before the gate.
 
 Design:
