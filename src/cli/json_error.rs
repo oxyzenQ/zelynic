@@ -93,6 +93,26 @@ pub(crate) fn exit_clap_json(e: &clap::Error) -> ! {
 /// singular sentence per item (the repetition that made C05's tip
 /// read three times). A one-item list keeps the singular sentence —
 /// clap's own wording for the case it fires alone.
+/// The subcommand-suggestion sentence — the shared law (S-H5): the
+/// direct typo door and the help topic door speak the SAME words.
+/// One candidate keeps clap's singular sentence; several carry the
+/// plural join (night-cafe-1's F4 law: one verdict, the candidates
+/// quoted after it). No candidate means no sentence — the contract
+/// never fabricates advice.
+pub(crate) fn subcommand_suggestion_sentence(list: &[String]) -> Option<String> {
+    match list.len() {
+        0 => None,
+        1 => Some(format!("a similar subcommand exists: '{}'", list[0])),
+        _ => {
+            let quoted: Vec<String> = list.iter().map(|s| format!("'{s}'")).collect();
+            Some(format!(
+                "some similar subcommands exist: {}",
+                quoted.join(", ")
+            ))
+        }
+    }
+}
+
 pub(crate) fn clap_parts(e: &clap::Error) -> (String, String) {
     let message = message_for_kind(e);
     let mut tips: Vec<String> = Vec::new();
@@ -115,19 +135,11 @@ pub(crate) fn clap_parts(e: &clap::Error) -> (String, String) {
     }
     match e.get(ContextKind::SuggestedSubcommand) {
         Some(ContextValue::String(s)) => {
-            tips.push(format!("a similar subcommand exists: '{s}'"));
+            tips.extend(subcommand_suggestion_sentence(std::slice::from_ref(s)));
         }
-        Some(ContextValue::Strings(list)) => match list.len() {
-            0 => {}
-            1 => tips.push(format!("a similar subcommand exists: '{}'", list[0])),
-            _ => {
-                let quoted: Vec<String> = list.iter().map(|s| format!("'{s}'")).collect();
-                tips.push(format!(
-                    "some similar subcommands exist: {}",
-                    quoted.join(", ")
-                ));
-            }
-        },
+        Some(ContextValue::Strings(list)) => {
+            tips.extend(subcommand_suggestion_sentence(list));
+        }
         _ => {}
     }
     if let Some(ContextValue::String(s)) = e.get(ContextKind::SuggestedCommand) {

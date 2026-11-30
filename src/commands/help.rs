@@ -496,6 +496,46 @@ pub(crate) fn resolve_topic(topic: &str) -> Option<clap::builder::Command> {
         .cloned()
 }
 
+/// The nearest-repair sentence for an unknown help topic (S-H5) —
+/// the same engine, thresholds and candidates the direct typo door
+/// speaks, so `zelynic help blockk` names 'block' exactly as
+/// `zelynic blockk` does. The topic parses against a fresh command
+/// tree: clap's InvalidSubcommand carries its SuggestedSubcommand
+/// candidates, the hidden ones drop (the hunt-Z9 law — what the help
+/// hides, help cannot name), and the sentence rides the shared law
+/// the JSON contract renders. Flag-shaped topics and parse shapes
+/// that are not an unrecognized subcommand answer nothing — the flat
+/// verb list stays the honest shape, and the door never fabricates
+/// advice.
+fn nearest_topic_suggestion(topic: &str) -> Option<String> {
+    use clap::error::{ContextKind, ContextValue, ErrorKind};
+    use clap::CommandFactory;
+
+    if topic.starts_with('-') {
+        return None;
+    }
+    let err = crate::cli::Cli::command()
+        .try_get_matches_from_mut(["zelynic", topic])
+        .err()?;
+    if err.kind() != ErrorKind::InvalidSubcommand {
+        return None;
+    }
+    let candidates: Vec<String> = match err.get(ContextKind::SuggestedSubcommand) {
+        Some(ContextValue::String(s)) => vec![s.clone()],
+        Some(ContextValue::Strings(list)) => list.clone(),
+        _ => return None,
+    };
+    let visible: Vec<String> = candidates
+        .into_iter()
+        .filter(|name| {
+            crate::cli::Cli::command()
+                .find_subcommand(name.as_str())
+                .is_none_or(|sub| !sub.is_hide_set())
+        })
+        .collect();
+    crate::cli::json_error::subcommand_suggestion_sentence(&visible)
+}
+
 /// Handle `zelynic help [TOPIC]` — the reference bare, one verb's
 /// help door with a topic, the usage-class block for an unknown one.
 pub(crate) fn handle_topic(topic: Option<&str>) -> anyhow::Result<()> {
@@ -533,17 +573,26 @@ pub(crate) fn handle_topic(topic: Option<&str>) -> anyhow::Result<()> {
         None => {
             // Unknown topic: a usage-class error — the color-mode
             // grammar's exit-2 shape (the JSON door, the labeled
-            // render, exactly one footer).
+            // render, exactly one footer). S-H5 closes here: a
+            // near-miss topic carries the same nearest-repair line
+            // the direct typo door speaks (the shared engine and
+            // sentence), above the verb list it already taught.
             let reason = format!("unknown help topic '{topic}'");
+            let repair = nearest_topic_suggestion(topic);
             if crate::cli::argv::print_json_requested() {
-                crate::cli::json_error::exit_json(
-                    &reason,
+                let mut tip = repair.map(|s| format!("{s}; ")).unwrap_or_default();
+                tip.push_str(
                     "the verbs: strict, block, unstrict, recover, status, list-apps, \
                      eagle-eyes, doctor, sig",
                 );
+                crate::cli::json_error::exit_json(&reason, &tip);
             }
+            let repair_line = match &repair {
+                Some(sentence) => format!("  tip: {sentence}\n"),
+                None => String::new(),
+            };
             eprintln_error_labeled(&format!(
-                "{reason}\n  \
+                "{reason}\n{repair_line}  \
                  tip: the verbs: strict, block, unstrict, recover, status, \
                  list-apps, eagle-eyes, doctor, sig\n  \
                  tip: the whole reference: zelynic help (or 'zelynic --help')"
