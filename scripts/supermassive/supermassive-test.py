@@ -2625,38 +2625,54 @@ def stage_server_zombie_sweep():
     return ok == "PASS"
 
 
-def _hist_null_facts() -> str:
-    """The null-branch discriminator (run 45180990128's forensics): the
-    depth read's histogram section answers null on exactly two branches
-    — the pinned-schema gate (read_pinned_schema_version() !=
-    SCHEMA_VERSION_EXPECTED, src/ebpf/render/depth_json/hist.rs) or a
-    row absent from BOTH direction maps. A bare "answered null" note
-    cannot tell them apart, and the two need different owners: a stale
-    schema stamp is a load-path bug, a row absent after gigabytes of
-    traffic is a sampler bug. bpftool rides the VM (NIGHT-improve-48),
-    so this probe reads the kernel's own state and names the branch in
-    the note — the run's log becomes the measurement, the next failure
-    (if one lands) starts already bisected. Every fact degrades to
-    "unknown" silently: this is a diagnosis string, never a verdict."""
+def _hist_null_facts(target_id=None) -> str:
+    """The null-branch discriminator (run 45180990128's forensics; the
+    run 46459077683 repair): the depth read's histogram section answers
+    null on exactly two branches — the pinned-schema gate
+    (read_pinned_schema_version() != SCHEMA_VERSION_EXPECTED,
+    src/commands/eagle.rs histogram_section) or a row absent from BOTH
+    direction maps. A bare "answered null" note cannot tell them apart,
+    and the two need different owners: a stale schema stamp is a
+    load-path bug, a row absent after gigabytes of traffic is a
+    sampler bug. bpftool rides the VM (NIGHT-improve-48), so this
+    probe reads the kernel's own state and names the branch in the
+    note — the run's log becomes the measurement, the next failure
+    starts already bisected.
+
+    The first landing failed its one job (run 46459077683's engine-low
+    lane printed schema_stamp=unreadable with hist_ul_rows=0 and
+    bisected nothing): the text-mode parser anchored on a line
+    STARTING with "value:", while bpftool prints "key: <hex>  value:
+    <hex>" on ONE line, so the stamp read never matched — every boot
+    printed "unreadable" regardless of kernel state; and the row
+    counts never checked the dump's exit status, so a failed dump (an
+    LRU map walk racing the sampler's writers can fail outright on
+    the floor kernel) printed as 0 rows. The probe now drives
+    bpftool's JSON lane (bpftool -j — typed keys and values, no text
+    shape to drift), checks every exit status, and carries the
+    bisecting fact the first landing lacked: whether the TARGET's own
+    row is present in each direction map. Every fact still degrades
+    to a named unknown silently: this is a diagnosis string, never a
+    verdict."""
     facts = []
     bpftool = shutil.which("bpftool")
     if bpftool is None:
         return " (null-branch facts: bpftool absent)"
+    want = None
+    if isinstance(target_id, int) and 0 <= target_id <= 0xFFFFFFFF:
+        want = list(target_id.to_bytes(4, "little"))
     try:
         p = subprocess.run(
-            [bpftool, "map", "dump", "pinned", "/sys/fs/bpf/zelynic/schema_version"],
+            [bpftool, "-j", "map", "dump", "pinned", "/sys/fs/bpf/zelynic/schema_version"],
             capture_output=True,
             text=True,
             timeout=10,
         )
-        stamp = "unreadable"
-        for line in p.stdout.splitlines():
-            if line.startswith("value:"):
-                hex_words = line.split()[1:]
-                if hex_words:
-                    stamp = hex_words[0]
-                break
-        facts.append(f"schema_stamp={stamp} (expected 23 = schema v35)")
+        entries = _hist_dump_entries(p)
+        if entries and entries[0].get("value"):
+            facts.append(f"schema_stamp={entries[0]['value'][0]} (expected 35 = schema v35)")
+        else:
+            facts.append(f"schema_stamp=unreadable (rc={p.returncode}, empty or unparsable dump)")
     except (OSError, subprocess.TimeoutExpired):
         facts.append("schema_stamp=unknown")
     for direction in ("dl", "ul"):
@@ -2664,6 +2680,7 @@ def _hist_null_facts() -> str:
             p = subprocess.run(
                 [
                     bpftool,
+                    "-j",
                     "map",
                     "dump",
                     "pinned",
@@ -2674,11 +2691,34 @@ def _hist_null_facts() -> str:
                 timeout=10,
             )
         except (OSError, subprocess.TimeoutExpired):
-            facts.append(f"hist_{direction}_rows=unknown")
+            facts.append(f"hist_{direction}=unknown")
             continue
-        rows = p.stdout.count("key:")
-        facts.append(f"hist_{direction}_rows={rows}")
+        entries = _hist_dump_entries(p)
+        if entries is None:
+            facts.append(f"hist_{direction}=dump-failed (rc={p.returncode})")
+            continue
+        fact = f"hist_{direction}_rows={len(entries)}"
+        if want is not None:
+            present = any(e.get("key", [])[:4] == want for e in entries)
+            fact += f", target-row={'present' if present else 'absent'}"
+        facts.append(fact)
     return " (null-branch facts: " + ", ".join(facts) + ")"
+
+
+def _hist_dump_entries(p):
+    """Parse one bpftool -j map dump into its entry list. Returns the
+    list (possibly empty — an honest empty map) or None when the dump
+    FAILED (non-zero exit, or stdout that parses as no JSON at all):
+    a failed dump is NOT an empty map, and the two facts must never
+    share a rendering (the run 46459077683 lesson — an unchecked
+    failure printed as hist_ul_rows=0 and read as sampler silence)."""
+    if p.returncode != 0:
+        return None
+    try:
+        entries = json.loads(p.stdout or "")
+    except json.JSONDecodeError:
+        return None
+    return entries if isinstance(entries, list) else None
 
 
 def stage_server_histogram():
@@ -2848,7 +2888,7 @@ def stage_server_histogram():
                 "FAIL",
                 f"{label}: histogram answered null after {got} bytes of bulk "
                 "loopback traffic (the honest absence held — the sampler "
-                "never recorded the traffic)" + _hist_null_facts(),
+                "never recorded the traffic)" + _hist_null_facts(a_id),
             )
             return None
         return hist
