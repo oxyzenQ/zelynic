@@ -1612,6 +1612,36 @@ discipline, applied to a CI color: a walk change is guessed by
 nobody, and a red that cannot yet be explained is instrumented,
 never named away.
 
+**The discriminator's first red, and the repair it owed** (the
+next-red contract's own test, night-depth-cleanup-2C-1): the next
+red landed on run 46459077683's push — the engine-low lane and the
+C77 lane both failed the histogram row on the same commit, one
+green boot apart on the same SHA, and the discriminator's note
+bisected nothing: `schema_stamp=unreadable` with
+`hist_ul_rows=0`. The forensics found the instrument, not the
+sampler, lying twice. The text-mode dump parser anchored on a
+line STARTING with `value:` — bpftool prints `key: <hex>  value:
+<hex>` on ONE line, so the stamp read could never match, and every
+boot since the probe landed had printed "unreadable" regardless of
+kernel state. And the per-direction row counts never checked the
+dump's exit status, so a failed dump — an LRU map walk racing the
+sampler's writers can fail outright on the floor kernel — printed
+as 0 rows and read as sampler silence. The repair (both lanes'
+probes): the dumps ride bpftool's JSON lane (`bpftool -j`, typed
+keys and values, no text shape to drift), every exit status is
+checked (a failed dump now says `dump-failed rc=N`, never "0
+rows"), and each direction fact carries the bisecting half the
+first landing lacked — whether the TARGET's own row is present in
+that map (`target-row=present/absent`), which splits the two null
+branches directly: a schema stamp under 35 with target rows
+present is the load path, rows absent with the stamp healthy is
+the sampler. The C77 lane's forensic sim gained the same facts on
+its red rows (its 46459078095 failure printed a bare rc and a
+truncated JSON tail — no kernel facts at all), and its patience-law
+comment now states the poll window honestly: it is wider than the
+stream's drain on purpose, because a booked sample persists in the
+row and a settled read confirms it as well as a mid-traffic one.
+
 **The mirror's ledger correction**: the deferred mirror's first
 reopen condition — "a walk-cost optimization frees the enforcer's
 ceiling" — is satisfied by measurement as of this depth (the

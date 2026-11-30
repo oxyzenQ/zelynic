@@ -811,6 +811,42 @@ v80.0.0
 
 ### Fixed
 
+- **night-depth-cleanup-2C-1: the histogram null-branch
+  discriminator's first red proved the instrument itself broken —
+  both lanes' probes now read the kernel honestly (run
+  46459077683's push took the engine-low lane and the C77 lane red
+  on the histogram row one green boot apart, and the discriminator's
+  note bisected nothing).** The floor-kernel forensics (the
+  INNOVATIONS entry above) had left the next red pre-instrumented:
+  on a null, the battery's `_hist_null_facts` was to name the
+  branch — pinned-schema gate or absent row — from bpftool's own
+  view. The red's note instead printed `schema_stamp=unreadable`
+  with `hist_ul_rows=0`, and the forensics found the probe lying on
+  both facts: the text-mode parser anchored on a line STARTING with
+  `value:` while bpftool prints `key: <hex>  value: <hex>` on ONE
+  line (the stamp read never matched — every boot printed
+  "unreadable" regardless of kernel state), and the row counts
+  never checked the dump's exit status (a failed LRU dump racing
+  the sampler's writers printed as 0 rows and read as sampler
+  silence). The repair: both probes (the engine battery's
+  `_hist_null_facts` and the C77 forensic sim's new red-row facts
+  lane) drive bpftool's JSON lane (`bpftool -j`) with every exit
+  status checked — a failed dump now says `dump-failed rc=N`, never
+  a bare count — and each direction fact carries the bisecting
+  half the first landing lacked: whether the TARGET's own row is
+  present in that map. A stamp under 35 with target rows present
+  is the load path; rows absent with the stamp healthy is the
+  sampler. The C77 lane's 46459078095 red had printed no kernel
+  facts at all (a bare rc and a 200-char JSON tail); its failure
+  row now carries the same facts, and its patience-law comment
+  states the poll window honestly (wider than the stream's drain
+  by design — a booked sample persists, a settled read confirms
+  it). The stale `src/ebpf/render/depth_json/hist.rs` gate
+  reference in the old docstring moved to its real home
+  (`src/commands/eagle.rs` `histogram_section`). Synthetic
+  fixture coverage: five cases (present/absent/dump-failed/
+  unparsable/no-bpftool) run green against stubbed dumps.
+
 - **night-cafe-1: the approved CLI UX audit queue landed whole —
   H1, H2, F1-F8, F9(c), F10, F12-F17 measured against the source and
   closed, one micro-commit per finding.** The night-dragon-fly-1
