@@ -205,6 +205,38 @@ jobs:
 
       - name: Harden DNS (the poisoned-resolver defense)
         uses: ./.github/actions/harden-dns
+      # night-simple-2 (the zylaxion production line, ported): fail
+      # fast and loud when the ship credential is missing or dead — a
+      # Sunday morning must never burn the whole sweep + checks lane
+      # to then die on an empty secret or an expired token with a
+      # cryptic remote-rejected. The scan-only red button ships
+      # nothing and skips this. 200 = the PAT answers; 401 = expired
+      # or revoked — regenerate and re-land the secret.
+      - name: Preflight the ship credential (MAINTENANCE_PAT)
+        if: inputs.scan_only != true
+        env:
+          MAINTENANCE_PAT: ${{ secrets.MAINTENANCE_PAT }}
+        run: |
+          if [ -z "$MAINTENANCE_PAT" ]; then
+            echo "::error::the MAINTENANCE_PAT secret is not set - add the repo-scoped PAT under"
+            echo "::error::Settings > Secrets and variables > Actions; until it lands,"
+            echo "::error::the Sunday lane ships nothing"
+            exit 1
+          fi
+          code="$(curl -s -o /dev/null -w '%{http_code}' \
+            -H "Authorization: Bearer $MAINTENANCE_PAT" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}")"
+          if [ "$code" = "401" ]; then
+            echo "::error::the MAINTENANCE_PAT token is expired or revoked - regenerate it"
+            echo "::error::and update the MAINTENANCE_PAT secret"
+            exit 1
+          fi
+          if [ "$code" != "200" ]; then
+            echo "::error::the MAINTENANCE_PAT token answered ${code} on the repository"
+            echo "::error::endpoint - check its scope and expiry"
+            exit 1
+          fi
+          echo "preflight: the ship credential answers (HTTP ${code})"
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # @stable, NIGHT-hunt-20 SHA pin
         with:
@@ -481,7 +513,24 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7, NIGHT-hunt-20 SHA pin
         with:
           ref: main
-          token: ${{ secrets.GITHUB_TOKEN }}
+          # night-simple-2 (the zylaxion production line, ported): the
+          # ship lane pushes with the owner's own repo-scoped PAT, not
+          # the GITHUB_TOKEN — the quality ruleset evaluates the
+          # PUSH's identity, and the built-in github-actions[bot]
+          # cannot enter a ruleset bypass list at all (the sibling
+          # estate's run 46376783688: remote rejected under a
+          # workflow_dispatch by the very user the bypass names — the
+          # ruleset scores the token's identity, not the dispatch
+          # actor). The PAT carries Contents: read/write on this repo
+          # and nothing else, and the lane's diff gates below confine
+          # what it can ever push to Cargo.lock files, the prebuilt
+          # lane and the repos-for-ci catalog — so the identity that
+          # clears the ruleset cannot widen what the lane ships. The
+          # || fallback keeps the checkout alive before the owner
+          # lands the secret; the validate job's preflight above owns
+          # the loud, fast failure instead of this job dying cryptic
+          # after the sweep burned.
+          token: ${{ secrets.MAINTENANCE_PAT || github.token }}
           fetch-depth: 0
           # The estate's one DELIBERATE persist-credentials exception
           # (night-dragon-maintenance-6): this job commits the swept
