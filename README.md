@@ -703,6 +703,7 @@ policy, supported versions, and what counts as a vulnerability live in
 - [FAQ](docs/FAQ.md) — the FAQ record
 - [Philosophy](docs/PHILOSOPHY.md) — the philosophy record
 - [Branding](docs/BRANDING.md) — the branding record
+- [IP Evidence Vault](IP-EVIDENCE/README.md) — the provenance record of the frozen master identity (lineage, timeline, manifests)
 - [Maintenance Playbook](docs/MAINTENANCE.md) — the owner's maintenance playbook
 - [Pure-Rust eBPF Evaluation](docs/PURE_RUST_EVALUATION.md) — the dated research record
 - [Toolchain and Monitoring Research](docs/RESEARCH_TOOLCHAIN_AND_MONITORING.md) — the dated research record

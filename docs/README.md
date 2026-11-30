@@ -43,6 +43,7 @@ question well, and this page says which.
 | [PURE_RUST_EVALUATION.md](PURE_RUST_EVALUATION.md) | The full C-to-Rust eBPF migration record (aya, no C toolchain) |
 | [RULES.md](RULES.md) | Source tree layout, naming, comment discipline, the frozen v11 CLI surface |
 | [RESEARCH_TOOLCHAIN_AND_MONITORING.md](RESEARCH_TOOLCHAIN_AND_MONITORING.md) | Toolchain dating rationale + monitoring-coverage research answers |
+| [../IP-EVIDENCE/README.md](../IP-EVIDENCE/README.md) | The provenance vault of the frozen master identity: all twelve committed artwork states (2026-05-30 to 2026-11-28) extracted byte-exact from history, the timeline, the decision and human records, and the triple-hash manifests (BLAKE3 + SHA-512 + SHAKE256-512) over the whole vault |
 
 ## Trust, Safety & Claims
 

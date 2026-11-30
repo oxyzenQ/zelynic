@@ -511,10 +511,13 @@ the project's lifetime:
   the D5 GPG trust anchors; one `b3sum -c assets/signature.b3sum`
   run at the repo root names a swapped or re-encoded logo; since
   night-art-master-1 the wholesale gate (section 24) runs all three
-  lanes on every push, so the proof is enforced, not just available. The
-  owner's private evidence vault holds the creative trail (design
-  iterations, prompts, human contributions); this repository holds
-  the master and the proofs.
+  lanes on every push, so the proof is enforced, not just available.
+  The repository's [IP-EVIDENCE vault](../IP-EVIDENCE/README.md)
+  carries the full committed lineage — every distinct artwork state
+  byte-extracted from history under triple-hash manifests — while the
+  owner's private evidence vault holds the raw creative trail
+  (design sources, prompts); this repository holds the master, the
+  lineage, and the proofs.
 - **Scope law** — branding lives in `assets/` and documentation only:
   no image dependencies, no embedded artwork in the kernel, eBPF, or
   runtime components. The binary's identity is the `sig` provenance

@@ -100,6 +100,16 @@ skips with a warning on a minimal machine without the tool; the CI
 wholesale seat installs the pinned version and enforces the lane
 there.
 
+The same protocol covers the provenance vault: the
+[IP-EVIDENCE](../IP-EVIDENCE/README.md) manifests
+(`BLAKE3SUMS`, `SHA512SUMS`, `SHAKE256-512SUMS`) pin all twelve
+committed artwork states and the vault records with the same three
+algorithms, so a swapped or re-encoded historical state fails the
+same way the production set does. This production signed set covers
+`assets/` only; the vault set covers `IP-EVIDENCE/` only; the two
+sets are disjoint by construction and each is complete over its
+tree.
+
 ## extend
 
 When a file joins or leaves the signed set (new image, re-encode,
