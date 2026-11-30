@@ -210,7 +210,7 @@ fi
 # The JSON door for a valueless flag: the message must match the
 # prose lane's "a value is required" verdict, never "invalid value ''".
 run "$BIN" eagle-eyes "cg:${CG}" --print-json --focus
-if [ "$RC" -ne 0 ] && grep -q "a value is required for '--focus <SECONDS>'" <<<"$OUT" && ! grep -q "invalid value ''" <<<"$OUT"; then
+if [ "$RC" -ne 0 ] && grep -q "a value is required for '--focus <SEC>'" <<<"$OUT" && ! grep -q "invalid value ''" <<<"$OUT"; then
 	row "regression: valueless --focus says 'value required' in JSON" 0
 else
 	row "regression: valueless --focus says 'value required' in JSON" 1 "rc=${RC}: $(head -c 160 <<<"$OUT")"

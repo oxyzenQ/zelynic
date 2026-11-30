@@ -152,7 +152,7 @@ out=$("$BIN" ee --depth --print-json --focus 2>&1)
 if echo "$out" | python3 -c "
 import sys, json
 d = json.loads(sys.stdin.read())
-assert d['error'] == \"a value is required for '--focus <SECONDS>' but none was supplied\", d
+assert d['error'] == \"a value is required for '--focus <SEC>' but none was supplied\", d
 assert d['tip'] == '', d
 " 2>/dev/null; then
 	echo "PASS  json door: valueless --focus renders prose verdict"
