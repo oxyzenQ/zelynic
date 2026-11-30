@@ -406,7 +406,8 @@ else
 	# probe's first landing anchored on a "value:"-prefixed line
 	# and never matched). Facts degrade to unknowns; the row
 	# stays the verdict.
-	HIST_FACTS="$(python3 - "$CG" <<'PYFACTS'
+	HIST_FACTS="$(
+		python3 - "$CG" <<'PYFACTS'
 import json, shutil, subprocess, sys
 bpftool = shutil.which("bpftool")
 if bpftool is None:
@@ -446,7 +447,7 @@ for d in ("dl", "ul"):
     facts.append(f"hist_{d}={dump('/sys/fs/bpf/zelynic/depth_hist_' + d)}")
 print(" (null-branch facts: " + ", ".join(facts) + ")")
 PYFACTS
-)" || HIST_FACTS=""
+	)" || HIST_FACTS=""
 	row "json: the depth report carries the eBPF histogram lane, read mid-traffic (night-verify-1)" 1 \
 		"rc=${RC} after ${HIST_ATTEMPTS} attempts: ${HIST_TAIL}${HIST_FACTS}"
 fi
