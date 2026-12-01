@@ -317,7 +317,15 @@ lto = "fat"         # Full LTO → best cross-crate optimization
 codegen-units = 1   # Single codegen unit → best optimization
 panic = "unwind"    # Must be unwind — aya BPF library can panic internally
                     # on map operations. With abort, serve child dies instantly.
-overflow-checks = false
+# night-zen-lts-Z-4: ON, not off. Every counter fold the userspace
+# runs is already checked_/saturating_/wrapping_ by law (rate_ring,
+# render/session, terminal/beat), so nothing here relies on an
+# implicit wrap — and a future edit that forgets the discipline now
+# panics loudly instead of silently corrupting the ledger display.
+# The cost is a branch per checked op on a 50 ms frame cadence:
+# noise. Debug/test builds already run with overflow checks (the
+# default dev profile), so this closes the release-only gap.
+overflow-checks = true
 incremental = false
 
 # Native-CPU host build profile for the cargo alias pro-native-musl

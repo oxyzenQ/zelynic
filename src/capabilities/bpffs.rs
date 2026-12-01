@@ -77,13 +77,50 @@ fn fs_type_is_bpf(f_type: Option<i64>) -> bool {
     f_type == Some(BPF_FS_MAGIC)
 }
 
+/// Unescape a `/proc/mounts` path field (night-zen-lts-Z-4, pure):
+/// the kernel's seq_file backend encodes whitespace and the backslash
+/// itself as octal sequences (getmntent(3) names the set: `\040`
+/// space, `\011` tab, `\012` newline, `\134` backslash), so a mount
+/// point under a directory whose name carries any of those arrives
+/// ENCODED here. The old parser returned the encoded bytes verbatim —
+/// a cgroup2 mounted under `my point` came back as `my\040point`,
+/// every open/stat against it failed, and the doctor's cgroup2 row
+/// reported a mount that could never be entered. Unescape the four
+/// named sequences; an unknown or truncated `\ddd` tail passes
+/// through verbatim (the parser never invents a path the kernel did
+/// not print).
+fn unescape_mount_path(raw: &str) -> String {
+    let bytes = raw.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] == b'\\' && i + 3 < bytes.len() {
+            let oct = (bytes[i + 1] as char).to_digit(8);
+            let dec = (bytes[i + 2] as char).to_digit(8);
+            let uni = (bytes[i + 3] as char).to_digit(8);
+            if let (Some(a), Some(b), Some(c)) = (oct, dec, uni) {
+                // The kernel only emits \040 \011 \012 \134 — values
+                // below 0o40 would be a non-conforming line; decode
+                // anyway (the byte is what the field meant).
+                let v = a * 64 + b * 8 + c;
+                out.push(v as u8);
+                i += 4;
+                continue;
+            }
+        }
+        out.push(bytes[i]);
+        i += 1;
+    }
+    String::from_utf8(out).unwrap_or_else(|_| raw.to_string())
+}
+
 /// Find cgroup v2 mount point by parsing /proc/mounts.
 pub fn find_cgroup2_mount() -> Option<String> {
     let mounts = std::fs::read_to_string("/proc/mounts").ok()?;
     for line in mounts.lines() {
         let parts: Vec<&str> = line.split_whitespace().collect();
         if parts.len() >= 3 && parts[2] == "cgroup2" {
-            return Some(parts[1].to_string());
+            return Some(unescape_mount_path(parts[1]));
         }
     }
     None
@@ -120,5 +157,33 @@ mod tests {
         assert!(t.is_some(), "statfs on / cannot fail on a live system");
         assert_ne!(t, Some(BPF_FS_MAGIC));
         assert!(!bpffs_mounted_at("/"));
+    }
+
+    /// night-zen-lts-Z-4: the octal-unescape contract. The kernel's
+    /// /proc/mounts backend encodes whitespace and the backslash as
+    /// getmntent(3)'s \040 \011 \012 \134 — a cgroup2 mounted under
+    /// a spaced directory used to come back encoded, every open
+    /// against it failing (the doctor reported a mount no one could
+    /// enter). The four sequences decode; a truncated or non-octal
+    /// tail passes through verbatim (never invent a path).
+    #[test]
+    fn mount_path_unescapes_the_kernel_octal_set() {
+        assert_eq!(unescape_mount_path("/sys/fs/cgroup"), "/sys/fs/cgroup");
+        assert_eq!(unescape_mount_path("/mnt/my\\040point"), "/mnt/my point");
+        assert_eq!(unescape_mount_path("/mnt/my\\011dir"), "/mnt/my\tdir");
+        assert_eq!(unescape_mount_path("/mnt/my\\012dir"), "/mnt/my\ndir");
+        assert_eq!(unescape_mount_path("/mnt/my\\134dir"), "/mnt/my\\dir");
+        // A real-world spaced cgroup2 line: the field boundary stays
+        // split_whitespace's job — the unescape runs after the split.
+        assert_eq!(
+            unescape_mount_path("/mnt/my\\040point/cgroup"),
+            "/mnt/my point/cgroup"
+        );
+        // Truncated and non-octal tails pass through verbatim.
+        assert_eq!(unescape_mount_path("/mnt/trunc\\04"), "/mnt/trunc\\04");
+        assert_eq!(
+            unescape_mount_path("/mnt/nine\\399dir"),
+            "/mnt/nine\\399dir"
+        );
     }
 }
