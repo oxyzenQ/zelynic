@@ -159,13 +159,17 @@ pub const fn ledger_room(word: u64, now_epoch: u32, allowance: u64, stockpile_ca
 /// row the userspace ladder admits, not hostile state. The old
 /// `as u32` TRUNCATED such a room into the field (1e11 wraps to
 /// ~1.2e9, an unpredictable 82x understatement of a starved leaf's
-/// bank) — a silent v24 guarantee break across the whole
-/// band above 42.9 Gbit/s. The room the field cannot hold now SATURATES
-/// at u32::MAX: the banked carry keeps its monotone earn/spend shape
+/// bank) — a silent v24 guarantee break across the whole band above
+/// 42.9 Gbit/s. The room the field cannot hold now SATURATES at
+/// u32::MAX: the banked carry keeps its monotone earn/spend shape
 /// (throttle direction, never over-allow), and a starved leaf at the
 /// ladder's top banks u32::MAX per epoch — the honest widest value
 /// the word's own packed layout carries (widening the field is a
-/// schema break, the maps hold these words in flight).
+/// schema break, the maps hold these words in flight). The form is
+/// the ARITHMETIC mask select, not an if-else: the CI verifier find
+/// (the 6.1 floor's 1M-insn walk cap, the gems-1 e2e lane) priced
+/// every added branch at this depth, and the mask chain is pure ALU,
+/// zero state splits at any of the inline sites.
 #[inline(always)]
 pub const fn ledger_note(
     word: u64,
@@ -177,10 +181,7 @@ pub const fn ledger_note(
     let room = ledger_room(word, now_epoch, allowance, stockpile_cap);
     let spent = if take > room { room } else { take };
     let carry = room - spent;
-    let carry = if carry > u32::MAX as u64 {
-        u32::MAX as u64
-    } else {
-        carry
-    };
-    ledger_pack(now_epoch, carry as u32)
+    let over = (carry > u32::MAX as u64) as u64;
+    let saturated = over * (u32::MAX as u64) + (1 - over) * carry;
+    ledger_pack(now_epoch, saturated as u32)
 }

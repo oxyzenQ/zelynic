@@ -319,39 +319,6 @@ pub const NS_PER_SEC: u64 = 1_000_000_000;
 /// contract sibling — both sides pin the value in tests).
 pub const MAX_ENFORCABLE_BURST: u64 = u64::MAX / (2 * NS_PER_SEC);
 
-/// Hard ceiling a stored `rate_bps` may carry INTO the enforcement
-/// math (security-3's rate half, gems-1): the userspace write ladder
-/// caps rate at 1 TB/s (`MAX_RATE`, src/ebpf/limiter/types.rs) —
-/// mirrored here, both sides pin the value in tests.
-pub const MAX_ENFORCABLE_RATE: u64 = 1_000_000_000_000;
-
-/// The security-3 sanitization, one row at a time: clamp a hostile
-/// or drifted policy row to the enforcement bounds before any
-/// consumer sees it (gems-1 — the burst clamp extracted from
-/// try_enforce so the rate clamp lands beside it, each field clamped
-/// to its OWN bound: the old single-trigger shape rebuilt the row
-/// with a full-size burst even when only the rate drifted). Healthy
-/// rows pass through byte-identical. Not `.min()`: `Ord::min` is not
-/// const-stable on the pinned toolchain (the E0658 find).
-pub const fn sane_policy(pol: &Policy) -> Policy {
-    Policy {
-        rate_bps: if pol.rate_bps > MAX_ENFORCABLE_RATE {
-            MAX_ENFORCABLE_RATE
-        } else {
-            pol.rate_bps
-        },
-        burst_bytes: if pol.burst_bytes > MAX_ENFORCABLE_BURST {
-            MAX_ENFORCABLE_BURST
-        } else {
-            pol.burst_bytes
-        },
-        floor_bps: pol.floor_bps,
-        ceil_bps: pol.ceil_bps,
-        group_id: pol.group_id,
-        flags: pol.flags,
-    }
-}
-
 /// Refill the bucket's window and enforce the clamp family — the
 /// extracted half of `enforce` (NIGHT-upgrade-charger-core-1c lifted
 /// it out so the DRR datapath can refill the SHARED POOL with the

@@ -28,10 +28,7 @@
 #[path = "../../../ebpf/src/math.rs"]
 pub(super) mod ebpf_math;
 
-use self::ebpf_math::{
-    Bucket, LimiterStats, MAX_ENFORCABLE_BURST, MAX_ENFORCABLE_RATE, NS_PER_SEC, Policy, enforce,
-    sane_policy,
-};
+use self::ebpf_math::{Bucket, LimiterStats, MAX_ENFORCABLE_BURST, NS_PER_SEC, Policy, enforce};
 
 pub(super) fn pol(rate: u64, burst: u64) -> Policy {
     Policy {
@@ -440,41 +437,4 @@ fn block_booking_is_exact_under_smp_contention() {
     );
     assert_eq!(final_stats.packets_allowed, 0);
     assert_eq!(final_stats.bytes_allowed, 0);
-}
-
-/// night-depth-hardening-gems-1: the rate half of the security-3
-/// sanitization, pinned rootless against the same copy the BPF object
-/// builds. Healthy rows (rate <= the userspace MAX_RATE ladder top,
-/// burst <= default_burst's 100 MB) pass through byte-identical; a
-/// hostile or drifted row clamps each field to its OWN bound (the
-/// old single-trigger shape rebuilt the row with a full-size burst
-/// even when only the rate drifted), zero stays zero (the rate-0
-/// block verdict reads the raw row), and the mirror law holds:
-/// MAX_ENFORCABLE_RATE is the userspace write ladder's MAX_RATE.
-#[test]
-fn sane_policy_clamps_each_field_to_its_own_bound() {
-    // The mirror law: the kernel-side ceiling IS the userspace one.
-    assert_eq!(MAX_ENFORCABLE_RATE, 1_000_000_000_000);
-    // A healthy 1Gbps row passes through byte-identical.
-    let healthy = pol(1_000_000_000, 125_000_000);
-    let kept = sane_policy(&healthy);
-    assert_eq!(kept.rate_bps, 1_000_000_000, "healthy rate rides through");
-    assert_eq!(kept.burst_bytes, 125_000_000, "healthy burst rides through");
-    // A drifted rate near the ladder top's double: clamped to the
-    // bound; the healthy burst beside it rides through untouched
-    // (each field clamps to its own bound).
-    let rate_drift = pol(2_000_000_000_000, 125_000_000);
-    let clamped_rate = sane_policy(&rate_drift);
-    assert_eq!(clamped_rate.rate_bps, MAX_ENFORCABLE_RATE);
-    assert_eq!(clamped_rate.burst_bytes, 125_000_000);
-    // A drifted burst alone: the rate rides through untouched, the
-    // burst clamps to the math bound (not to the 100 MB default —
-    // the overflow-proof ceiling is what enforcement trusts).
-    let burst_drift = pol(1_000_000_000, MAX_ENFORCABLE_BURST * 2);
-    let clamped_burst = sane_policy(&burst_drift);
-    assert_eq!(clamped_burst.rate_bps, 1_000_000_000);
-    assert_eq!(clamped_burst.burst_bytes, MAX_ENFORCABLE_BURST);
-    // The block verdict's zero survives the clamp.
-    let blocked = pol(0, 125_000_000);
-    assert_eq!(sane_policy(&blocked).rate_bps, 0, "zero stays zero");
 }

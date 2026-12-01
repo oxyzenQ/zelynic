@@ -204,23 +204,24 @@ exactness (no 0.5-1% truncation drift), conservation under churn,
 the hostile-state clamps, and the largest-legal-product corner at
 the MAX_ENFORCABLE_BURST bound.
 
-The clamp family gained its rate member (night-depth-hardening-gems-1,
-2026-12): `rate_bps` is clamped to `MAX_ENFORCABLE_RATE` (1 TB/s —
-the userspace write ladder's own `MAX_RATE`, validate_rate's
-ceiling) beside the burst clamp in math.rs's `sane_policy`, the
-row-level sanitization try_enforce now hands every consumer. The
-boundary the two halves close: the epoch ledger's `allowance *
-elapsed_epochs` multiply and the stockpile caps derive their proof
-bands from the rate (`allowance <= rate/10`, `quantum = rate/10`),
-and a drifted or hand-written policy row carrying a rate near
-u64::MAX could push both out of band — the limiter inflating into
-a silent no-op on hostile state (root-only, the same boundary
-burst's clamp names). Healthy rows pass through byte-identical:
-every legit userspace write carries rate <= 1 TB/s, so the clamp
-is invisible for healthy state and total for hostile or drifted
-state. The rate-0 block verdict reads the raw row (zero survives
-the clamp), and the RECWN/pacing hint words stay raw reads — a
-hint is not an enforcement word.
+The clamp family's rate member was priced and left
+(night-depth-hardening-gems-1, 2026-12): a kernel-side `rate_bps`
+clamp beside the burst clamp kept every downstream law inside the
+bands their proofs name — but the session's own e2e lane measured
+the price on the 6.1 floor kernel: the verifier refused enforce_dl
+at its 1M-insn walk cap (the added row-rebuild branch doubled the
+explored state space the floor kernel walks per packet). The
+band-safety the clamp was buying is delivered instead by the epoch
+ledger's field-width saturation (`ledger_note`'s arithmetic mask
+select — zero verifier state splits at any inline site): a drifted
+or hostile row inflating `quantum` past u32::MAX now banks at the
+field's own widest value (throttle direction, never over-allow),
+the stockpile cap still bounds the room, and the
+`allowance * elapsed_epochs` multiply wraps into that same cap in
+the safe direction. The userspace write ladder (validate_rate's
+MAX_RATE, 1 TB/s) remains the rate guard; the rate-0 block verdict
+reads the raw row and the RECWN/pacing hint words stay raw reads —
+a hint is not an enforcement word.
 
 ### Counter wrap horizons
 

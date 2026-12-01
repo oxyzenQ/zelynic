@@ -51,7 +51,7 @@ the ladder top (the lone-drawer ceiling lane's whole budget, 1e11)
 times the elapsed ceiling (2^24) is 1.678e18, an 11.0x margin under
 u64's ceiling — but that margin was never named, and it is now.
 
-The close (three pieces, each verifier-shaped):
+The close (and the live CI find that reshaped it — the honest half):
 
 - `ledger_note` saturates the room at the carry field's own width
   (`u32::MAX`) instead of truncating — the banked carry keeps its
@@ -61,31 +61,33 @@ The close (three pieces, each verifier-shaped):
   in the sub-cap band). Widening the field was considered and
   rejected: the packed word is map state held in flight, and a layout
   change is a schema break the word's consumers did not sign up for.
-- `enforce.rs` now sanitizes the policy row through math.rs's
-  `sane_policy` — the burst clamp the block always ran, beside the
-  rate half it never did: `rate_bps` clamps to `MAX_ENFORCABLE_RATE`
-  (1e12, the mirror of the userspace `MAX_RATE`), each field clamps
-  to its OWN bound (the old single-trigger shape rebuilt the row with
-  a full-size burst even when only the rate drifted). This keeps every
-  downstream law inside the bands their proofs name: the ledger's
-  multiply stays 11x under the ceiling, the stockpile caps stay quanta
-  of real ladder rates, and a drifted or hand-pinned row cannot
-  inflate the buckets into a silent no-op limiter. The rate-0 block
-  verdict reads the raw row (zero survives the clamp); the RECWN and
-  pacing hint words stay raw reads — a hint is not an enforcement
-  word.
+- The saturation's FORM is the CI's own find. The session's first
+  draft wrote it as an if-else — and the push's e2e lanes measured
+  the price on the Debian bookworm 6.1 floor kernel: the verifier
+  refused enforce_dl at its 1M-insn walk cap ("BPF program is too
+  large. Processed 1000001 insn"), the always-inlined note gaining a
+  state-splitting branch at every call site. The shipped form is the
+  ARITHMETIC mask select (`over * MAX + (1 - over) * carry`) — pure
+  ALU, zero state splits at any inline site, bit-identical verdicts
+  to the draft. A companion kernel-side rate clamp (`sane_policy`,
+  the security-3 rate half beside the burst clamp) met the same
+  price and was LEFT OUT: with the field saturating, every ledger
+  band stays lawful without it (the room still obeys the stockpile
+  cap; a hostile rate's multiply wraps into that cap in the throttle
+  direction), and the userspace write ladder stays the rate guard.
+  The record lives in enforce.rs's trust-boundary comment and
+  SAFETY_ANALYSIS's clamp-family paragraph.
 - The pin (`drr_ledger_tests.rs::the_ledger_carry_saturates_at_the_field_width`)
   drives the 1tb row through the note rootlessly: saturation at the
   field width, the cap's conservation on the room, the re-anchor
   without growth past the field, and the sub-cap band banking the
   exact earned carry (1e7 x 7 epochs = 7e7, the v17 arithmetic
-  verbatim). The mirror law pin (`math_tests.rs::sane_policy_clamps_each_field_to_its_own_bound`)
-  holds the kernel-side ceiling against the userspace ladder top and
-  the healthy-row pass-through.
+  verbatim) — the same assertions the if-else draft pinned, unchanged
+  by the reshape.
 
-docs/SAFETY_ANALYSIS.md gained the clamp family's rate member (the
-trust boundary paragraph now names both halves); the stale proof
-sentence in `ledger_room`'s doc now states the real bands.
+docs/SAFETY_ANALYSIS.md's clamp-family paragraph now names the rate
+member's priced-out verdict; the stale proof sentence in
+`ledger_room`'s doc states the real bands.
 
 ## 2. The userspace finds that held (night-zen-lts-Z-4's other half)
 
@@ -161,6 +163,13 @@ the source. They are recorded here so the next audit does not re-litigate:
 - The update-cooldown stamp is user-writable state under sudo
   (suppresses an update check for an hour; no privesc). Priced;
   skipped.
+- The kernel-side rate clamp (the security-3 rate half): priced by
+  the session's own CI round — the 6.1 floor kernel's verifier walk
+  cap cannot afford the added row-rebuild branch in try_enforce, and
+  the carry-field saturation delivers the band-safety the clamp was
+  buying (the ledger stays throttle-direction-bounded under any
+  rate). The userspace write ladder remains the rate guard. Left
+  out, recorded at the site.
 - `flow_is_sparse`'s u32 epoch cast wraps at ~13.6 years of uptime —
   one misclassified epoch per decade, in the documented safe
   direction. Left.
@@ -198,20 +207,24 @@ the source. They are recorded here so the next audit does not re-litigate:
   is the correct result for kernel-side math and a startup-path
   parser.
 - rustfmt --check clean on every touched file.
+- The CI round on the first push measured what local boxes cannot:
+  the bookworm 6.1 lane's verifier walk cap rejected the draft's
+  if-else forms (the "Processed 1000001 insn" verdict above), while
+  the archive-latest and arm64 lanes passed them — the reshape to
+  the mask-select form and the rate clamp's removal answer the
+  floor-kernel budget, and the re-pushed round re-runs the same
+  lanes as the final judge.
 
 ## 7. The session's change list
 
 - ebpf/src/drr_epoch.rs — the field-width saturation in `ledger_note`,
   the stale proof sentence corrected.
-- ebpf/src/math.rs — `MAX_ENFORCABLE_RATE` + `sane_policy`, the
-  security-3 row sanitization's new home.
-- ebpf/src/enforce.rs — the manual clamp block replaced by the
-  `sane_policy` call, the trust-boundary comment stating both halves
-  and the raw-read exceptions.
+- ebpf/src/enforce.rs — the trust-boundary comment gains the priced
+  and left rate half (the verifier-budget record at the exact site a
+  future editor would add it).
 - test/ebpf/limiter/drr_ledger_tests.rs — the field-width pin.
-- test/ebpf/limiter/math_tests.rs — the mirror-law + per-field clamp
-  pin (and the item-use that keeps the shared copy's dead-code gate
-  green).
+- ebpf-prebuilt/ — the registry lane refreshed beside its ebpf/
+  source changes (the one writer's contract).
 - src/capabilities/bpffs.rs — the mount-path octal unescape + its pin.
 - Cargo.toml — overflow-checks = true, commented.
 - docs/SAFETY_ANALYSIS.md — the clamp family's rate member.
