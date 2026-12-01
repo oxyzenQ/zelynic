@@ -3,7 +3,7 @@
 
 //! Unit pins for the verified unpin core (NIGHT-master-4) — kept in
 //! the repo's single test/ tree (NIGHT-hunt-17, cosmostrix Pattern C)
-//! and #[path]-wired from ebpf/pin.rs. Every pin drives the pure
+//! and #[path]-wired from src/ebpf/pin.rs. Every pin drives the pure
 //! `unpin_dir` core against a throwaway temp directory: the
 //! production `unpin_all()` path only ever runs as root against
 //! /sys/fs/bpf/zelynic, and the live teardown is exercised by the

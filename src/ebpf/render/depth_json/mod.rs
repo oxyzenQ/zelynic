@@ -273,7 +273,7 @@ pub struct BypassAuditJson {
     /// closure review's find): the verdict does not flag on the
     /// percent alone. A side is flagged only past BOTH gates — the
     /// whole-window share (tx 25%, rx 40%, `SHADOW_*_NUM_PERCENT` in
-    /// `ebpf/bypass.rs`) AND the absolute floor (tx 1 MiB, rx 2 MiB,
+    /// `src/ebpf/render/bypass.rs`) AND the absolute floor (tx 1 MiB, rx 2 MiB,
     /// `SHADOW_*_FLOOR_BYTES`) — so percent noise on a quiet window
     /// (a small denominator swinging 0% to 22% between invocations)
     /// and a real-but-small shadow both read clean by design. A

@@ -108,7 +108,7 @@ LEDGER_PATH = SCRIPT_DIR / "verifier-budget-ledger.json"
 # The estate's programs, in dependency order: the limiter object's four
 # (the two enforcement hooks, the RECWN sock_ops lane, the pacing sock_ops
 # lane) then the observer object's two. The names are the loader's own
-# lookup names (src/ebpf/limiter/mod.rs, src/ebpf/pace.rs, src/ebpf/loader.rs)
+# lookup names (src/ebpf/limiter/mod.rs, src/ebpf/limiter/pace.rs, src/ebpf/loader.rs)
 # — the same literals the byte-layout theorem family pins beside their source.
 PROGRAMS = [
     "enforce_dl",

@@ -12,7 +12,7 @@ pub mod bpffs;
 pub mod pins;
 // night-netrunner-2: the old ebpf-gated `bpffs_mounted_at` re-export
 // retired with the limiter's private preflight — the preflight rides
-// the HostCaps probe now (ebpf/host_caps.rs), which reads the
+// the HostCaps probe now (src/ebpf/host_caps.rs), which reads the
 // bpffs:: module path directly. The doctor keeps the same path.
 pub use pins::PinState;
 

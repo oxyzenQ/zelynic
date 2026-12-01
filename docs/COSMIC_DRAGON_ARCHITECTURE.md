@@ -205,7 +205,7 @@ line.
 
 ### Future ideas (unscheduled — maintenance mode)
 
-- [ ] Layer 0: `ebpf/src/bin/policer.rs` — DSCP marking via `sock_ops` (pure Rust, like the other two programs)
+- [ ] Layer 0: `ebpf/src/bin/limiter.rs` — DSCP marking via `sock_ops` (pure Rust, like the other two programs)
 - [ ] Layer 0: XDP ingress counter (separate from cgroup_skb)
 - [ ] Layer 2: cgroup path → systemd unit name resolution
 - [ ] Layer 0: per-process (not just per-cgroup) enforcement

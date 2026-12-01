@@ -193,10 +193,10 @@ the source. They are recorded here so the next audit does not re-litigate:
   surprises; the saturation and the clamp lower to compare/select
   forms the verifier accepts).
 - The full test suite (`cargo test --locked`, the ebpf feature on):
-  1230 lib unit tests + 74 integration tests, ZERO failures. The
-  three new pins run green by name:
+  1229 lib unit tests + 74 integration tests, ZERO failures. The
+  two shipped pins run green by name (the reshape's numbers, the
+  draft's third pin left with the priced-out clamp):
   `ebpf::limiter::wiring::drr_tests::drr_ledger_tests::the_ledger_carry_saturates_at_the_field_width`,
-  `ebpf::limiter::wiring::math_tests::sane_policy_clamps_each_field_to_its_own_bound`,
   `capabilities::bpffs::tests::mount_path_unescapes_the_kernel_octal_set`.
 - The 10s frame A/B (NIGHT-hunt-7 protocol, fixed-seed LCG, stash
   before / unstash after): fps 4892.7 -> 4899.6 (+0.1%), density gini
@@ -212,8 +212,14 @@ the source. They are recorded here so the next audit does not re-litigate:
   if-else forms (the "Processed 1000001 insn" verdict above), while
   the archive-latest and arm64 lanes passed them — the reshape to
   the mask-select form and the rate clamp's removal answer the
-  floor-kernel budget, and the re-pushed round re-runs the same
-  lanes as the final judge.
+  floor-kernel budget. The re-pushed round's verdict (run
+  46593192636): EVERY floor lane green — the bookworm 6.1 and jammy
+  5.15.0 fast/surface/legacy-delta/survival/engine/verifier lanes all
+  passed — the regression is closed where it was found. The one
+  residual the round priced: the head envelope's verifier budget
+  ledger (enforce_dl 142818 vs the 142120 pin, +698; enforce_ul
+  134111 vs 132835, +1276) — the growth law's own protocol applied,
+  both rows raised in the same commit with the numbers named.
 
 ## 7. The session's change list
 

@@ -324,7 +324,7 @@ zelynic is written in Rust, which provides:
   `term_reset/mod.rs` 10, `terminal/raw.rs` 8 — the raw-mode
   enter/exit, the canonical TIOCGWINSZ probe, the OSC 11 asks, and
   the diff engine's one write syscall per frame); the pidfd family
-  (`ebpf/connections/pidfd.rs` 8 — pidfd_open/send_signal/waitid
+  (`src/ebpf/connections/pidfd.rs` 8 — pidfd_open/send_signal/waitid
   identity); the raw `bpf()` syscall wrappers plus `libc::close`
   (`bpf_syscall.rs` 3 — link create/pin/close); `libc::flock`
   (`lock.rs`, operation guard); `libc::clock_gettime`
