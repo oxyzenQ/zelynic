@@ -28,7 +28,11 @@
 // re-priced the walk at 142120 / 132835 (the dl row raised +139 per
 // the growth law, run 45787241225 — the honest price of a comparison
 // that survives the 2^28-epoch wrap; the ul row ratcheted to the
-// measured number) — the ledger's rows stay the canonical numbers;
+// measured number). The gems-1 field-width saturation re-priced it
+// again at 142818 / 134111 (both rows raised +698 / +1276 per the
+// growth law, run 46593192636 — the honest price of a banked carry
+// that survives the 1tb ladder's top instead of truncating into the
+// field) — the ledger's rows stay the canonical numbers;
 // this comment names the events, the ledger owns the values.
 //
 // The boundary law, measured twice before it was believed (the Z14

@@ -84,6 +84,12 @@
        "value": 142120,
        "source": "the supermassive verifier budget run 45787241225, job 139807426285 (the night-arc-gems-1 object d4595dd, head envelope, kernel 7.3.0-11-generic, pair (13,15) honored, fill 232)",
        "reason": "the night-arc-gems-1 masked-epoch compare - pool_share_note's stored-epoch field (28 bits) now compares the counter masked to the field's own width, so the wrap at 2^28 epochs (~310 days of 100 ms epochs) reads as one benign rollover instead of silently collapsing running/last/peak to <= 1 and turning the fairness ledger off; the counter mask and the masked branch widened the verifier's explored dl walk by +139 states - the honest price of a comparison that survives the wrap. The ul lane measured 125 under its own pin (enforce_ul 132835 vs 132960), so only the download row raises."
+      },
+      {
+       "kind": "raise",
+       "value": 142818,
+       "source": "the supermassive verifier budget run 46593192636, job 142458925305 (the night-depth-hardening-gems-1 reshape object c9844f5, head envelope)",
+       "reason": "the gems-1 field-width saturation - ledger_note's banked carry now SATURATES at the word's own 32-bit field (the arithmetic mask select: compare + mul/mask chain) instead of the bare as-u32 cast that truncated the 1tb ladder's stockpile (quantum 1e11 wrapped to ~1.2e9, an 82.3x understatement above 42.95 Gbit/s), and the earn side's ledger_room doc band widened with it; the mask select's compare-plus-ALU chain widened the verifier's explored dl walk by +698 states (+0.49 percent) - the honest price of a banked carry that survives the ladder's top instead of silently truncating. The ul lane carries the same reshape at +1276 (enforce_ul 134111 vs 132835), the asymmetry the two programs' inlining already carries; both rows raise."
       }
      ]
     },
@@ -119,6 +125,12 @@
        "value": 132835,
        "source": "the supermassive verifier budget run 45787241225, job 139807426285 (the night-arc-gems-1 object d4595dd, head envelope, kernel 7.3.0-11-generic, pair (13,15) honored, fill 232)",
        "reason": "the ratchet law's encouraged follow-up over the arc-gems masked shape: the run measured 132835 against the 132960 pin, 125 states under. The pin moves to the measured number; the growth law now guards the exact masked shape."
+      },
+      {
+       "kind": "raise",
+       "value": 134111,
+       "source": "the supermassive verifier budget run 46593192636, job 142458925305 (the night-depth-hardening-gems-1 reshape object c9844f5, head envelope)",
+       "reason": "the gems-1 field-width saturation riding the upload program: the same mask-select note and widened earn band the dl row carries, priced +1276 states (+0.96 percent) by the ul program's own inlining shape - the honest price of a banked carry that survives the ladder's top instead of silently truncating. The dl row raised +698 in the same run (enforce_dl 142818 vs 142120); both rows raise together, the reshape is one object."
       }
      ]
     },
