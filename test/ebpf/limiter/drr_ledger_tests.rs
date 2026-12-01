@@ -251,3 +251,56 @@ fn a_mutated_budget_hands_its_successor_a_fresh_word() {
         1_000_000 * 2
     );
 }
+
+/// THE FIELD-WIDTH PIN (night-depth-hardening-gems-1): the carry
+/// field is 32 bits and the stockpile cap need not be — the 1tb
+/// ladder's quantum is 1e11 (quantum = rate/10), a legitimate row
+/// the userspace write ladder admits. The note SATURATES such a
+/// room at u32::MAX; the pre-fix `as u32` truncated it (1e11 wraps
+/// to ~1.2e9, an unpredictable 82x understatement of a starved
+/// leaf's bank — a silent v24 guarantee break across the whole
+/// band above 42.9 Gbit/s). The room still obeys the cap's conservation:
+/// the earn side credits at the allowance, the spend side never
+/// goes negative, and a readback earns no credit it did not bank.
+#[test]
+fn the_ledger_carry_saturates_at_the_field_width() {
+    use super::ebpf_drr::{ledger_carry, ledger_epoch, ledger_note, ledger_room};
+    // The 1tb row: the lone-drawer ceiling lane's whole budget.
+    let allowance = 100_000_000_000u64;
+    let cap = 100_000_000_000u64;
+    let now_epoch = 7u32;
+    // Five cold epochs earned, none spent: the room exceeds the
+    // field by 23x — the exact shape the truncation ate.
+    let word = ledger_note(0, now_epoch, allowance, cap, 0);
+    assert_eq!(
+        (ledger_epoch(word), ledger_carry(word)),
+        (now_epoch, u32::MAX),
+        "the banked carry must saturate at the field width, never truncate"
+    );
+    // The saturation is the note's own, not the room's: the room
+    // still reads the full cap (the law-side bound), and the carry
+    // the NEXT note banks from the saturated word never grows past
+    // the field — the monotone earn/spend shape holds at the top.
+    let room = ledger_room(word, now_epoch + 1, allowance, cap);
+    assert_eq!(
+        room, cap,
+        "the room obeys the stockpile cap above the field width"
+    );
+    let resat = ledger_note(word, now_epoch + 1, allowance, cap, 0);
+    assert_eq!(
+        (ledger_epoch(resat), ledger_carry(resat)),
+        (now_epoch + 1, u32::MAX),
+        "the saturated bank re-anchors without growing past the field"
+    );
+    // The sub-cap band is untouched: a 1Gbps-class row (quantum 1e8,
+    // allowance 1e7 x 7 cold epochs = 7e7 earned) banks exactly what
+    // it earned — the clamp never bites below u32::MAX, the v17
+    // arithmetic verbatim.
+    let small_cap = 100_000_000u64;
+    let small = ledger_note(0, now_epoch, 10_000_000, small_cap, 0);
+    assert_eq!(
+        (ledger_epoch(small), ledger_carry(small)),
+        (now_epoch, 70_000_000),
+        "the sub-cap band banks the exact earned carry"
+    );
+}

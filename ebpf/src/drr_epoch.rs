@@ -121,13 +121,16 @@ pub const ELAPSED_CEILING: u32 = 1 << 24;
 /// __multi3 libcall, which the BPF ISA does not carry and the aya
 /// loader refuses to relocate (the repair-4 CI find: "function
 /// 0x2190 not found while relocating enforce_dl", ten dead sites
-/// from one inlined call). The bound: the allowance is at most half
-/// the 1tb ladder's refill (5e10), 2^24 epochs of it stays two
-/// orders under u64's ceiling, and the carry is at most one quantum
-/// (1e8) — the sum cannot wrap. The stockpile naming is the
-/// fair_draw_size lesson: a short if-else here collapses under the
-/// ebpf nightly's single-line cap and expands under stable — these
-/// names run past it, both greens.
+/// from one inlined call). The bound: the allowance is at most the
+/// 1tb ladder's own refill (1e11 — the lone-drawer ceiling lane's
+/// whole budget; the engaged lane splits it across the drawee peak),
+/// 2^24 epochs of it stays an order under u64's ceiling, and the
+/// carry is at most one quantum saturated at the word's 32-bit field
+/// (ledger_note's night-depth-hardening-gems-1 clamp, 4.3e9) — the
+/// sum cannot wrap. The stockpile naming is the fair_draw_size
+/// lesson: a short if-else here collapses under the ebpf nightly's
+/// single-line cap and expands under stable — these names run past
+/// it, both greens.
 #[inline(always)]
 pub const fn ledger_room(word: u64, now_epoch: u32, allowance: u64, stockpile_cap: u64) -> u64 {
     let elapsed_epochs = now_epoch.wrapping_sub(ledger_epoch(word));
@@ -149,6 +152,20 @@ pub const fn ledger_room(word: u64, now_epoch: u32, allowance: u64, stockpile_ca
 /// the now-epoch. The datapath computes the room, sizes the take
 /// inside it, and writes this word through one CAS — the credit and
 /// the spend land together or not at all.
+///
+/// night-depth-hardening-gems-1 (the field-width clamp): the carry
+/// field is 32 bits and the stockpile cap need not be — the 1tb
+/// ladder's quantum is 1e11 (quantum = rate/10), a LEGITIMATE policy
+/// row the userspace ladder admits, not hostile state. The old
+/// `as u32` TRUNCATED such a room into the field (1e11 wraps to
+/// ~1.2e9, an unpredictable 82x understatement of a starved leaf's
+/// bank) — a silent v24 guarantee break across the whole
+/// band above 42.9 Gbit/s. The room the field cannot hold now SATURATES
+/// at u32::MAX: the banked carry keeps its monotone earn/spend shape
+/// (throttle direction, never over-allow), and a starved leaf at the
+/// ladder's top banks u32::MAX per epoch — the honest widest value
+/// the word's own packed layout carries (widening the field is a
+/// schema break, the maps hold these words in flight).
 #[inline(always)]
 pub const fn ledger_note(
     word: u64,
@@ -159,5 +176,11 @@ pub const fn ledger_note(
 ) -> u64 {
     let room = ledger_room(word, now_epoch, allowance, stockpile_cap);
     let spent = if take > room { room } else { take };
-    ledger_pack(now_epoch, (room - spent) as u32)
+    let carry = room - spent;
+    let carry = if carry > u32::MAX as u64 {
+        u32::MAX as u64
+    } else {
+        carry
+    };
+    ledger_pack(now_epoch, carry as u32)
 }

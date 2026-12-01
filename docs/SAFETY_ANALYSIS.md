@@ -204,6 +204,24 @@ exactness (no 0.5-1% truncation drift), conservation under churn,
 the hostile-state clamps, and the largest-legal-product corner at
 the MAX_ENFORCABLE_BURST bound.
 
+The clamp family gained its rate member (night-depth-hardening-gems-1,
+2026-12): `rate_bps` is clamped to `MAX_ENFORCABLE_RATE` (1 TB/s —
+the userspace write ladder's own `MAX_RATE`, validate_rate's
+ceiling) beside the burst clamp in math.rs's `sane_policy`, the
+row-level sanitization try_enforce now hands every consumer. The
+boundary the two halves close: the epoch ledger's `allowance *
+elapsed_epochs` multiply and the stockpile caps derive their proof
+bands from the rate (`allowance <= rate/10`, `quantum = rate/10`),
+and a drifted or hand-written policy row carrying a rate near
+u64::MAX could push both out of band — the limiter inflating into
+a silent no-op on hostile state (root-only, the same boundary
+burst's clamp names). Healthy rows pass through byte-identical:
+every legit userspace write carries rate <= 1 TB/s, so the clamp
+is invisible for healthy state and total for hostile or drifted
+state. The rate-0 block verdict reads the raw row (zero survives
+the clamp), and the RECWN/pacing hint words stay raw reads — a
+hint is not an enforcement word.
+
 ### Counter wrap horizons
 
 All enforcement counters are u64 and monotonically incremented by

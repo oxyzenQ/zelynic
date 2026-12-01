@@ -35,7 +35,7 @@ use crate::enforce_helpers::{
     hist_sample_due, ring_verdict, window_gate,
 };
 use crate::hist;
-use crate::math::{Bucket, MAX_ENFORCABLE_BURST, POLICY_FLAG_PER_SOCKET, Policy, book, enforce};
+use crate::math::{Bucket, POLICY_FLAG_PER_SOCKET, Policy, book, enforce, sane_policy};
 use crate::mmspa_resolve::mmspa_resolve_root;
 use crate::pace_flow;
 use crate::quic_flow;
@@ -288,28 +288,24 @@ pub(crate) fn try_enforce(
         pace_flow::pace_prime(sock_sk, pol.rate_bps);
     }
 
-    // security-3 trust boundary: clamp the stored burst before ANY
-    // consumer sees it — the fill-detect threshold below and the
-    // bucket initializer both derive their overflow-safety proofs
-    // from this bound. Every legit userspace write carries
-    // burst <= 100 MB (default_burst), so the clamp is invisible
-    // for healthy state and total for hostile or drifted state.
-    let pol_sane = if pol.burst_bytes > MAX_ENFORCABLE_BURST {
-        Policy {
-            rate_bps: pol.rate_bps,
-            burst_bytes: MAX_ENFORCABLE_BURST,
-            // improve-40 (schema v24): the bracket carries through
-            // the burst clamp verbatim — it is rate-family metadata,
-            // not a stockpile bound; the law-side consumers clamp it
-            // against the row's own rate (drr.rs's v24 section).
-            floor_bps: pol.floor_bps,
-            ceil_bps: pol.ceil_bps,
-            group_id: pol.group_id,
-            flags: pol.flags,
-        }
-    } else {
-        *pol
-    };
+    // security-3 trust boundary: sanitize the row before ANY consumer
+    // sees it (math.rs's sane_policy — the burst clamp this block
+    // always ran, plus the rate half, night-depth-hardening-gems-1).
+    // The fill-detect threshold below, the bucket initializer, the
+    // epoch ledger's allowance multiply, and the stockpile caps all
+    // derive their overflow-safety proofs from these bounds. Every
+    // legit userspace write carries burst <= 100 MB (default_burst)
+    // and rate <= 1 TB/s (validate_rate's MAX_RATE), so the clamps
+    // are invisible for healthy state and total for hostile or
+    // drifted state. The raw row still feeds the rate-0 block and
+    // the RECWN/pacing hint words above: the block verdict must see
+    // exactly what was written (the clamp preserves zero anyway),
+    // and a hint is not an enforcement word. The floor/ceil bracket
+    // carries verbatim — rate-family metadata the law-side consumers
+    // clamp against the row's own rate. sane_policy's if-else bodies
+    // are the named form, not `.min()`: `Ord::min` is not
+    // const-stable on the pinned toolchain (the E0658 build find).
+    let pol_sane = sane_policy(pol);
 
     // The stats entry, held as the RAW pointer the ECN rescue
     // reuses after a lane consumed the borrow (private-research-4):
