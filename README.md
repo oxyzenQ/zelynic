@@ -1065,13 +1065,23 @@ If this project helped you, or tamed your bandwidth, you can support future main
 
 [![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/rezky)
 
-### Crypto donations
+### The Oxyzen public policy on money
 
-Owner-verified receive addresses. All three passed offline cryptographic verification (EIP-55 mixed-case checksum for Ethereum, bech32m witness-v1 for Taproot, base58-to-32-byte ed25519 key for Solana). Always double-check the address on screen before sending — network mismatches (e.g., sending USDT-ERC20 to a Solana address, or sending BTC to a non-Taproot address) will permanently lose funds.
+Ko-fi is the single financial-support channel; Proton Mail is the single
+business-and-licensing channel. There is no public crypto donation
+address, and none will be published in this repository again.
 
-- **Solana** — `SOL` / `USDT` (SPL) on Solana mainnet: `88umzS7abaToaGQVgTVXt5SnuvcjTw2jPSM6Ha2JYmXM`
-- **Ethereum** — `ETH` / `USDT` (ERC-20) / `USDC` (ERC-20) on Ethereum mainnet: `0x1bCbA21c07B5636a942De27AA7Ee8283cEDb4C3D`
-- **Bitcoin** — `BTC` on Taproot (P2TR, bech32m, `bc1p`-prefixed — verified Taproot, not native SegWit): `bc1p88nqysn4p8u9zxwz2pyxs5pl77wllcrk6ca2r2l3ryr3863hxkys5vdkze`
+**Warning for anyone who saw an older copy of this project:** a crypto
+receive address previously listed in this README and in
+COMMERCIAL_LICENSE.md was the wrong hot wallet, set up by mistake. The
+owner has deleted that wallet entirely — the keys are gone, the wallet
+is gone, it has zero owner. Never send money to any crypto address you
+see in an old copy, mirror, screenshot, or fork of this project,
+however small the amount: nothing sent there can be recovered and
+nobody receives it. If you specifically want to donate in
+cryptocurrency or buy a license, contact
+[oxyzenQ@proton.me](mailto:oxyzenQ@proton.me) and the payment path is
+arranged directly with you — never through a published address.
 
 Support is optional. The project remains open-source.
 
@@ -1190,14 +1200,14 @@ two: comply with AGPL-3.0-only (free, first-class, not a trial), or
 buy the tier your revenue honestly matches. There is no third
 path that leaves you clean.
 
-Tiers are self-declared in good faith. Payment is USD-pegged crypto
-(Solana / Ethereum / Bitcoin, owner-verified addresses with QR codes —
-see COMMERCIAL_LICENSE.md). Licensing contact:
+Tiers are self-declared in good faith. Payment is USD-pegged and runs
+through the owner's payment channel (Ko-fi — see COMMERCIAL_LICENSE.md).
+Licensing contact:
 [oxyzenQ@proton.me](mailto:oxyzenQ@proton.me). Common questions are
 answered in [docs/LICENSING_FAQ.md](docs/LICENSING_FAQ.md).
 
-The voluntary [crypto donations](#crypto-donations) above are separate
-from commercial licensing — donations support the project; a commercial
+Voluntary [Ko-fi](https://ko-fi.com/rezky) support above is separate
+from commercial licensing — support funds the project; a commercial
 license buys rights.
 
 ## License
