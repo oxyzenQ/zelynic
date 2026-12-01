@@ -16,6 +16,12 @@
 >
 > Update 2026-09-28 (same day): the owner read the brief and made his
 > call — the executed decision is recorded in section 7.
+>
+> Update 2026-12-01 (night-business-1): the payment-method sentence in
+> section 1 predates the final money policy. Ko-fi is the single
+> payment channel and there is no public crypto payment address
+> (COMMERCIAL_LICENSE.md section 5); the superseded sentence stays in
+> place as the record of its time, marked there.
 
 Research date: 2026-09-28. Prices are point-in-time snapshots from
 public sources, each named with its date; competitor pricing moves,
@@ -35,6 +41,10 @@ The full terms live in [COMMERCIAL_LICENSE.md](../../COMMERCIAL_LICENSE.md)
 and [LICENSING_FAQ.md](../LICENSING_FAQ.md). Tiers are self-declared in
 good faith, paid in USD-pegged crypto, with an owner-discretion
 multi-year discount (20% off 2 years, 30% off 3 years).
+
+*(Superseded 2026-12-01 by night-business-1: payment now runs through
+the owner's single payment channel, Ko-fi by default — there is no
+public crypto payment address. See COMMERCIAL_LICENSE.md section 5.)*
 
 ## 2. The market scan
 
