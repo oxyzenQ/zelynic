@@ -91,7 +91,8 @@ pull request works too.
 ## How do I pay?
 
 Through the owner's single payment channel:
-[Ko-fi](https://ko-fi.com/rezky) carries the USD tier price; the
+[Open Collective](https://opencollective.com/oxyzenQ-systems) carries
+the USD tier price; the
 licensing email ([oxyzenQ@proton.me](mailto:oxyzenQ@proton.me))
 coordinates the tier and term. There is no public crypto payment
 address — if you specifically want to pay in crypto, ask in the

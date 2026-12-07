@@ -34,8 +34,8 @@
 </div>
 
 <p align="center">
-  <a href="https://ko-fi.com/rezky">
-    <img src="https://img.shields.io/badge/Ko--fi-support-7C3AED?style=flat-square&logo=kofi&logoColor=white&labelColor=111827" alt="Support on Ko-fi">
+  <a href="https://opencollective.com/oxyzenQ-systems">
+    <img src="https://img.shields.io/badge/Open%20Collective-support-A855F7?style=flat-square&logo=opencollective&logoColor=white&labelColor=111827" alt="Support on Open Collective">
   </a>
 </p>
 
@@ -1063,13 +1063,13 @@ section.
 Built and maintained independently by **rezky_nightky (oxyzenQ)**.
 If this project helped you, or tamed your bandwidth, you can support future maintenance here:
 
-[![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/rezky)
+[![Support on Open Collective](https://img.shields.io/badge/Open%20Collective-support-A855F7?style=flat-square&logo=opencollective&logoColor=white&labelColor=111827)](https://opencollective.com/oxyzenQ-systems)
 
 ### The Oxyzen public policy on money
 
-Ko-fi is the single financial-support channel; Proton Mail is the single
-business-and-licensing channel. There is no public crypto donation
-address, and none will be published in this repository again.
+Open Collective is the single financial-support channel; Proton Mail is
+the single business-and-licensing channel. There is no public crypto
+donation address, and none will be published in this repository again.
 
 **Warning for anyone who saw an older copy of this project:** a crypto
 receive address previously listed in this README and in
@@ -1201,14 +1201,15 @@ buy the tier your revenue honestly matches. There is no third
 path that leaves you clean.
 
 Tiers are self-declared in good faith. Payment is USD-pegged and runs
-through the owner's payment channel (Ko-fi — see COMMERCIAL_LICENSE.md).
+through the owner's payment channel (Open Collective — see
+COMMERCIAL_LICENSE.md).
 Licensing contact:
 [oxyzenQ@proton.me](mailto:oxyzenQ@proton.me). Common questions are
 answered in [docs/LICENSING_FAQ.md](docs/LICENSING_FAQ.md).
 
-Voluntary [Ko-fi](https://ko-fi.com/rezky) support above is separate
-from commercial licensing — support funds the project; a commercial
-license buys rights.
+Voluntary [Open Collective](https://opencollective.com/oxyzenQ-systems)
+support above is separate from commercial licensing — support funds the
+project; a commercial license buys rights.
 
 ## License
 

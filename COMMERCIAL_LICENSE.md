@@ -329,7 +329,8 @@ The **OEM / Redistribution** tier additionally grants:
 ## 5. Payment
 
 Payment is USD-pegged and runs through the owner's single payment
-channel: [Ko-fi](https://ko-fi.com/rezky) carries the USD tier price at
+channel: [Open Collective](https://opencollective.com/oxyzenQ-systems)
+carries the USD tier price at
 purchase time, and the licensing inquiry to
 [oxyzenQ@proton.me](mailto:oxyzenQ@proton.me) names the tier and term
 that the payment covers.
@@ -352,10 +353,11 @@ for that conversation, never published in this repository.
    (or open a GitHub issue at [@oxyzenQ](https://github.com/oxyzenQ))
    naming your chosen tier and term.
 2. **Pay** the USD-pegged amount through the channel agreed in the
-   inquiry thread (Ko-fi by default; crypto only by direct arrangement
-   with the owner — never a published address).
+   inquiry thread (Open Collective by default; crypto only by direct
+   arrangement with the owner — never a published address).
 3. **Reply to the inquiry thread** with the payment reference (the
-   Ko-fi receipt, or the transfer reference of an arranged channel).
+   Open Collective receipt, or the transfer reference of an arranged
+   channel).
 4. **Owner verifies the payment** — amount, reference, and tier.
 5. **License PDF issued within 48 hours** of verification, sent to
    your inquiry email.
