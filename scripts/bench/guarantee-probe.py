@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-# SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+# SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 """zelynic guarantee live probe (improve-40/improve-40-b follow-up) —
 the DRR pool's per-leaf floor/ceiling bracket, measured in REAL
 cgroups on the running kernel.

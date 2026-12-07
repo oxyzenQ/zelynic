@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-// SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+// SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! The `iface://<name>` lane (night-T-2, the five-frontier review's
 //! iface half) — a VRF (Virtual Routing and Forwarding) domain

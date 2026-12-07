@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-# SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+# SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 # SPDX-License-Identifier: AGPL-3.0-only
 #
 # zelynic prebuilt eBPF object manifest (NIGHT-ask-2;
@@ -17,19 +17,19 @@
 # binaries embed.
 
 schema = 2
-generated = "2026-12-06T11:33:57Z"
+generated = "2026-12-07T06:41:09Z"
 toolchain = "nightly-2026-09-18"
 bpf_linker = "0.11.1"
-ebpf_tree_blake3 = "b939fcb80857842a422c3c1ab6c485ca8ca36654f2b94ef00b08ed51d860b554"
-built_by = "oxyzenQ <130107241+oxyzenQ@users.noreply.github.com>"
+ebpf_tree_blake3 = "d0b8a17ced528b127af5cfca8adaadc626ccfbbc3b1d54bf7db5241ca56fc911"
+built_by = "rezky_nightky (oxyzenQ) <130107241+oxyzenQ@users.noreply.github.com>"
 
 [[object]]
 name = "zelynic-observer"
-blake3 = "f8984b4f2d3581e48eba03a19fd9d1f5fb2412d313756441a23ee809857b0970"
-size = 123792
+blake3 = "88ee2b45f65914160f3415cb1233a65fb0152132086290c0c9669730b1219641"
+size = 108120
 
 [[object]]
 name = "zelynic-limiter"
-blake3 = "12a1d806f639dd313dbfb2adcec4ea5f670fe0ea57fd70890c26f25887bdaff8"
-size = 980832
+blake3 = "dc4a17dfe596328ea1f9f7b3509eeb879538698d9839a9db83eea7f74b7486ed"
+size = 936696
 

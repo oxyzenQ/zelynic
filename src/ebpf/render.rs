@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-// SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+// SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! Responsive render engine for the eagle-eyes monitor
 //! (NIGHT-hunt-7; NIGHT-boost-1 merged the former observe/top pair

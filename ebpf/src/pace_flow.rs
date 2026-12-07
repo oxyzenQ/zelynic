@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-// SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+// SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 //
 // night-spark-5 (Egress Socket Pacing — Layer 3 of the quota
 // saver): the sock_ops wiring, the aya-touching half of the lane —

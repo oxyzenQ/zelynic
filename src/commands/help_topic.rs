@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-// SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+// SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! The help verb's topic door (night-focus-2, P6-a) — its own module
 //! since the 600-line law split it from the reference renderer

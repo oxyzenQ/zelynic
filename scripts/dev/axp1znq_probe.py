@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-# SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+# SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 # PLATFORM: UNIX-only (Linux). zelynic is a Linux-only tool.
 #
 # ZELYNIC AXP1-ZnQ PROBE CORE - the shared reachability probe behind

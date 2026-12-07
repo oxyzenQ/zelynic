@@ -1,6 +1,6 @@
 <!--
   SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-  SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+  SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 -->
 
 # night-dragon-fly-1: the owner-dump audit (the 155-case battery + the hand walk, both against the dragon.3 flagship)

@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-// SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+// SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 //
 // NIGHT-solid-defense-2: the D5 commit-signature stamp lane. The
 // supply-chain gap this closes: D0-D2 prove the ownership claim and

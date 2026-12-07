@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-# SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+# SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 """CI runtime law (night-zen-2 caps; night-fly-1 ceiling + schedule
 law, 2026-11-22 — docs/RULES.md "CI Runtime Caps" is the rule's home).
 

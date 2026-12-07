@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-// SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+// SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 //
 // NIGHT-improve-44: the epoch ledger (repair-3/4, v17) moved out
 // of drr.rs at the 600-line cap — a nested #[path] module whose

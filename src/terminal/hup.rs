@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-// SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+// SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! The SIGHUP graceful exit (night-peak-lts FIX-5): the eagle-eyes
 //! monitor takes the terminal-closed signal through the same Drop

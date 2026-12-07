@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-// SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+// SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 //
 // NIGHT-improve-44: the L4 parsing family (L4Shape, parse_l4,
 // the remote-seed derivation, the bounded readers) moved out of

@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-// SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+// SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! Unit pins for the diff-based render engine (NIGHT-improve-2) —
 //! kept in the repo's single test/ tree (NIGHT-hunt-17, cosmostrix

@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-// SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+// SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! NIGHT-boost-38: SMP invariant pins for the eBPF token-bucket math
 //! (ebpf/src/math.rs — the same file the BPF object builds). The

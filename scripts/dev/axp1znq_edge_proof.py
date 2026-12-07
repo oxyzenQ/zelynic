@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-# SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+# SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 """Local proof harness for the AXP1-ZnQ (Architect's eXecution
 Protocol 1) probe laws (night-learning-into-darkness-1, extended by
 the night-cafe-mclaren-2 rev 3 audit). Serves loopback HTTP shapes

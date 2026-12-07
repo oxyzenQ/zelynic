@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-# SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+# SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 # OS: Linux only — zelynic is a Linux eBPF tool; no other OS is supported.
 #
 # ZELYNIC PREBUILT eBPF OBJECT REFRESH (NIGHT-ask-2, refreshed by
@@ -325,7 +325,7 @@ done
 # gate parses exactly this shape and its header says so.
 {
 	echo "# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)"
-	echo "# SPDX-License-Identifier: AGPL-3.0-only OR Commercial"
+	echo "# SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial"
 	echo "# SPDX-License-Identifier: AGPL-3.0-only"
 	echo "#"
 	echo "# zelynic prebuilt eBPF object manifest (NIGHT-ask-2;"

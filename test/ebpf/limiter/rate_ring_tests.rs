@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-// SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+// SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! charger-core-3a: rootless pins for the in-kernel time-series
 //! ring — the window WRITE protocol (ebpf/src/rate_ring.rs, the same

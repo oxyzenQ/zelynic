@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-// SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+// SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! zelynic package information constants and the version report.
 ///
@@ -54,7 +54,7 @@ pub const DESCRIPTION: &str = env!("CARGO_PKG_DESCRIPTION");
 /// disclosure itself, not a prefix a lost "OR Commercial" would
 /// still satisfy — and the full line stays contiguous by this
 /// const's construction.
-const LICENSE_LINE: &str = "License: AGPL-3.0-only OR Commercial";
+const LICENSE_LINE: &str = "License: AGPL-3.0-only OR LicenseRef-Commercial";
 
 // The `Signature:` line source (night-signature-advanced-1): the
 // lane-honest manifest is NO LONGER a plaintext literal — the former
@@ -194,7 +194,7 @@ fn version_body() -> String {
 /// Signature: Pure eBPF builtin — Official Build by rezky_nightky (oxyzenQ)
 /// Depth-matrix: fp=247d2835ac8bde6a status=verified anchor=b3:acf8e138... layers=d0:masked-words,d1:masked-words,d2:dual-fingerprint,d3:blake3-anchor (runtime depths; d4 rides zelynic sig) commit-sig=verified
 /// Copyright (c) 2025-2026 rezky_nightky (oxyzenQ)
-/// License: AGPL-3.0-only OR Commercial
+/// License: AGPL-3.0-only OR LicenseRef-Commercial
 /// Source: https://github.com/oxyzenQ/zelynic
 /// ```
 ///
@@ -294,7 +294,7 @@ mod tests {
     /// the unit run, not on a release day.
     #[test]
     fn license_line_is_the_contiguous_bytes_the_release_probe_greps() {
-        assert_eq!(LICENSE_LINE, "License: AGPL-3.0-only OR Commercial");
+        assert_eq!(LICENSE_LINE, "License: AGPL-3.0-only OR LicenseRef-Commercial");
     }
 
     /// NIGHT-hunt-6 contract: the version report carries the Build-time
@@ -306,7 +306,7 @@ mod tests {
         for line in [
             "Build-time: ",
             "Copyright (c) 2025-2026 rezky_nightky (oxyzenQ)",
-            "License: AGPL-3.0-only OR Commercial",
+            "License: AGPL-3.0-only OR LicenseRef-Commercial",
             "Source: https://github.com/oxyzenQ/zelynic",
         ] {
             let count = body.lines().filter(|l| l.contains(line)).count();

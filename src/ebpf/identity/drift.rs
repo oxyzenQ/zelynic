@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-// SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+// SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! The identity drift alarm (night-frontier-Z3, Dive 4 -1000m) — the
 //! `netns://` / `iface://` lanes' contract, verified per read.

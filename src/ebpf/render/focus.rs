@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-// SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+// SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! Eagle-eyes focus renderer (NIGHT-boost-1): the deep single-target
 //! view — per-direction deltas, rate, lifetime totals, and every

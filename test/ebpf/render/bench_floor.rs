@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-// SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+// SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! The steady-state floor pin (night-frontier-Z11 stage ladder;
 //! night-frontier-Z13-6 moves it to its own file at the 600-LOC

@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-// SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+// SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! Pinned footer composition pins (NIGHT-boost-14; re-cut by
 //! NIGHT-engrave-3, REBUILT by NIGHT-engrave-4): the owner's

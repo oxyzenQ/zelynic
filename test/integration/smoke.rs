@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-// SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+// SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! End-to-end surface checks: the binary runs, reports its version,
 //! and the strict/unstrict lifecycle works (root-gated cases are
@@ -296,7 +296,7 @@ fn test_version() {
     assert!(
         stdout.contains("zelynic: v")
             && stdout.contains("Build: ")
-            && stdout.contains("License: AGPL-3.0-only OR Commercial")
+            && stdout.contains("License: AGPL-3.0-only OR LicenseRef-Commercial")
             && stdout.contains("Source: https://github.com/oxyzenQ/zelynic"),
         "Version report must contain the full zelynic metadata, got:\n{stdout}"
     );

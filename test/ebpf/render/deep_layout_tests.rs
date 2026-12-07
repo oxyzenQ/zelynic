@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
-// SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+// SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
 
 //! night-engrave-1-ee layout pins: the deep line's indent contract.
 //! The eagle-eyes deep line — the row's rtt ± jitter / retransmit /
