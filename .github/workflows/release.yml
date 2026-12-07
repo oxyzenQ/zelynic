@@ -471,7 +471,7 @@ jobs:
               if grep -aqF "rezky_nightky" "${BIN}"; then
                 echo "::error::Identity plaintext found in the artifact — the masking regressed"; exit 1
               fi
-              grep -aFq "License: AGPL-3.0-only OR Commercial" "${BIN}" \
+              grep -aFq "License: AGPL-3.0-only OR LicenseRef-Commercial" "${BIN}" \
                 || { echo "::error::Expected embedded license literal"; exit 1; }
               # NIGHT-lts-9: the version literal (env!(CARGO_PKG_VERSION)
               # is a plain &str in the rodata) must match the tag — the
@@ -567,7 +567,7 @@ jobs:
       # the job that publishes the GitHub release — least privilege for
       # the most sensitive secret in the pipeline.
       #
-      # Contract: when the GPG_PRIVATE_KEY secret is not configured, both
+      # Contract: when the GPG_SUBKEY_SEC secret is not configured, both
       # steps no-op and the release ships checksums-only (the pre-GPG
       # state) — no release is ever blocked on signing configuration.
       #
@@ -580,66 +580,65 @@ jobs:
       # the Import step keeps it in step-scoped env + stdin
       # (--passphrase-fd 0, never a command line), the Sign step
       # re-reads it from secrets directly in its own step env, and the
-      # only value that crosses steps is GPG_KEY_ID — a public key id,
-      # not a secret.
+      # only value that crosses steps is GPG_SIGN_FPR — a public
+      # fingerprint, not a secret.
       # =========================================================================
       - name: Import GPG signing key
         env:
-          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
-          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+          GPG_SUBKEY_SEC: ${{ secrets.GPG_SUBKEY_SEC }}
+          GPG_SUBKEY_PW: ${{ secrets.GPG_SUBKEY_PW }}
         shell: bash
         run: |
           set -euo pipefail
-          if [ -z "${GPG_PRIVATE_KEY}" ]; then
-            echo "GPG_PRIVATE_KEY secret not configured — skipping GPG signing"
+          if [ -z "${GPG_SUBKEY_SEC}" ]; then
+            echo "GPG_SUBKEY_SEC secret not configured — skipping GPG signing"
             exit 0
           fi
-          # Import the armored private key. --batch + --yes prevents
-          # interactive prompts. --pinentry-mode loopback allows
-          # passwordless import for keys without passphrase protection.
-          # With a passphrase, it arrives via --passphrase-fd 0 (stdin)
-          # so it never appears in a process listing or command line.
-          if [ -n "${GPG_PASSPHRASE}" ]; then
-            echo "${GPG_PASSPHRASE}" | gpg --import --batch --yes \
+          # Import the armored SIGN-CI SUBKEY export (GPG_SUBKEY_SEC
+          # carries the release-signing subkey only — the primary's
+          # secret never leaves the owner's vault). --batch + --yes
+          # prevents interactive prompts. --pinentry-mode loopback
+          # allows passwordless import for an unprotected export; with
+          # a passphrase it arrives via --passphrase-fd 0 (stdin) so
+          # it never appears in a process listing or command line.
+          if [ -n "${GPG_SUBKEY_PW}" ]; then
+            echo "${GPG_SUBKEY_PW}" | gpg --import --batch --yes \
               --pinentry-mode loopback \
               --passphrase-fd 0 \
-              <(echo "${GPG_PRIVATE_KEY}")
+              <(echo "${GPG_SUBKEY_SEC}")
           else
-            echo "${GPG_PRIVATE_KEY}" | gpg --import --batch --yes \
+            echo "${GPG_SUBKEY_SEC}" | gpg --import --batch --yes \
               --pinentry-mode loopback
           fi
-          # Debug: show what was imported (key IDs only, no secrets).
-          gpg --list-secret-keys --with-colons || true
-          # Extract the key ID. Try ssb: (subkey, usage S) first, then
-          # sec: (master key, usage SC). awk field $12 carries the key
-          # capability flags — 'S' means signing-capable.
-          KEY_ID="$(gpg --list-secret-keys --with-colons \
-            | awk -F: '/^(ssb|sec):/ && $12 ~ /S/ {print $5; exit}')"
-          if [ -z "${KEY_ID}" ]; then
-            # Fallback: some gpg versions populate field $12 differently;
-            # any imported secret (sub)key can produce a signature.
-            KEY_ID="$(gpg --list-secret-keys --with-colons \
-              | awk -F: '/^(ssb|sec):/ {print $5; exit}')"
-          fi
-          if [ -z "${KEY_ID}" ]; then
-            echo "::error::Failed to import GPG secret key (no signing-capable key found)"
-            echo "::error::gpg --list-secret-keys output:"
-            gpg --list-secret-keys 2>&1 || true
+          # NIGHT-blade-1: NO key-selection scan. The signer is the
+          # single SIGN-CI subkey, pinned by its full fingerprint —
+          # the blind-signer class (import whatever, sign with
+          # whatever) fails here by name when the pin is absent.
+          # Fingerprints only in the log; secret bytes never print.
+          SIGN_FPR="04A4E2E83F008DB5EDD3E3C8FE651912005874A7"
+          if ! gpg --list-secret-keys --with-colons \
+              | awk -F: '/^fpr:/ {print $2}' | grep -qx "${SIGN_FPR}"; then
+            echo "::error::The imported secret material does not carry the pinned SIGN-CI subkey ${SIGN_FPR}"
+            echo "::error::secret key IDs found (no secret material printed):"
+            gpg --list-secret-keys --with-colons 2>&1 \
+              | awk -F: '/^(sec|ssb):/ {print "  " $5}' || true
             exit 1
           fi
-          echo "GPG_KEY_ID=${KEY_ID}" >> "$GITHUB_ENV"
-          # NIGHT-lts-9: no GPG_PASSPHRASE export — see the confinement
+          # The crossing value is a PUBLIC fingerprint, not a secret:
+          # the Sign step reads it as its explicit --local-user target.
+          echo "GPG_SIGN_FPR=${SIGN_FPR}" >> "$GITHUB_ENV"
+          # NIGHT-lts-9: no GPG_SUBKEY_PW export — see the confinement
           # note above. The Sign step reads the secret directly; the
           # passphrase never outlives the step that uses it.
-          echo "Imported GPG signing key: ${KEY_ID}"
+          echo "Imported the pinned SIGN-CI signing subkey: ${SIGN_FPR}"
 
       - name: Sign artifacts (detached GPG signatures)
-        if: env.GPG_KEY_ID != ''
+        if: env.GPG_SIGN_FPR != ''
         env:
           # NIGHT-lts-9: step-scoped straight from secrets — the
           # passphrase no longer transits GITHUB_ENV (see the
           # confinement note above Import).
-          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+          GPG_SUBKEY_PW: ${{ secrets.GPG_SUBKEY_PW }}
         shell: bash
         run: |
           set -euo pipefail
@@ -647,8 +646,10 @@ jobs:
           # Sign every .tar.gz with a detached ASCII-armored signature.
           # Idempotent: skip files that already have an .asc sibling so
           # workflow re-runs never re-sign (stable artifact bytes).
-          # Passphrase (if any) flows via --passphrase-fd 0 from stdin —
-          # never via the command line.
+          # The signer is the pinned SIGN-CI subkey (--local-user on
+          # the full fingerprint the Import step validated — never an
+          # automatic key choice). Passphrase (if any) flows via
+          # --passphrase-fd 0 from stdin — never via the command line.
           find . -type f -name '*.tar.gz' ! -name '*.asc' -print0 \
             | while IFS= read -r -d '' artifact; do
                 if [ -f "${artifact}.asc" ]; then
@@ -656,15 +657,15 @@ jobs:
                   continue
                 fi
                 echo "  signing ${artifact}"
-                if [ -n "${GPG_PASSPHRASE}" ]; then
-                  echo "${GPG_PASSPHRASE}" | gpg --batch --yes --detach-sign --armor \
-                      --local-user "${GPG_KEY_ID}" \
+                if [ -n "${GPG_SUBKEY_PW}" ]; then
+                  echo "${GPG_SUBKEY_PW}" | gpg --batch --yes --detach-sign --armor \
+                      --local-user "${GPG_SIGN_FPR}" \
                       --pinentry-mode loopback \
                       --passphrase-fd 0 \
                       --output "${artifact}.asc" "${artifact}"
                 else
                   gpg --batch --yes --detach-sign --armor \
-                      --local-user "${GPG_KEY_ID}" \
+                      --local-user "${GPG_SIGN_FPR}" \
                       --pinentry-mode loopback \
                       --output "${artifact}.asc" "${artifact}"
                 fi

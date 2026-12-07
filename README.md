@@ -791,7 +791,7 @@ obtained. The one-command checks and the D4 recipe live in
 ```bash
 # one-time: import the maintainer's published signing key
 gpg --keyserver keyserver.ubuntu.com \
-  --recv-keys F5324E0967F104D58CE025F347A50AEF4B65AAC2
+  --recv-keys 42A3798A67CAA831A6B3A9269877FF11433117A3
 
 # per download: prove the tarball came from the maintainer
 gpg --verify zelynic-vX.Y.Z-linux-amd64-v3-musl.tar.gz.asc

@@ -2100,7 +2100,7 @@ at build time — the binary proves the kernel programs it carries are
 the ones its build pinned, and an object patched inside the artifact
 fails by name), and D5 commit-signature (night-solid-defense-2: the
 commit the report claims is GPG-signed by the pinned maintainer key
-`F5324E0967F104D58CE025F347A50AEF4B65AAC2`, verified at build time
+`42A3798A67CAA831A6B3A9269877FF11433117A3`, verified at build time
 against the repo's tracked public key in an isolated keyring — an
 unsigned commit, a foreign signer, or a broken signature fails the
 row by name, closing the key → tag → commit → binary chain that a

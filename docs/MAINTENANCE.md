@@ -21,8 +21,8 @@ a blast radius; none should outlive its purpose.
 
 | Secret | Where | Scope | Blast radius if leaked |
 |--------|-------|-------|-----------------------|
-| `GPG_PRIVATE_KEY` | repo Actions secrets | the release-signing identity (master `F532 4E09 67F1 04D5 8CE0 25F3 47A5 0AEF 4B65 AAC2`) | forged release artifacts — the highest-value target in the project |
-| `GPG_PASSPHRASE` | repo Actions secrets | passphrase for the signing subkey | useless without the key; still rotate together with it |
+| `GPG_SUBKEY_SEC` | repo Actions secrets | the release-signing identity: the ASCII-armored SIGN-CI subkey export only, pinned by full fingerprint `04A4E2E83F008DB5EDD3E3C8FE651912005874A7` (primary `42A3 798A 67CA A831 A6B3  A926 9877 FF11 4331 17A3` stays vault-side) | forged release artifacts — the highest-value target in the project |
+| `GPG_SUBKEY_PW` | repo Actions secrets | passphrase for the SIGN-CI signing subkey | useless without the key; still rotate together with it |
 | `CRATES_IO_TOKEN` | repo Actions secrets | crates.io **publish-update** scope (NIGHT-dinner-1) | a bad crate version upload; crates.io versions are permanent — yank, never re-upload |
 | `MAINTENANCE_PAT` | repo Actions secrets | fine-grained PAT, this repo only, **Contents: read/write** and nothing else — no Workflows, no Administration, no PR rights (night-simple-2) | the Sunday lane can push its diff-gated lane (Cargo.lock files, the prebuilt lane, the repos-for-ci catalog) to main as the ruleset's bypass user — the lane's own diff gates keep that the ceiling; workflows, source and rulesets are beyond both the scope and the walls |
 | `GITHUB_TOKEN` | automatic per-job | per-workflow, scoped by each job's `permissions:` block | nothing to rotate; the least-privilege `permissions:` on every job is the control |

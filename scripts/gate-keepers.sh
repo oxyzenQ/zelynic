@@ -118,8 +118,8 @@
 #  21.  Secret-name consistency (night-dragon-maintenance-4 —
 #       scripts/gates/check-secret-names.sh: every secrets.X reference
 #       in any tracked file resolves to the canonical five-secret
-#       inventory (GITHUB_TOKEN, CRATES_IO_TOKEN, GPG_PRIVATE_KEY,
-#       GPG_PASSPHRASE, MAINTENANCE_PAT); the crates.io alias spellings (CARGO_TOKEN,
+#       inventory (GITHUB_TOKEN, CRATES_IO_TOKEN, GPG_SUBKEY_SEC,
+#       GPG_SUBKEY_PW, MAINTENANCE_PAT); the crates.io alias spellings (CARGO_TOKEN,
 #       CRATES_TOKEN) are forbidden repo-wide and CARGO_REGISTRY_TOKEN
 #       lives only at the workflow consumption site; every managed
 #       secret stays wired to a workflow and named in

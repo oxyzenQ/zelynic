@@ -14,8 +14,10 @@
 #                       is the cargo-side CONSUMPTION env var the workflow
 #                       derives FROM the secret (the same derivation the
 #                       zejtron sibling documents), not a secret name.
-#   GPG_PRIVATE_KEY   — the release-signing identity
-#   GPG_PASSPHRASE    — the signing subkey passphrase
+#   GPG_SUBKEY_SEC    — the ASCII-armored SIGN-CI signing subkey
+#                       export (subkey only; the primary's secret
+#                       never leaves the owner's vault)
+#   GPG_SUBKEY_PW     — the signing subkey passphrase
 #
 # Why a gate and not a one-off audit: a rogue spelling is a SILENT no-op.
 # An Actions run reads a differently-named secret as the empty string and
@@ -48,9 +50,11 @@ cd "$REPO_ROOT"
 # night-simple-2: MAINTENANCE_PAT joins — the Sunday ship lane's own
 # fine-grained PAT (this repo only, Contents: read/write), wired into
 # maintenance.yml's preflight and commit-job checkout.
-CANONICAL_SECRETS="GITHUB_TOKEN CRATES_IO_TOKEN GPG_PRIVATE_KEY GPG_PASSPHRASE MAINTENANCE_PAT"
+# night-blade-1: GPG_PRIVATE_KEY/GPG_PASSPHRASE retired — the release
+# signing identity is the SIGN-CI subkey export under its LTS names.
+CANONICAL_SECRETS="GITHUB_TOKEN CRATES_IO_TOKEN GPG_SUBKEY_SEC GPG_SUBKEY_PW MAINTENANCE_PAT"
 # The non-builtin members — the ones a human configures and the docs must track.
-MANAGED_SECRETS="CRATES_IO_TOKEN GPG_PRIVATE_KEY GPG_PASSPHRASE MAINTENANCE_PAT"
+MANAGED_SECRETS="CRATES_IO_TOKEN GPG_SUBKEY_SEC GPG_SUBKEY_PW MAINTENANCE_PAT"
 
 is_canonical() {
 	local name="$1"

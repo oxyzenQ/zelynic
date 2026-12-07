@@ -17,7 +17,7 @@ digests here is a fake, a duplicate, or a silent re-encode, and none
 of those ships: the digests are the one command any release, mirror,
 or fork page can run before trusting an image file. The same run also
 pins the maintainer key itself: a swapped or re-keyed
-`maintainer-47A50AEF4B65AAC2.asc` fails by name before it can vouch
+`maintainer-9877FF11433117A3.asc` fails by name before it can vouch
 for anything. The lane set matches the release tarballs' own
 triple-checksum proof (SHA-512 + BLAKE3 + SHAKE256,
 [VERIFY_RELEASE.md](../docs/VERIFY_RELEASE.md)) — one evidence
@@ -34,7 +34,14 @@ landed as `assets/zelynic-original-logo-2026.png` and the interim
 `z.png` name left the tracked set; and the SHA-512 plus SHAKE256
 lanes joined on 2026-11-29 as the night-art-master-1 evidence
 standard, same signed set, each lane generated over the identical
-tracked bytes. The
+tracked bytes; and the two `assets/gpg/` anchor rows refreshed on
+2026-12-07 for the night-cyber-blade-1 LTS key rotation — the pinned
+identity moved to primary
+`42A3798A67CAA831A6B3A9269877FF11433117A3` (SIGN-CI release subkey
+`04A4E2E83F008DB5EDD3E3C8FE651912005874A7`), key material verified
+against keyserver.ubuntu.com and keys.openpgp.org and the owner's
+GitHub gpg_keys record before the re-anchor, same tool, same
+tracked-bytes rule. The
 machine-readable sidecars are
 [signature.b3sum](signature.b3sum),
 [signature.sha512sum](signature.sha512sum), and
@@ -47,8 +54,8 @@ format so the checks below are the whole protocol.
 |------|------:|-----------------------|
 | assets/eagle-eyes-depth.png | 113,395 | `5f1f2a834ebfd65dbe8e8900180930ca8b23358c90cba8bbdaacdef01c708c81` |
 | assets/eagle-eyes.png | 106,092 | `4f0859d19ffbf5ca60f591a269f79c4038f9b2a59735ec4f91872ce89e038efa` |
-| assets/gpg/maintainer-47A50AEF4B65AAC2.asc | 4,918 | `639b5d94603e14fa9022cad8e26efff7711bdaedd92f08723ffa96c0b2d90d77` |
-| assets/gpg/pinned-maintainer-fpr.txt | 40 | `dc6108d809afdbbb41756c37ef3ce3eec4b674ed1c8c225678c0103c1e4cfa3b` |
+| assets/gpg/maintainer-9877FF11433117A3.asc | 2,528 | `a7920f4822537ea11e83c034e52c48b7f176f34533df988911f4de7f26575e09` |
+| assets/gpg/pinned-maintainer-fpr.txt | 40 | `82e5cf3a2f5d54cde3ac6023c164444c6a0841b0c37a5aef2429cea95a05b14f` |
 | assets/zelynic-original-logo-2026.png | 1,311,465 | `98545ef7a973f4a7b01cb17b6bdb41fdad473dbe15d0ef177172a0dbdbedb63b` |
 
 `assets/tools.md` and this file are documentation, not artifacts, so

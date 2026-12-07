@@ -26,7 +26,7 @@ const PINNED_FPR: &str = include_str!("../assets/gpg/pinned-maintainer-fpr.txt")
 /// would make every build depend on a third party AND on the
 /// channel the pin exists to protect; the file is ordinary tracked
 /// source, so tampering with it is a visible diff).
-const PINNED_KEY: &str = "assets/gpg/maintainer-47A50AEF4B65AAC2.asc";
+const PINNED_KEY: &str = "assets/gpg/maintainer-9877FF11433117A3.asc";
 
 /// Stamp the `ZELYNIC_VCS_COMMIT_SIG` env the runtime D5 row reads.
 ///

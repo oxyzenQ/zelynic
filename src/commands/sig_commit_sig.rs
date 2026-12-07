@@ -28,8 +28,8 @@
 //! between the verifier and the reporter.
 
 /// The maintainer's pinned primary key fingerprint (ed25519,
-/// `F5324E0967F104D58CE025F347A50AEF4B65AAC2`, long id
-/// `47A50AEF4B65AAC2` — the identity that signs the release
+/// `42A3798A67CAA831A6B3A9269877FF11433117A3`, long id
+/// `9877FF11433117A3` — the identity that signs the release
 /// archives per docs/VERIFY_RELEASE.md). Single-sourced from
 /// `assets/gpg/pinned-maintainer-fpr.txt` (no trailing newline: the
 /// include is the value).
@@ -173,7 +173,7 @@ mod tests {
             "hex only: {PINNED}"
         );
         assert!(
-            PINNED.ends_with("47A50AEF4B65AAC2"),
+            PINNED.ends_with("9877FF11433117A3"),
             "the long id docs/VERIFY_RELEASE.md publishes: {PINNED}"
         );
     }
@@ -183,7 +183,7 @@ mod tests {
         let (passed, detail) = commit_signature_verdict(&format!("verified:{PINNED}"), "089badd");
         assert!(passed, "{detail}");
         assert!(
-            detail.contains("089badd") && detail.contains("47A50AEF4B65AAC2"),
+            detail.contains("089badd") && detail.contains("9877FF11433117A3"),
             "names the commit and the key: {detail}"
         );
     }
@@ -214,7 +214,7 @@ mod tests {
             detail.contains("89abcdef01234567"),
             "the foreign key: {detail}"
         );
-        assert!(detail.contains("47A50AEF4B65AAC2"), "the pin: {detail}");
+        assert!(detail.contains("9877FF11433117A3"), "the pin: {detail}");
     }
 
     #[test]

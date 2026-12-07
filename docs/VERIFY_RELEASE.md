@@ -18,24 +18,26 @@ The key is available on two public keyservers:
 
 ```bash
 # Ubuntu keyserver (primary)
-gpg --keyserver keyserver.ubuntu.com --recv-keys F5324E0967F104D58CE025F347A50AEF4B65AAC2
+gpg --keyserver keyserver.ubuntu.com --recv-keys 42A3798A67CAA831A6B3A9269877FF11433117A3
 
 # openpgp.org (mirror)
-gpg --keyserver keys.openpgp.org --recv-keys F5324E0967F104D58CE025F347A50AEF4B65AAC2
+gpg --keyserver keys.openpgp.org --recv-keys 42A3798A67CAA831A6B3A9269877FF11433117A3
 ```
 
 **Key fingerprint**:
-`F532 4E09 67F1 04D5 8CE0  25F3 47A5 0AEF 4B65 AAC2`.
-This is the maintainer's published master key (ed25519, Certify +
-Sign, never expires) — the **same cosmic-dragon identity that signs
+`42A3 798A 67CA A831 A6B3  A926 9877 FF11 4331 17A3`.
+This is the maintainer's published master key (ed25519, Certify-only,
+never expires) — the **same cosmic-dragon identity that signs
 the cosmostrix releases**. One key, one identity, both projects:
 users who already verified cosmostrix artifacts import nothing new.
 The signing subkeys rotate on a bounded hygiene cycle; the keyserver
 always carries the current set — trust it over any list printed here.
+Release archives are signed by the dedicated SIGN-CI subkey
+`04A4E2E83F008DB5EDD3E3C8FE651912005874A7` (expires 2029-12-05);
+the VALIDSIG line reports the primary fingerprint above.
 UIDs (primary first, the keyserver's list order):
-`rezky_nightky (oxyzenQ) <oxyzenQ@proton.me>`,
-`Rezky Cahya Sahputra (cosmic dragon)
-<130107241+oxyzenQ@users.noreply.github.com>`.
+`rezky_nightky (oxyzenQ) <130107241+oxyzenQ@users.noreply.github.com>`,
+`rezky_nightky [oxyzenQ master] <oxyzenQ@proton.me>`.
 
 ### Verify the signature
 
@@ -51,20 +53,21 @@ Expected output contains (the primary UID owns the `Good signature`
 line, the second UID rides the `aka` line):
 
 ```text
-gpg: Good signature from "rezky_nightky (oxyzenQ) <oxyzenQ@proton.me>" [ultimate]
-gpg:                 aka "Rezky Cahya Sahputra (cosmic dragon) <130107241+oxyzenQ@users.noreply.github.com>" [ultimate]
+gpg: Good signature from "rezky_nightky (oxyzenQ) <130107241+oxyzenQ@users.noreply.github.com>" [ultimate]
+gpg:                 aka "rezky_nightky [oxyzenQ master] <oxyzenQ@proton.me>" [ultimate]
 ```
 
 A `Good signature` line confirms authenticity. The
 `WARNING: This key is not certified with a trusted signature` notice
 is normal for first-time imports — verify the fingerprint matches
-`F532 4E09 67F1 04D5 8CE0  25F3 47A5 0AEF 4B65 AAC2`.
+`42A3 798A 67CA A831 A6B3  A926 9877 FF11 4331 17A3`.
 
 ### Signing key expiry policy
 
 The signing subkeys carry a bounded expiry cycle for security
-hygiene (the artifact-signing subkey runs a ~2-year cycle, the
-tag-signing subkey a 5-year cycle). The master key generates a fresh
+hygiene (the release-CI signing subkey runs a ~3-year cycle,
+expiring 2029-12-05; the local signing subkey a 2-year cycle,
+expiring 2028-12-01). The master key generates a fresh
 subkey before the current one expires and publishes it to the
 keyservers. Signatures made before expiry remain cryptographically
 valid forever — GPG verifies them against the public key as it stood
@@ -347,7 +350,7 @@ objects against the digests build.rs stamped into the binary, and D5
 commit-signature (night-solid-defense-2) reporting the build-time
 verification that the commit the binary claims is GPG-signed by the
 same pinned maintainer key this document publishes (the repo carries
-the public key at `assets/gpg/maintainer-47A50AEF4B65AAC2.asc` with
+the public key at `assets/gpg/maintainer-9877FF11433117A3.asc` with
 the fingerprint single-sourced in
 `assets/gpg/pinned-maintainer-fpr.txt`, both files' bytes pinned by
 the assets evidence sidecars — `b3sum -c assets/signature.b3sum` at the
