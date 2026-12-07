@@ -1001,12 +1001,13 @@ order:
 
 | Row | Contract | Source |
 |-----|----------|--------|
+| `strict_apply_rc` | == 0 | the enforcement lane must be LIVE for the operational phase to mean anything - a broken apply fails the run instead of silently degrading it to unlimited traffic (the first CI run's own catch) |
 | `strict_rss_peak_mb` | < 5 MB | the userspace during-op contract above |
 | `strict_wall_ms` | < 500 ms (stall bound; the 32 ms host measurement and the 50 ms target print beside the row) | the latency table above |
 | `monitor_first_frame_s` | < 3 s | cold start must produce a frame |
 | `monitor_rss_peak_mb` | < 32 MB (provisional first-season value; the JSON artifact rides every run so the ceiling is re-derived from fleet evidence) | new surface |
 | `monitor_leak_mb_per_min` | < 0.5 MB/min (linear fit over the operational window) | leak contract |
-| `monitor_cpu_avg_pct` | < 0.5% of one core (the documented 0.1% target with 5x runner headroom) | the sustained table above |
+| `monitor_cpu_avg_pct` | < 1.0% of one core (hard bound against runaway CPU; the first CI run measured 0.47% under the sustained flood — the docs' 0.1% target is the IDLE monitor's duty, the ee-resource-bench surface) | the sustained table above |
 | `monitor_exit_code` | == 0 | the graceful q quit is the contract |
 | `post_resident_processes` | == 0 | fire-and-forget leaves nothing |
 
