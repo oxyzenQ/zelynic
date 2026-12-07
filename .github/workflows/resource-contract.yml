@@ -1,0 +1,219 @@
+# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
+# =============================================================================
+#
+# night-cyber-blade-4 — the realtime resource contract test.
+#
+# The owner's ask: measure the shipped binary's realtime resource cost
+# with high precision, from the moment the program starts (cold start)
+# through warmup into high operational load, end to end, and verify
+# the measurement against a CONTRACT — the release ships only while
+# every row holds (the McLaren-before-production shape: the resource
+# behavior itself is the gate, not an after-the-fact report).
+#
+# The measurement is bounded by law: the engine
+# (scripts/bench/resource-contract.py) refuses any phase plan whose
+# cold + warmup + operational sum exceeds 300 seconds — the
+# five-minute measurement contract. The engine samples /proc at a
+# fixed cadence through one live eagle-eyes session, drives REAL
+# loopback traffic through an enforced cgroup (strict applied first,
+# so the kernel datapath is live under the monitor), measures the
+# strict apply lifecycle and the zero-resident post-state beside it,
+# and prints the machine-greppable verdict the job below owns:
+#
+#     RRC-VERDICT: PASS   |   RRC-VERDICT: FAIL (<rows>)
+#
+# The contract rows and their sources (docs/PERFORMANCE.md is the
+# authority the engine cites): the userspace memory contract
+# (strict apply under 5 MB, nothing resident after exit), the
+# documented CPU target (0.1% of one core; the contract carries 5x
+# runner headroom), and the leak detector over the operational
+# window. The monitor's RSS ceiling is labeled provisional in the
+# engine — no prior live-monitor measurement existed in the docs —
+# and the full JSON report rides every run as an artifact, so the
+# number is re-derived from fleet evidence, never guessed twice.
+#
+# The shape reuses the Container E2E lane's proven runner pattern
+# (the same toolchain pins, the same release-tier v3 payload, the
+# same sudo-native eBPF proof: `zelynic doctor` green on the hosted
+# kernel) split into the supermassive stage/shard law: the build
+# runs once, the measurement downloads the artifact — each job's
+# wall clock stays inside the CI runtime caps law (docs/RULES.md,
+# check-timeout-caps.py).
+#
+# Cost: two standard hosted runners per push (public-repo standard
+# runners are free; the stage carries the cargo cache, the measure
+# job is download + one 5-minute measurement + verdict).
+#
+# =============================================================================
+
+name: Dragon Guard - realtime resource contract test
+
+on:
+  # The estate's unfiltered-CI posture (night-dragon-maintenance-2):
+  # any push and any pull request burns the lane, workflow_dispatch
+  # stays the pre-release click.
+  push:
+  pull_request:
+  workflow_dispatch: {}
+
+# Least privilege (cosmostrix contract): this workflow only reads
+# the repository. The sudo inside is host-level (the eBPF attach on
+# the runner kernel), never a GitHub permission.
+permissions:
+  contents: read
+
+# One measurement at a time per ref: a superseded run cancels its
+# in-flight stage instead of queueing duplicates (the estate's
+# one-group law).
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+  RUST_VERSION: "1.98.1"
+  # If a panic ever leaks past the zero-panic contract, the log
+  # carries the backtrace for the session that follows.
+  RUST_BACKTRACE: 1
+
+jobs:
+  # ── stage: build the release-tier payload once ──────────────────────
+  stage:
+    name: realtime resource contract test - stage (build the payload)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7, NIGHT-hunt-20 SHA pin
+        with:
+          # GITHUB_TOKEN hardening: never persists into .git/config.
+          persist-credentials: false
+
+      - name: Harden DNS (the poisoned-resolver defense)
+        uses: ./.github/actions/harden-dns
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # @stable, NIGHT-hunt-20 SHA pin
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+          components: clippy, rustfmt
+          targets: x86_64-unknown-linux-musl
+
+      - name: Install eBPF nightly toolchain (dated pin)
+        uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # @stable, NIGHT-hunt-20 SHA pin
+        with:
+          toolchain: nightly-2026-09-18
+          components: rust-src
+
+      - name: Install bpf-linker 0.11.1 (prebuilt static musl)
+        run: bash scripts/dev/install-bpf-linker.sh
+
+      - name: Cache cargo registry
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6, NIGHT-hunt-20 SHA pin
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+            ebpf/target
+          key: ${{ runner.os }}-resource-contract-cargo-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-resource-contract-cargo-
+            ${{ runner.os }}-cargo-
+
+      # The owner's from-source law (night-dragon-maintenance-3): the
+      # measured payload is the release-tier pro-linux-amd64-v3-musl
+      # alias build - never a bare debug shape. The v3 codegen runs on
+      # every x86_64 runner since Haswell; the artifact carries its
+      # embedded build label and the step verifies it.
+      - name: Build the release-tier v3 payload (pro-linux-amd64-v3-musl)
+        run: |
+          RUSTFLAGS="-D warnings -C target-cpu=x86-64-v3 -C target-feature=+crt-static" \
+            cargo pro-linux-amd64-v3-musl --locked
+          ./target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zelynic -V | grep -F "Build: local-pro-linux-amd64-v3-musl"
+
+      - name: Upload the payload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7, NIGHT-hunt-20 SHA pin
+        with:
+          name: resource-contract-payload
+          path: target/x86_64-unknown-linux-musl/pro-linux-amd64-v3-musl/zelynic
+          retention-days: 3
+
+  # ── the measurement shard: cold start / warmup / high operational ───
+  contract:
+    name: realtime resource contract test (cold start / warmup / high operational)
+    needs: [stage]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7, NIGHT-hunt-20 SHA pin
+        with:
+          persist-credentials: false
+
+      - name: Harden DNS (the poisoned-resolver defense)
+        uses: ./.github/actions/harden-dns
+
+      - name: Download the staged payload
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8, NIGHT-hunt-20 SHA pin
+        with:
+          name: resource-contract-payload
+          path: /opt/zelynic
+
+      - name: Stage the payload
+        run: |
+          chmod 755 /opt/zelynic/zelynic
+          /opt/zelynic/zelynic -V
+
+      # The live eBPF proof on the runner kernel, the Container E2E
+      # lane's own gate: if the host cannot carry the observer, every
+      # row below would measure nothing - fail here, by name.
+      - name: zelynic doctor (eBPF on the runner kernel)
+        run: sudo /opt/zelynic/zelynic doctor
+
+      # The five-minute measurement itself: cold start, warmup, high
+      # operational, the strict lifecycle, the post-state, and the
+      # contract verdict. The engine refuses any plan past 300 s.
+      - name: Run the realtime resource contract measurement
+        run: |
+          mkdir -p /tmp/rrc
+          sudo python3 scripts/bench/resource-contract.py \
+            --binary /opt/zelynic/zelynic \
+            --json /tmp/rrc/report.json \
+            | tee /tmp/rrc/measure.log
+
+      # The verdict lives in the sentinel line (the MASS-* shape):
+      # the job fails exactly when a contract row failed.
+      - name: Contract verdict
+        run: |
+          set -euo pipefail
+          echo "── realtime resource contract verdicts ──"
+          grep -E '^RRC-(RESULT|VERDICT)' /tmp/rrc/measure.log || true
+          grep -q '^RRC-VERDICT: PASS' /tmp/rrc/measure.log
+          echo "OK: every resource contract row holds on the runner kernel"
+
+      # The full evidence rides every run, success or failure - the
+      # JSON report is the artifact a threshold re-derivation reads
+      # (the provisional monitor RSS ceiling's own data source).
+      - name: Upload the contract report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7, NIGHT-hunt-20 SHA pin
+        with:
+          name: realtime-resource-contract-report
+          path: /tmp/rrc/
+          retention-days: 3
+
+      # The rows land in the step summary, so the Actions history
+      # reads as the longitudinal resource ledger without an artifact
+      # download.
+      - name: Watch summary (the resource ledger)
+        if: always()
+        run: |
+          {
+            echo "## realtime resource contract - ${{ github.event_name }} ${{ github.run_id }}"
+            echo
+            echo '```'
+            grep -E '^RRC-(RESULT|VERDICT)' /tmp/rrc/measure.log || echo "(the measurement never produced rows)"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

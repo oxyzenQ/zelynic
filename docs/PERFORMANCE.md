@@ -978,6 +978,56 @@ renderer never sees), and the limiter-side changes are CLI/BPF
 lifecycle, not render. The small movements are the same run-to-run
 synthetic-traffic variation every row above documents.
 
+## Realtime Resource Contract Test (night-cyber-blade-4, 2026-12-07)
+
+The standing CI gate for the realtime resource behavior itself: the
+shipped release-tier payload is measured end to end on the hosted
+runner kernel — one live eagle-eyes session through the three
+lifecycle phases (cold start: spawn to first frame; warmup: the
+settle window the steady state needs; high operational: sustained
+REAL loopback traffic flowing through an enforced cgroup, the strict
+lane applied first so the kernel datapath is live under the
+monitor) — plus the strict apply lifecycle (spawn to exit,
+fire-and-forget) and the zero-resident post-state, with /proc
+sampled at a fixed cadence throughout. The measurement is bounded
+by law: the three phases may never sum past 300 seconds (the
+five-minute contract; the engine refuses a larger plan by exit 2).
+
+Every row verifies against its contract, and the run ends in one
+greppable verdict the CI job owns (`RRC-VERDICT: PASS` or
+`RRC-VERDICT: FAIL` naming the rows) — the release ships only while
+every row holds. Contract sources, in the engine's own evidence
+order:
+
+| Row | Contract | Source |
+|-----|----------|--------|
+| `strict_rss_peak_mb` | < 5 MB | the userspace during-op contract above |
+| `strict_wall_ms` | < 500 ms (stall bound; the 32 ms host measurement and the 50 ms target print beside the row) | the latency table above |
+| `monitor_first_frame_s` | < 3 s | cold start must produce a frame |
+| `monitor_rss_peak_mb` | < 32 MB (provisional first-season value; the JSON artifact rides every run so the ceiling is re-derived from fleet evidence) | new surface |
+| `monitor_leak_mb_per_min` | < 0.5 MB/min (linear fit over the operational window) | leak contract |
+| `monitor_cpu_avg_pct` | < 0.5% of one core (the documented 0.1% target with 5x runner headroom) | the sustained table above |
+| `monitor_exit_code` | == 0 | the graceful q quit is the contract |
+| `post_resident_processes` | == 0 | fire-and-forget leaves nothing |
+
+Run it anywhere the binary and root live (the monitor attaches eBPF
+observers; rootless runs exit 2 with the honest reason):
+
+```bash
+sudo ./scripts/bench/resource-contract.sh \
+    --binary /opt/zelynic/zelynic --json /tmp/rrc/report.json
+```
+
+The CI lane (`Dragon Guard - realtime resource contract test`) rides
+the Container E2E runner pattern — the same toolchain pins, the same
+release-tier v3 payload, `zelynic doctor` green on the runner kernel
+before anything is measured — split into the supermassive
+stage/shard shape (the build once, the measurement downloads the
+artifact), each job inside the CI runtime caps law. The JSON report
+lands as an artifact on every run, success or failure, and the rows
+print into the step summary, so the Actions history reads as the
+longitudinal resource ledger.
+
 ## BPF Instruction Budget
 
 ```bash
