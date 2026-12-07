@@ -294,7 +294,10 @@ mod tests {
     /// the unit run, not on a release day.
     #[test]
     fn license_line_is_the_contiguous_bytes_the_release_probe_greps() {
-        assert_eq!(LICENSE_LINE, "License: AGPL-3.0-only OR LicenseRef-Commercial");
+        assert_eq!(
+            LICENSE_LINE,
+            "License: AGPL-3.0-only OR LicenseRef-Commercial"
+        );
     }
 
     /// NIGHT-hunt-6 contract: the version report carries the Build-time
