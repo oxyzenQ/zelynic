@@ -116,7 +116,7 @@ expect_d5 "branch 2" "not the maintainer's signature"
 # Same mechanism, stand-in identity: the scratch tree's pin now names
 # the throwaway key, the HEAD signature from branch 2 becomes the
 # "maintainer's" — the verified-pass branch, honestly simulated.
-	gpg --homedir "$KEYHOME" --armor --export "$RIG_FPR" \
+gpg --homedir "$KEYHOME" --armor --export "$RIG_FPR" \
 	>"$SCRATCH/assets/gpg/maintainer-9877FF11433117A3.asc"
 printf '%s' "$RIG_FPR" >"$SCRATCH/assets/gpg/pinned-maintainer-fpr.txt"
 build_and_sig "branch 3 (pinned-key-signed HEAD)"

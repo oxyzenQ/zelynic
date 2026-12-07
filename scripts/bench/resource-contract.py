@@ -275,9 +275,9 @@ def make_traffic_worker():
         "        s.sendto(pkt,dst)\n"
         "    time.sleep(0.01)\n"
     )
-    proc = subprocess.Popen([sys.executable, "-c", code],
-                            stdout=subprocess.DEVNULL,
-                            stderr=subprocess.DEVNULL)
+    proc = subprocess.Popen(
+        [sys.executable, "-c", code], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+    )
     return proc, sink, port
 
 
@@ -307,12 +307,16 @@ def current_cgroup_ids(prefix="zelynic-rrc"):
 def run_contract(args):
     total = args.cold_cap + args.warmup_s + args.operational_s
     if total > PHASE_BUDGET_S:
-        fail(f"phase budget {total}s exceeds the {PHASE_BUDGET_S}s "
-             "five-minute contract — shrink the phases")
+        fail(
+            f"phase budget {total}s exceeds the {PHASE_BUDGET_S}s "
+            "five-minute contract — shrink the phases"
+        )
     if os.geteuid() != 0:
-        fail("root required — the monitor attaches eBPF observers and the "
-             "strict apply writes policy maps; every row would be a lie "
-             "without them")
+        fail(
+            "root required — the monitor attaches eBPF observers and the "
+            "strict apply writes policy maps; every row would be a lie "
+            "without them"
+        )
     if not os.path.isfile(args.binary) or not os.access(args.binary, os.X_OK):
         fail(f"binary not found or not executable: {args.binary}")
 
@@ -320,12 +324,25 @@ def run_contract(args):
     ver = subprocess.run([args.binary, "-V"], capture_output=True, text=True)
     if ver.returncode != 0:
         fail(f"binary -V failed (rc {ver.returncode})")
-    print(f"RRC-RESULT: binary {ver.stdout.strip().splitlines()[0] if ver.stdout.strip() else args.binary}")
+    print(
+        f"RRC-RESULT: binary {ver.stdout.strip().splitlines()[0] if ver.stdout.strip() else args.binary}"
+    )
 
-    report = {"meta": {"binary": args.binary, "phases_s": {
-        "cold_cap": args.cold_cap, "warmup": args.warmup_s,
-        "operational": args.operational_s, "total": total}},
-        "strict": {}, "monitor": {}, "post_state": {}, "contracts": []}
+    report = {
+        "meta": {
+            "binary": args.binary,
+            "phases_s": {
+                "cold_cap": args.cold_cap,
+                "warmup": args.warmup_s,
+                "operational": args.operational_s,
+                "total": total,
+            },
+        },
+        "strict": {},
+        "monitor": {},
+        "post_state": {},
+        "contracts": [],
+    }
 
     # ── the strict lifecycle (spawn -> exit, fire-and-forget) ─────────
     # A dedicated scratch cgroup carries the load so the enforcement
@@ -340,10 +357,11 @@ def run_contract(args):
     target = f"cg:{ino}"
 
     strict_t0 = time.monotonic()
-    strict_proc = subprocess.Popen([args.binary, "strict", target, LOAD_RATE,
-                                    "--no-test"],
-                                   stdout=subprocess.PIPE,
-                                   stderr=subprocess.PIPE)
+    strict_proc = subprocess.Popen(
+        [args.binary, "strict", target, LOAD_RATE, "--no-test"],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+    )
     strict_pid = strict_proc.pid
     strict_peak_kb = 0
     strict_samples = 0
@@ -360,15 +378,18 @@ def run_contract(args):
         print(f"RRC-RESULT: strict apply output: {strict_out!r} {strict_err!r}")
 
     report["strict"] = {
-        "target": target, "rate": LOAD_RATE,
+        "target": target,
+        "rate": LOAD_RATE,
         "wall_ms": round(strict_wall_ms, 1),
         "rss_peak_mb": round(strict_peak_kb / 1024.0, 3) if strict_samples else None,
         "apply_ok": strict_proc.returncode == 0,
     }
-    print(f"RRC-RESULT: strict apply rc={strict_proc.returncode} "
-          f"wall={strict_wall_ms:.1f}ms "
-          f"rss_peak={strict_peak_kb / 1024.0:.2f}MB "
-          f"(docs target: <50ms host / <5MB userspace)")
+    print(
+        f"RRC-RESULT: strict apply rc={strict_proc.returncode} "
+        f"wall={strict_wall_ms:.1f}ms "
+        f"rss_peak={strict_peak_kb / 1024.0:.2f}MB "
+        f"(docs target: <50ms host / <5MB userspace)"
+    )
 
     # ── the monitor session: cold start -> warmup -> high operational ──
     session = Session(args.binary)
@@ -376,8 +397,11 @@ def run_contract(args):
 
     cold_deadline = session.t0 + args.cold_cap
     session.pump(cold_deadline)
-    cold_end = (session.t0 + session.first_frame_s + 1.0
-                if session.first_frame_s is not None else cold_deadline)
+    cold_end = (
+        session.t0 + session.first_frame_s + 1.0
+        if session.first_frame_s is not None
+        else cold_deadline
+    )
     session.pump(cold_end)
     t_cold_end = time.monotonic() - session.t0
     warm_end = t_cold_end + args.warmup_s
@@ -398,29 +422,35 @@ def run_contract(args):
 
     warm_baseline_kb = warm_w[-1][1] if warm_w else None
     report["monitor"] = {
-        "first_frame_s": round(session.first_frame_s, 3) if session.first_frame_s is not None else None,
+        "first_frame_s": round(session.first_frame_s, 3)
+        if session.first_frame_s is not None
+        else None,
         "cold_rss_peak_mb": session.rss_peak_mb(cold_w),
         "warmup_rss_end_mb": warm_baseline_kb / 1024.0 if warm_baseline_kb else None,
         "operational_rss_peak_mb": session.rss_peak_mb(op_w),
         "operational_cpu_avg_pct": session.cpu_avg_pct(op_w),
         "operational_leak_mb_per_min": session.leak_mb_per_min(op_w),
         "threads_max": max((s[3] for s in session.samples), default=None),
-        "ctx_switches_total": (sum(s[4] for s in session.samples[-2:])
-                               + sum(s[5] for s in session.samples[-2:])),
+        "ctx_switches_total": (
+            sum(s[4] for s in session.samples[-2:]) + sum(s[5] for s in session.samples[-2:])
+        ),
         "exit_code": session.exit_code,
         "samples": len(session.samples),
     }
     m = report["monitor"]
-    print(f"RRC-RESULT: monitor first_frame={m['first_frame_s']}s "
-          f"cold_rss_peak={m['cold_rss_peak_mb']}MB "
-          f"op_rss_peak={m['operational_rss_peak_mb']}MB "
-          f"op_cpu_avg={m['operational_cpu_avg_pct']}% "
-          f"leak={m['operational_leak_mb_per_min']}MB/min "
-          f"threads_max={m['threads_max']} exit={m['exit_code']}")
+    print(
+        f"RRC-RESULT: monitor first_frame={m['first_frame_s']}s "
+        f"cold_rss_peak={m['cold_rss_peak_mb']}MB "
+        f"op_rss_peak={m['operational_rss_peak_mb']}MB "
+        f"op_cpu_avg={m['operational_cpu_avg_pct']}% "
+        f"leak={m['operational_leak_mb_per_min']}MB/min "
+        f"threads_max={m['threads_max']} exit={m['exit_code']}"
+    )
 
     # ── teardown the enforcement lane ──────────────────────────────────
-    subprocess.run([args.binary, "unstrict", target],
-                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    subprocess.run(
+        [args.binary, "unstrict", target], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+    )
     try:
         os.kill(worker.pid, signal.SIGKILL)
         worker.wait(timeout=5)
@@ -447,16 +477,21 @@ def run_contract(args):
     def row(name, value, op, limit, unit, hard=True):
         if value is None:
             verdict = "FAIL" if hard else "WARN"
-            why = "no measurement"
         elif op == "<":
             verdict = "PASS" if value < limit else ("FAIL" if hard else "WARN")
         else:
             verdict = "PASS" if value == limit else ("FAIL" if hard else "WARN")
-        report["contracts"].append({"name": name, "value": value,
-                                    "op": op, "limit": limit,
-                                    "unit": unit, "verdict": verdict})
-        line = (f"RRC-RESULT: {name}={value}{unit} contract {op} {limit}{unit} "
-                f"-> {verdict}")
+        report["contracts"].append(
+            {
+                "name": name,
+                "value": value,
+                "op": op,
+                "limit": limit,
+                "unit": unit,
+                "verdict": verdict,
+            }
+        )
+        line = f"RRC-RESULT: {name}={value}{unit} contract {op} {limit}{unit} -> {verdict}"
         print(line)
 
     s = report["strict"]
@@ -488,16 +523,19 @@ def run_contract(args):
 def main():
     ap = argparse.ArgumentParser(
         description="realtime resource contract test (cold start / "
-                    "warmup / high operational, contract-verified)")
+        "warmup / high operational, contract-verified)"
+    )
     ap.add_argument("--binary", default="/opt/zelynic/zelynic")
-    ap.add_argument("--json", default=None,
-                    help="write the full report as JSON to this path")
-    ap.add_argument("--cold-cap", type=float, default=10.0,
-                    help="cold-start cap in seconds (first frame must land)")
+    ap.add_argument("--json", default=None, help="write the full report as JSON to this path")
+    ap.add_argument(
+        "--cold-cap",
+        type=float,
+        default=10.0,
+        help="cold-start cap in seconds (first frame must land)",
+    )
     ap.add_argument("--warmup-s", type=float, default=30.0)
     ap.add_argument("--operational-s", type=float, default=180.0)
-    ap.add_argument("--interval", type=float, default=0.25,
-                    help="sampling interval in seconds")
+    ap.add_argument("--interval", type=float, default=0.25, help="sampling interval in seconds")
     args = ap.parse_args()
     sys.exit(run_contract(args))
 
