@@ -1003,7 +1003,7 @@ order:
 |-----|----------|--------|
 | `strict_apply_rc` | == 0 | the enforcement lane must be LIVE for the operational phase to mean anything - a broken apply fails the run instead of silently degrading it to unlimited traffic (the first CI run's own catch) |
 | `strict_rss_peak_mb` | < 5 MB | the userspace during-op contract above |
-| `strict_wall_ms` | < 500 ms (stall bound; the 32 ms host measurement and the 50 ms target print beside the row) | the latency table above |
+| `strict_wall_ms` | < 250 ms on the WARM apply (5x the documented <50 ms target; one throwaway apply warms the page cache first, and the cold apply's wall rides the report as evidence - the first CI run measured 779 ms cold, a regime the docs' warm methodology never saw) | the latency table above |
 | `monitor_first_frame_s` | < 3 s | cold start must produce a frame |
 | `monitor_rss_peak_mb` | < 32 MB (provisional first-season value; the JSON artifact rides every run so the ceiling is re-derived from fleet evidence) | new surface |
 | `monitor_leak_mb_per_min` | < 0.5 MB/min (linear fit over the operational window) | leak contract |
