@@ -79,11 +79,16 @@ the pick — a minutes-old index still serves the lane; curation is the
 refresher's job. Report mode (no `--first`) prints the whole table or
 `--json` for machines.
 
-The probe path is per-seat by law: a lane probes the suite it
+The probe path is per-seat by law: a lane probes the artifact it
 actually consumes. The jammy floor legs probe `dists/jammy/InRelease`
 (a mirror that cannot serve jammy is DOWN before apt ever rides it),
-the noble family leg and the latest-head walkers probe
-`dists/noble/InRelease`. The Sunday refresher probes the whole
+the noble family apt leg probes `dists/noble/InRelease`, and the
+latest-head walkers probe `dists/` itself — their first consumer is
+the suite listing scrape, and InRelease aliveness does not imply
+listing aliveness: archive.ubuntu.com serves noble InRelease 200
+while 403ing the directory index (fleet evidence, 2026-12-07), so a
+walker that probed InRelease picked it and died on the scrape. The
+Sunday refresher probes the whole
 catalog through `dists/noble/InRelease` — curation judges the mirror
 pool itself, suite-agnostic; seat precision happens at resolve time.
 

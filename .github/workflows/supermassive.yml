@@ -482,13 +482,16 @@ jobs:
           # from the repos-for-ci catalog's failover walk
           # (scripts/dev/axp1znq_resolve.py) - line 1 down, the lane
           # moves on; no live address exits 1 and the step fails
-          # loud, never a dead default. The probe path is the noble
-          # InRelease index: the walk below reads the whole dists/
-          # tree, and a mirror serving noble fresh serves the suites
-          # behind it.
+          # loud, never a dead default. The probe path is the dists/
+          # listing itself: this seat's first consumer is the suite
+          # scrape below, and InRelease aliveness does not imply
+          # listing aliveness - archive.ubuntu.com serves noble
+          # InRelease 200 while 403ing the directory index (the
+          # 2026-12-07 fleet evidence this seat now carries), so the
+          # walk demands the artifact the seat actually reads.
           MIRROR="$(python3 scripts/dev/axp1znq_resolve.py \
             --file repos-for-ci/apt-mirrors.txt \
-            --probe-path dists/noble/InRelease \
+            --probe-path dists/ \
             --first)"
           echo "AXP1-ZnQ archive base: ${MIRROR}"
           mkdir -p /tmp/stage/best && cd /tmp/stage/best

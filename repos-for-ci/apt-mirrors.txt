@@ -6,10 +6,13 @@
 # production line). One candidate address per line, full https base
 # (no trailing slash); '#' comments occupy their own line. The CI
 # failover resolver walks this list top to bottom and uses the first
-# address that answers (scripts/dev/axp1znq_resolve.py; each apt seat
-# probes the suite it actually consumes, e.g. --probe-path
+# address that answers (scripts/dev/axp1znq_resolve.py; each seat
+# probes the artifact it actually consumes, e.g. --probe-path
 # dists/jammy/InRelease on the jammy floor legs, dists/noble/InRelease
-# on the latest-head and noble legs); the Sunday 10:00 WIB maintenance
+# on the noble family apt leg, dists/ on the latest-head listing
+# seats whose first consumer is the suite scrape - InRelease 200 does
+# not imply the directory index is served); the Sunday 10:00 WIB
+# maintenance
 # pass re-probes the whole list and writes back the survivors
 # (scripts/dev/axp1znq_refresh.py), so the pool stays a tested pool.
 # Authored order = the owner's trust ranking, canonical archive first.
