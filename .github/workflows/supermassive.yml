@@ -16,15 +16,17 @@
 # a dedicated zelynic-rig-suite child cgroup first (the engines' own
 # `echo $$ > cgroup.procs; exec` worker shape), which is also
 # exactly the sibling-cgroup contract those suites were designed
-# around (hunt-32's loopback blob-server heal). The budget pays for
-# the added battery honestly: both envelopes' VM budgets ride +300 s
-# (low 1800 -> 2100, best 1200 -> 1500) and the job's own
-# timeout-minutes follows 45 -> 50, keeping the wedge-guard
-# relationship (a wedged guest can never burn the job budget)
-# intact. scripts/depth/** joins the trigger paths — the battery's
-# contract now includes those files (the NIGHT-hunt-34 rule already
-# on record: a workflow that can change its own contract owes
-# itself a run).
+# around (hunt-32's loopback blob-server heal). The battery budget
+# follows the estate's wedge-guard law — a wedged guest burns its
+# inner vm_timeout first and yields the harness verdict, never the
+# job's silent cap kill — so every VM shard carries a 600-720 s
+# guest budget under a job cap that outlives it (the 2026-12-08
+# blade-6 audit retired the last outliers: the desktop shards'
+# unreachable 1800 s budgets and the survival battery's 720 s
+# guests under a 600 s cap). scripts/depth/** joins the trigger
+# paths — the battery's contract now includes those files (the
+# NIGHT-hunt-34 rule already on record: a workflow that can change
+# its own contract owes itself a run).
 #
 # NIGHT-blade-12 (the owner's ask: "add support for CI supermassive
 # test low/best with musl version"): the envelope pair grew a version
@@ -926,9 +928,19 @@ jobs:
       # same GitHub-infra class as the curl 500s, and apt's default is
       # zero retries.
       - name: Install qemu
+        # Acquire::Retries re-sends failed fetches, but a STALLED
+        # mirror connection never fails — it just hangs (the
+        # 2026-12-08 desktop kill sat 15.1 minutes inside this step,
+        # the guest never even downloaded). sudo timeout bounds each
+        # attempt at the apt process itself, and the retry owns the
+        # one slow-mirror re-roll the server lane's own budget
+        # comment speaks of; the job cap stays the judge of last
+        # resort.
         run: |-
-          sudo apt-get -o Acquire::Retries=5 update -qq
-          sudo apt-get -o Acquire::Retries=5 install -y --no-install-recommends qemu-system-x86
+          sudo timeout 300 apt-get -o Acquire::Retries=5 update -qq \
+            || { sleep 10; sudo timeout 300 apt-get -o Acquire::Retries=5 update -qq; }
+          sudo timeout 300 apt-get -o Acquire::Retries=5 install -y --no-install-recommends qemu-system-x86 \
+            || { sleep 10; sudo timeout 300 apt-get -o Acquire::Retries=5 install -y --no-install-recommends qemu-system-x86; }
 
       # The staged bundle (kernel + initramfs, the stage job's own
       # build for THIS run's HEAD): the shard downloads its envelope
@@ -1085,10 +1097,10 @@ jobs:
         include:
           - title: supermassive desktop matrix - low specs (the jammy 5.15.0 floor kernel, musl)
             profile: low
-            vm_timeout: "1800"
+            vm_timeout: "720"
           - title: supermassive desktop matrix - best specs (musl)
             profile: best
-            vm_timeout: "1800"
+            vm_timeout: "720"
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
@@ -1116,9 +1128,19 @@ jobs:
           echo "OK: /dev/kvm present and usable"
 
       - name: Install qemu
+        # Acquire::Retries re-sends failed fetches, but a STALLED
+        # mirror connection never fails — it just hangs (the
+        # 2026-12-08 desktop kill sat 15.1 minutes inside this step,
+        # the guest never even downloaded). sudo timeout bounds each
+        # attempt at the apt process itself, and the retry owns the
+        # one slow-mirror re-roll the server lane's own budget
+        # comment speaks of; the job cap stays the judge of last
+        # resort.
         run: |-
-          sudo apt-get -o Acquire::Retries=5 update -qq
-          sudo apt-get -o Acquire::Retries=5 install -y --no-install-recommends qemu-system-x86
+          sudo timeout 300 apt-get -o Acquire::Retries=5 update -qq \
+            || { sleep 10; sudo timeout 300 apt-get -o Acquire::Retries=5 update -qq; }
+          sudo timeout 300 apt-get -o Acquire::Retries=5 install -y --no-install-recommends qemu-system-x86 \
+            || { sleep 10; sudo timeout 300 apt-get -o Acquire::Retries=5 install -y --no-install-recommends qemu-system-x86; }
 
       - name: Download the staged micro-VM bundle
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8, NIGHT-hunt-20 SHA pin
