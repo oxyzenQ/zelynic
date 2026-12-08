@@ -124,15 +124,20 @@ jobs:
             echo "pull request #$number is already open; nothing to do"
             exit 0
           fi
-          # The title rides the branch's oldest commit ahead of main;
-          # a branch whose head IS main's head (the empty-range case
-          # the first dispatched proof run caught live: "pull request
-          # title must not be blank") falls back to the branch name
-          # so the lane stays openable for any night-* ref.
-          title="$(git log --reverse --format=%s origin/main..HEAD | head -n1)"
-          if [ -z "$title" ]; then
-            title="task ship: $BRANCH"
+          # The platform's own law: a pull request needs at least one
+          # commit between main and the head, and GitHub refuses the
+          # create otherwise (GraphQL "No commits between main and
+          # <branch>", the second dispatched proof run's catch). A
+          # night-* branch level with main has nothing to review and
+          # nothing to merge, so the lane reports the no-op and stays
+          # green - the battery still runs on the branch head either
+          # way, and the next force-push with a real diff re-enters
+          # the full path.
+          if [ -z "$(git log --format=%H origin/main..HEAD)" ]; then
+            echo "branch $BRANCH is level with main - no pull request to open, nothing to ship"
+            exit 0
           fi
+          title="$(git log --reverse --format=%s origin/main..HEAD | head -n1)"
           {
             echo "Automated task ship lane (night-* branch push)."
             echo
@@ -218,14 +223,6 @@ jobs:
                 MERGE)
                   subject="$(git log --reverse --format=%s origin/main..HEAD | head -n1)"
                   body="$(git log --format=%B origin/main..HEAD)"
-                  # The empty-range fallback (the open step's own
-                  # law): a branch whose head IS main's head carries
-                  # no commits to name, so the squash names the
-                  # branch instead of shipping a blank subject.
-                  if [ -z "$subject" ]; then
-                    subject="task ship: $BRANCH"
-                    body="Automated task ship lane (night-* branch push)."
-                  fi
                   # The merge needs a bypass actor: the ruleset's
                   # require_extra_approval_for_unattributed_changes
                   # holds the merge away from github.token whenever
