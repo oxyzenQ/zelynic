@@ -845,7 +845,7 @@ jobs:
       # for the whole upload, and the next step publishes it
       # atomically after every asset is in place.
       - name: Create Release
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3, NIGHT-hunt-20 SHA pin
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3, NIGHT-hunt-20 SHA pin
         with:
           tag_name: ${{ needs.validate.outputs.tag }}
           # night-simple-1 — the release page is GitHub's own default:
