@@ -350,7 +350,8 @@ for that conversation, never published in this repository.
 ## 6. Verification Process
 
 1. **Send a licensing inquiry** to [oxyzenQ@proton.me](mailto:oxyzenQ@proton.me)
-   (or open a GitHub issue at [@oxyzenQ](https://github.com/oxyzenQ))
+   (or open a GitHub issue in the project repository at
+   [oxyzenQ-systems/zelynic](https://github.com/oxyzenQ-systems/zelynic/issues))
    naming your chosen tier and term.
 2. **Pay** the USD-pegged amount through the channel agreed in the
    inquiry thread (Open Collective by default; crypto only by direct

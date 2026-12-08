@@ -9,7 +9,7 @@ mod cooldown;
 
 use cooldown::{cooldown_remaining, read_stamp, stamp_path, write_stamp};
 
-const GITHUB_API_URL: &str = "https://api.github.com/repos/oxyzenQ/zelynic/releases/latest";
+const GITHUB_API_URL: &str = "https://api.github.com/repos/oxyzenQ-systems/zelynic/releases/latest";
 const RELEASES_URL: &str = "https://github.com/oxyzenQ-systems/zelynic/releases/latest";
 
 /// Root refusal for `--check-update` (NIGHT-hunt-11).
@@ -108,7 +108,7 @@ fn curl_failure(code: i32) -> &'static str {
 fn http_failure(code: u16) -> &'static str {
     match code {
         403 => "GitHub API request was rate-limited or forbidden",
-        404 => "no latest GitHub release found for oxyzenq/zelynic",
+        404 => "no latest GitHub release found for oxyzenQ-systems/zelynic",
         _ => "GitHub API returned an unexpected error",
     }
 }
@@ -176,6 +176,9 @@ pub fn check_update(current_version: &str) -> Result<(), String> {
     let output = Command::new("curl")
         .args([
             "--silent",
+            // --location follows the API's 301 when a repository moves
+            // (owner rename or org transfer) so the probe survives both.
+            "--location",
             "--max-time",
             "15",
             "--header",
