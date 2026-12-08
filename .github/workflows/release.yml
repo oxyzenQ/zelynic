@@ -616,8 +616,16 @@ jobs:
           # whatever) fails here by name when the pin is absent.
           # Fingerprints only in the log; secret bytes never print.
           SIGN_FPR="04A4E2E83F008DB5EDD3E3C8FE651912005874A7"
+          # The fingerprint rides field 10 of the colon record, not
+          # field 2 — $2 is EMPTY on every fpr: line (nine skipped
+          # fields precede the value), so the old assertion could
+          # never match anything and every Import died at this gate
+          # (night-cyber-blade-6, the rc.2 evidence: both build jobs
+          # failed in "Import GPG signing key"). $10 is the spec seat
+          # and the same field scripts/labs-exp/verify-gpg-commit-binding.sh
+          # already reads.
           if ! gpg --list-secret-keys --with-colons \
-              | awk -F: '/^fpr:/ {print $2}' | grep -qx "${SIGN_FPR}"; then
+              | awk -F: '/^fpr:/ {print $10}' | grep -qx "${SIGN_FPR}"; then
             echo "::error::The imported secret material does not carry the pinned SIGN-CI subkey ${SIGN_FPR}"
             echo "::error::secret key IDs found (no secret material printed):"
             gpg --list-secret-keys --with-colons 2>&1 \
