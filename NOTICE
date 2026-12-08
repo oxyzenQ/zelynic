@@ -23,4 +23,4 @@ distribution lanes — source builds, the crates.io registry lane, and
 GitHub Release binaries — ship identical object bytes by construction
 (see docs/VERIFY_RELEASE.md).
 
-Repository: https://github.com/oxyzenQ/zelynic
+Repository: https://github.com/oxyzenQ-systems/zelynic

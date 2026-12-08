@@ -129,7 +129,7 @@ A suggested attribution format:
 
 ```
 This project is a fork of zelynic by rezky_nightky (oxyzenQ).
-Original repository: https://github.com/oxyzenQ/zelynic
+Original repository: https://github.com/oxyzenQ-systems/zelynic
 ```
 
 The owner reserves the right to decline non-contribution forks that
@@ -152,7 +152,7 @@ Enforcement begins with a polite request before any formal action — but the te
 
 ## 6. Contact
 
-For trademark inquiries, permission requests, or clarifications, please open an issue on the [GitHub repository](https://github.com/oxyzenQ/zelynic) or contact the project creator at [oxyzenQ@proton.me](mailto:oxyzenQ@proton.me).
+For trademark inquiries, permission requests, or clarifications, please open an issue on the [GitHub repository](https://github.com/oxyzenQ-systems/zelynic) or contact the project creator at [oxyzenQ@proton.me](mailto:oxyzenQ@proton.me).
 
 ---
 

@@ -61,7 +61,7 @@ gunzip -c scripts/labs-exp/zelynic-fixed-cli-hardening-1.gz > /tmp/zelynic-fixed
 - Rebuild contract, three commands:
 
 ```
-git clone https://github.com/oxyzenQ/zelynic && cd zelynic
+git clone https://github.com/oxyzenQ-systems/zelynic && cd zelynic
 ./scripts/dev/bootstrap-ebpf.sh
 ```
 
@@ -151,7 +151,7 @@ privilege gate (the multi-user /proc law), so a past-u32 digit spec for
 ## Step 3 — the full E2E forensic rig (the mandate's own vehicle)
 
 ```
-git clone https://github.com/oxyzenQ/zelynic && cd zelynic
+git clone https://github.com/oxyzenQ-systems/zelynic && cd zelynic
 ./scripts/dev/bootstrap-ebpf.sh                   # toolchain + bpf-linker + flagship build
 sudo ./scripts/supermassive/supermassive-test.sh  # the supermassive battery
 ```

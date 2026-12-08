@@ -60,7 +60,7 @@ publish = false
 # consumers) deserve the same completeness the files' own SPDX
 # headers already state: AGPL-3.0-only, same repository.
 license = "AGPL-3.0-only"
-repository = "https://github.com/oxyzenQ/zelynic"
+repository = "https://github.com/oxyzenQ-systems/zelynic"
 description = "Pure-Rust eBPF programs (observer, limiter) for zelynic, cross-compiled with aya-ebpf and embedded by the userspace loader."
 
 [dependencies]

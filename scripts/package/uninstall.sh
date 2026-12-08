@@ -38,7 +38,7 @@
 set -uo pipefail
 
 PROJECT_NAME="zelynic"
-REPO_URL="https://github.com/oxyzenQ/zelynic"
+REPO_URL="https://github.com/oxyzenQ-systems/zelynic"
 PIN_DIR="/sys/fs/bpf/${PROJECT_NAME}"
 LEGACY_PID_FILE="/tmp/${PROJECT_NAME}.pid"
 SUDO_MODES="--system --all"

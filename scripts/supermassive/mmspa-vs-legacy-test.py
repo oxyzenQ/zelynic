@@ -145,7 +145,7 @@ ESCAPED_FACTOR = 2.6
 LEGACY_VERSION = "v11.0.0"
 LEGACY_TARBALL = "zelynic-v11.0.0-linux-amd64-v3-gnu.tar.gz"
 LEGACY_URL = (
-    f"https://github.com/oxyzenQ/zelynic/releases/download/{LEGACY_VERSION}/{LEGACY_TARBALL}"
+    f"https://github.com/oxyzenQ-systems/zelynic/releases/download/{LEGACY_VERSION}/{LEGACY_TARBALL}"
 )
 LEGACY_SHA512_EXT = ".sha512sum"
 LEGACY_INNER = "zelynic"

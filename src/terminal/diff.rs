@@ -4,7 +4,7 @@
 //! Diff-based render engine for the alt-screen monitors
 //! (NIGHT-improve-2) — zelynic's line-granularity adaptation of the
 //! cosmic dragon engine (cosmostrix,
-//! github.com/oxyzenQ/cosmostrix —
+//! github.com/oxyzenQ-systems/cosmostrix —
 //! src/engine/cosmic_dragon_engine/terminal/{mod,draw,last_frame}.rs).
 //!
 //! Owner problem: the monitor loop cleared the WHOLE alt screen

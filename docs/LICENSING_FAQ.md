@@ -140,7 +140,7 @@ option — it is the one this warning exists for.
 ## More questions?
 
 Email [oxyzenQ@proton.me](mailto:oxyzenQ@proton.me) or open an
-issue on [GitHub](https://github.com/oxyzenQ/zelynic).
+issue on [GitHub](https://github.com/oxyzenQ-systems/zelynic).
 
 <!-- ZELYNIC-DISCLAIMER -->
 <!--

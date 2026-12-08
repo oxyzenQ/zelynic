@@ -30,7 +30,7 @@
 # canonical auto-download — in that order. Without any of them the
 # pair verdict SKIPs loudly — the proof never runs one-sided. The
 # canonical source:
-#   https://github.com/oxyzenQ/zelynic/releases/download/v11.0.0/
+#   https://github.com/oxyzenQ-systems/zelynic/releases/download/v11.0.0/
 #     zelynic-v11.0.0-linux-amd64-v3-gnu.tar.gz
 #
 # Full design notes live in the .py header.

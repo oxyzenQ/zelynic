@@ -106,7 +106,7 @@ same target the $99 Individual tier served (solo devs, freelancers,
 revenue under $100K/year).
 
 The anchor matches the owner's forensic tool
-[zejtron](https://github.com/oxyzenQ/zejtron), whose entry paid
+[zejtron](https://github.com/oxyzenQ-systems/zejtron), whose entry paid
 tier is Professional at $1,899/year: the two tools are the same
 rigour class — audit trails, measured claims, frozen contracts —
 and they price it identically. The $99 Individual tier is retired

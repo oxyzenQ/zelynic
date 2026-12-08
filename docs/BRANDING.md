@@ -544,7 +544,7 @@ zelynic's communication should be technical, authoritative, and direct.
 External projects or articles referencing zelynic should:
 
 - Use the correct project name: zelynic (always lowercase)
-- Link to the official repository: <https://github.com/oxyzenQ/zelynic>
+- Link to the official repository: <https://github.com/oxyzenQ-systems/zelynic>
 - Acknowledge it as a Rust-based CLI tool
 
 <!-- ZELYNIC-DISCLAIMER -->

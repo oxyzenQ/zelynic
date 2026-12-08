@@ -172,7 +172,7 @@ pub(crate) fn stage_registry_prebuilt_objects(manifest_dir: &std::path::Path) {
                  damaged ({problem}). This crate is INCOMPLETE: the ebpf-prebuilt/ lane \
                  that makes `cargo install zelynic` full-featured did not survive \
                  packaging. Report it, and meanwhile build from a git checkout (git \
-                 clone https://github.com/oxyzenQ/zelynic, then cargo build --release \
+                 clone https://github.com/oxyzenQ-systems/zelynic, then cargo build --release \
                  --features ebpf) or install the flagship binary from GitHub Releases \
                  — see docs/VERIFY_RELEASE.md for both channels"
                     )

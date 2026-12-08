@@ -401,7 +401,7 @@ but the record should carry the host truth when the owner runs it.
   :1152, :1207-1440, :1454, :2102-2105; test/terminal/{sink_death,
   mouse_contract,termguard,interactive_guard,hup,raw,reset,
   outer_reset}_tests.rs; test/ebpf/stats_smp_tests.rs.
-- The zylaxion reference: github.com/oxyzenQ/zylaxion README,
+- The zylaxion reference: github.com/oxyzenQ-systems/zylaxion README,
   sections "Low latency, zero idle cost", "Stateless player",
   "But I see a `zylaxion _play` process in `ps`!" (fetched and
   quoted 2026-11-08).

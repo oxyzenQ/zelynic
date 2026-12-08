@@ -289,7 +289,7 @@ neither, stated honestly; the CI lane is the proof: **Dragon Guard -
 Supermassive Container E2E run #396** (head `3a1d40b9c`, 2026-11-08,
 success — both `Container E2E - docker (native)` and
 `Container E2E - k8s (kind)` legs green with the forced full battery),
-<https://github.com/oxyzenQ/zelynic/actions/runs/42506806585>.
+<https://github.com/oxyzenQ-systems/zelynic/actions/runs/42506806585>.
 
 ## Sources
 

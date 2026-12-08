@@ -10,7 +10,7 @@ mod cooldown;
 use cooldown::{cooldown_remaining, read_stamp, stamp_path, write_stamp};
 
 const GITHUB_API_URL: &str = "https://api.github.com/repos/oxyzenQ/zelynic/releases/latest";
-const RELEASES_URL: &str = "https://github.com/oxyzenQ/zelynic/releases/latest";
+const RELEASES_URL: &str = "https://github.com/oxyzenQ-systems/zelynic/releases/latest";
 
 /// Root refusal for `--check-update` (NIGHT-hunt-11).
 ///

@@ -78,7 +78,7 @@ LEGACY_BIN="$LEGACY_DIR/zelynic"
 LEGACY_VERSION="${LEGACY_VERSION:-v80.0.0}"
 LEGACY_PLATFORM="${LEGACY_PLATFORM:-linux-amd64-v3-musl}"
 ASSET="zelynic-${LEGACY_VERSION}-${LEGACY_PLATFORM}.tar.gz"
-BASE_URL="https://github.com/oxyzenQ/zelynic/releases/download/${LEGACY_VERSION}"
+BASE_URL="https://github.com/oxyzenQ-systems/zelynic/releases/download/${LEGACY_VERSION}"
 
 HARNESS_ARGS=(
 	--download-rate "${DL_RATE:-100kb}"

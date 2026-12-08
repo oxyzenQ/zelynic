@@ -48,7 +48,7 @@
 set -euo pipefail
 
 PROJECT_NAME="zelynic"
-REPO_URL="https://github.com/oxyzenQ/zelynic"
+REPO_URL="https://github.com/oxyzenQ-systems/zelynic"
 PIN_DIR="/sys/fs/bpf/${PROJECT_NAME}"
 USER_BIN="${HOME}/.local/bin"
 

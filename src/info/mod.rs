@@ -29,7 +29,7 @@ pub(crate) use signature::{identity_of, manifest_fingerprint, provenance_view};
 pub(crate) use signature::materialized_identity_core;
 
 pub const NAME: &str = "zelynic";
-pub const REPOSITORY: &str = "https://github.com/oxyzenQ/zelynic";
+pub const REPOSITORY: &str = "https://github.com/oxyzenQ-systems/zelynic";
 pub const DESCRIPTION: &str = env!("CARGO_PKG_DESCRIPTION");
 
 /// The `License:` line as ONE contiguous literal (NIGHT-blade-4).
@@ -195,7 +195,7 @@ fn version_body() -> String {
 /// Depth-matrix: fp=247d2835ac8bde6a status=verified anchor=b3:acf8e138... layers=d0:masked-words,d1:masked-words,d2:dual-fingerprint,d3:blake3-anchor (runtime depths; d4 rides zelynic sig) commit-sig=verified
 /// Copyright (c) 2025-2026 rezky_nightky (oxyzenQ)
 /// License: AGPL-3.0-only OR LicenseRef-Commercial
-/// Source: https://github.com/oxyzenQ/zelynic
+/// Source: https://github.com/oxyzenQ-systems/zelynic
 /// ```
 ///
 /// (The Signature and Depth-matrix values above are the RUNTIME
@@ -310,7 +310,7 @@ mod tests {
             "Build-time: ",
             "Copyright (c) 2025-2026 rezky_nightky (oxyzenQ)",
             "License: AGPL-3.0-only OR LicenseRef-Commercial",
-            "Source: https://github.com/oxyzenQ/zelynic",
+            "Source: https://github.com/oxyzenQ-systems/zelynic",
         ] {
             let count = body.lines().filter(|l| l.contains(line)).count();
             assert_eq!(count, 1, "line must appear exactly once: {line}");

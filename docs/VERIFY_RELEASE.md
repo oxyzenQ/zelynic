@@ -412,7 +412,7 @@ Rebuild it yourself (any x86-64-v3 Linux host — the exact commands
 the CI legs run):
 
 ```bash
-git clone --depth=1 --branch v<VERSION> https://github.com/oxyzenQ/zelynic.git
+git clone --depth=1 --branch v<VERSION> https://github.com/oxyzenQ-systems/zelynic.git
 cd zelynic
 export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct HEAD)"
 export ZELYNIC_BUILD=pro-linux-amd64-v3-musl

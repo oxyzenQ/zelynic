@@ -351,7 +351,7 @@ instead of silently trusting dead state.
 ## Q8 — The owner's mature project has three engines — cosmic dragon, chroma dragon, crystal dragon. What is the difference, and why three?
 
 That engine family is **cosmostrix's** rendering architecture
-(github.com/oxyzenQ/cosmostrix, docs/THREE_DRAGON_ENGINES.md), and
+(github.com/oxyzenQ-systems/cosmostrix, docs/THREE_DRAGON_ENGINES.md), and
 the split is a separation-of-concerns answer to one question: what
 does a frame COST, in cells, in color, in mood?
 
