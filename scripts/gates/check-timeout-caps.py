@@ -41,11 +41,16 @@ MIN_CAP = 10
 MAX_CAP = 15
 # The night-fly-1 exception: publish- and maintenance-critical lanes
 # keep their larger caps and (where they had one) their schedule.
+# night-cyber-blade-6: pr-ship.yml joins — the ship lane's wait
+# loop must outlive the battery it waits for (the Supermassive
+# lanes alone run ~24 minutes), and shipping the weekly commit is
+# maintenance-critical work, not a per-push test.
 EXEMPT_WORKFLOWS = {
     "release.yml",
     "reproducible.yml",
     "maintenance.yml",
     "crates-io.yml",
+    "pr-ship.yml",
 }
 
 JOBS_RE = re.compile(r"^jobs:\s*$")

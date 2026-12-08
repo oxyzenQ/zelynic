@@ -52,13 +52,17 @@
 # identity cuts through. A merge refused by "base branch policy"
 # names the real cause instead of making the owner decode it.
 #
-# The night-fly-1 laws this lane keeps: every job carries a
-# timeout-minutes cap inside the [10, 15] floor/ceiling band (the
-# wait loop re-polls, the wall clock stays under the cap because a
-# healthy battery runs inside it — the measured green battery runs
-# 3-7 minutes per lane), and no schedule trigger rides here (the
-# push event from the slot branch is the trigger; the dispatch
-# buttons are the owner's manual doors).
+# The night-fly-1 laws this lane keeps its own way: every job
+# carries a timeout-minutes cap at the floor (never below it), and
+# no schedule trigger rides here (the push event from the slot
+# branch is the trigger; the dispatch buttons are the owner's
+# manual doors). The ceiling is the law's own exception for this
+# lane: the wait loop must outlive the battery it waits for — the
+# Supermassive lanes alone run ~24 minutes — and shipping the
+# weekly commit is maintenance-critical work, so pr-ship.yml rides
+# the night-fly-1 exempt set (check-timeout-caps.py) beside
+# release.yml and maintenance.yml, at the same 45-minute cap the
+# sentinel's validate job carries.
 name: Dragon Guard - Task Ship
 
 on:
@@ -91,7 +95,11 @@ jobs:
   ship:
     name: open or merge the task pull request
     runs-on: ubuntu-26.04
-    timeout-minutes: 15
+    # The night-fly-1 exempt-set cap (the header comment's law): the
+    # loop polls every 30 seconds and 80 attempts ride well inside
+    # the window the slowest battery lane (Supermassive, ~24
+    # minutes) needs.
+    timeout-minutes: 45
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7, NIGHT-hunt-20 SHA pin

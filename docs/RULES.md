@@ -121,9 +121,11 @@ proofs.yml's header and the night-fly-1 audit.
 
 The exception the law names for itself: publish- and
 maintenance-critical lanes — release.yml, reproducible.yml,
-maintenance.yml, crates-io.yml — keep their larger caps (and, where
-they had one, their clock), because a release build or a dependency
-sweep is not a per-push test.
+maintenance.yml, crates-io.yml, and (since night-cyber-blade-6)
+pr-ship.yml, the task ship lane whose wait loop must outlive the
+battery it waits for — keep their larger caps (and, where they had
+one, their clock), because a release build, a dependency sweep, or
+a merge-wait is not a per-push test.
 
 No test lane rides a schedule (the same law): every test is
 trigger-by-commit on main. The NIGHT-improve-9 one-clock design
