@@ -369,7 +369,7 @@ scope. Keep it; it is the proof of your commercial rights.
 ## 7. Contact
 
 - **Licensing email**: [oxyzenQ@proton.me](mailto:oxyzenQ@proton.me)
-- **GitHub**: [@oxyzenQ](https://github.com/oxyzenQ)
+- **GitHub**: [@oxyzenQ-systems](https://github.com/oxyzenQ-systems)
 
 For frequently asked questions, see
 [docs/LICENSING_FAQ.md](docs/LICENSING_FAQ.md). For trademark matters,

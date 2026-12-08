@@ -89,8 +89,11 @@ jobs:
     runs-on: ubuntu-26.04
     # The cloud-image boot + proof is ~3-5 min on a hosted runner once
     # the image is cached; the budget is for the cold download and the
-    # one retry a flaky mirror may owe.
-    timeout-minutes: 10
+    # one retry a flaky mirror may owe. The fleet's own cold-run
+    # evidence crossed the old 10-minute cap — one cold success landed
+    # only inside the grace window at 12+ minutes, two 2026-12-08 runs
+    # died at ~10 — so the budget rides the estate's 15-minute ceiling.
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7, NIGHT-hunt-20 SHA pin
