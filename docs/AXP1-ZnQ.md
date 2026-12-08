@@ -166,7 +166,14 @@ the allowed-diff gates in both jobs admit `repos-for-ci/` beside the
 lockfiles and the prebuilt lane; the staging wall's explicit-path law
 holds (`git add repos-for-ci`, never a glob — the 9708883 leak
 class); and the refresher's note rides its own optional artifact into
-the commit body. The refresher never blocks the ship lane: it exits 0
+the commit body. Since night-cyber-blade-6 the commit lands on the
+`night-maintenance-weekly` slot branch (never direct on main): the
+Dragon Guard - Task Ship lane (`pr-ship.yml`) opens the pull request
+for it, waits for every workflow run on the branch head to report
+green, squash-merges to main, and deletes the merged head branch —
+the unfiltered battery proves the swept lane on the exact head the
+merge lands, and the remote branch list stays the open review queue.
+The refresher never blocks the ship lane: it exits 0
 with warnings recorded; the red stays the verdict step's (AXP1-ZnQ —
 Architect's eXecution Protocol 1 — and its own exit-1 law).
 

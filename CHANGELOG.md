@@ -51,6 +51,44 @@ v80.0.0
 
 ### Added
 
+- **night-cyber-blade-6: the review path becomes the ship path — the
+  Task Ship lane opens, proves, lands, and cleans up after every
+  night-* slot branch, and the weekly maintenance commit stops
+  pushing main directly (the zylaxium night-ship-auto-1 +
+  night-branch-hygiene-1 production line, ported).** The owner's
+  Sunday-morning law, made real in this estate: the sentinel's
+  commit job now lands the swept weekly commit on the
+  `night-maintenance-weekly` slot branch (force push, create-or-
+  replace), and the new `pr-ship.yml` (Dragon Guard - Task Ship)
+  carries it the last mile — it opens the pull request idempotently
+  (any push to a `night-*` branch, or the dispatch button's
+  `open` mode), polls the REAL workflow runs on the branch head
+  (never the PR mergeStateStatus: an org-admin bypass actor reads
+  that state as CLEAN while CI still runs, and check runs linger as
+  ghost placeholders — both lessons the zylaxium estate paid for),
+  holds a fourteen-lane floor set (CI, Gate-keepers, CodeQL, Fuzz,
+  Miri, Proofs, the four Supermassive lanes, the Security Audit,
+  the realtime resource contract test, and C77 — all present and
+  green before the merge, so no lucky lane stands in for the
+  battery), squash-merges with the task commit's subject and body
+  byte-for-byte, and deletes the merged head branch right after —
+  the remote branch list mirrors the open review queue, never a
+  graveyard of merged garbage that could reopen a ghost pull
+  request. The merge refusal path names its real cause ("base
+  branch policy prohibits" = the MAINTENANCE_PAT fell back to
+  github.token, which can never land unattributed bot commits), and
+  a failed run fails the merge hard — the lane never merges red.
+  The required status check ("build.sh check-all -q", the
+  main-quality ruleset's own contract) now reports against the pull
+  request where the ruleset reads it. `MAINTENANCE_PAT` grows the
+  pull-request seat (**Pull requests: read/write** beside Contents:
+  read/write, still this repo only, still nothing else) —
+  docs/MAINTENANCE.md §1 and the rotation procedure track the
+  widened scope. All four lane docs (MAINTENANCE.md §2's ship-path
+  rows and the push-time guards paragraph, AXP1-ZnQ.md's wiring
+  paragraph) speak the slot-branch flow, and every workflow-level
+  comment that said "direct to main" follows the new law.
+
 - **night-simple-2: the Sunday lane ships as the owner, not as the
   bot — the MAINTENANCE_PAT preflight and the push-identity law ride
   the commit job.** The estate's quality rulesets evaluate the

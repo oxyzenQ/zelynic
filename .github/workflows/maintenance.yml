@@ -534,9 +534,9 @@ jobs:
           fetch-depth: 0
           # The estate's one DELIBERATE persist-credentials exception
           # (night-dragon-maintenance-6): this job commits the swept
-          # Cargo.lock and pushes it to main, so the checkout token
-          # must survive into the git client. Every other checkout in
-          # the estate pins persist-credentials: false — do not
+          # Cargo.lock and pushes it, so the checkout token must
+          # survive into the git client. Every other checkout in the
+          # estate pins persist-credentials: false — do not
           # "normalize" this one without moving the push to an API
           # call first.
           persist-credentials: true
@@ -648,4 +648,20 @@ jobs:
             message="${message}"$'\n\n'"$(cat "${RUNNER_TEMP}/axp1-note/axp1-address-note.txt")"
           fi
           git commit -m "${message}"
-          git push origin main
+          # night-cyber-blade-6 (the zylaxium production line,
+          # ported): the weekly commit lands on the
+          # night-maintenance-weekly slot branch, never direct on
+          # main. The push creates-or-replaces the ref (force, the
+          # zylaxion shape), the Dragon Guard - Task Ship lane
+          # (pr-ship.yml) opens the pull request for it, and the
+          # squash-merge only happens after every workflow run on
+          # the branch head reports green — the unfiltered battery
+          # (CI with the required "build.sh check-all -q" status
+          # check, Gate-keepers, CodeQL, the whole estate) runs on
+          # the exact head the merge lands, and the merged head
+          # branch deletes right after (night-branch-hygiene-1: the
+          # remote branch list mirrors the open review queue, so no
+          # merged garbage lingers to reopen a ghost pull request).
+          # The slot branch is born again by this very force push on
+          # the next Sunday, so a deleted ref costs nothing.
+          git push --force origin "HEAD:refs/heads/night-maintenance-weekly"

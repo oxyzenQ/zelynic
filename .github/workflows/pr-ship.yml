@@ -1,0 +1,263 @@
+# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
+---
+# night-cyber-blade-6 (the zylaxium night-ship-auto-1 production
+# line, ported): the task ship lane lands its own pull request, and
+# the merged head branch deletes itself after the squash.
+#
+# The owner's Sunday-morning law, spoken for the dependency sweep
+# and held for every night-* slot branch the estate ships:
+#
+#   Sunday 10:00 WIB -> the sentinel sweeps -> the commit job
+#   force-pushes the night-maintenance-weekly slot branch
+#   -> THIS lane opens the pull request (idempotent)
+#   -> the full unfiltered battery runs on the branch head
+#   -> every workflow run reports green
+#   -> the squash lands on main (byte-for-byte subject and body,
+#      Signed-off-by included)
+#   -> the head branch deletes right after the merge
+#   (night-branch-hygiene-1: the remote branch list mirrors the
+#   open review queue, never a graveyard of merged garbage that
+#   could reopen a ghost pull request).
+#
+# Why the review path at all, when the main-quality ruleset's
+# OrganizationAdmin bypass would let the PAT push straight to main?
+# Because the bypass changes WHO may write main, never WHAT the
+# write proves: the pull request is the shape that makes the
+# unfiltered battery (CI, Gate-keepers, CodeQL, Fuzz, Miri, Proofs,
+# Supermassive, resource contract, C77, security audit — every lane
+# that burns on any push) run on the exact head the merge lands,
+# with the required status check ("build.sh check-all -q") reporting
+# against the pull request where the ruleset reads it. The
+# maintenance.yml commit job's push therefore targets the slot
+# branch, not main — this lane owns the last mile.
+#
+# The green verdict polls the real workflow runs on the branch head,
+# never the PR mergeStateStatus: an org-admin bypass actor reads
+# that state as CLEAN while CI is still running (the zylaxium
+# lesson), so the shortcut would merge before the proof exists.
+# Check runs can linger as ghost placeholders too — workflow runs,
+# real entities that cannot linger, are the proof surface. A
+# cancelled run is a superseded sibling event, not a failure: the
+# surviving run on the same commit carries the verdict. The verdict
+# also carries a floor: the review lanes below must all be present
+# and green, because runs can register late — one lucky lane never
+# stands in for the battery.
+#
+# The merge itself rides the MAINTENANCE_PAT (github.token
+# fallback): the ruleset's
+# require_extra_approval_for_unattributed_changes holds the merge
+# away from github.token whenever the head commits are bot-authored
+# (every weekly maintenance branch), and only the OrganizationAdmin
+# identity cuts through. A merge refused by "base branch policy"
+# names the real cause instead of making the owner decode it.
+#
+# The night-fly-1 laws this lane keeps: every job carries a
+# timeout-minutes cap inside the [10, 15] floor/ceiling band (the
+# wait loop re-polls, the wall clock stays under the cap because a
+# healthy battery runs inside it — the measured green battery runs
+# 3-7 minutes per lane), and no schedule trigger rides here (the
+# push event from the slot branch is the trigger; the dispatch
+# buttons are the owner's manual doors).
+name: Dragon Guard - Task Ship
+
+on:
+  push:
+    branches:
+      - 'night-*'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'open = ensure the task pull request exists; merge = wait for green workflow runs, then squash'
+        required: false
+        default: 'open'
+        type: choice
+        options:
+          - open
+          - merge
+
+# The verdict must supersede a stale sibling, never stack: two runs
+# on the same slot branch (a re-push) cancel the older wait loop so
+# exactly one lane owns the merge decision.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  ship:
+    name: open or merge the task pull request
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7, NIGHT-hunt-20 SHA pin
+        with:
+          # GITHUB_TOKEN hardening (night-dragon-maintenance-6, the
+          # estate-wide rule): the token never persists into the
+          # workspace's .git/config. The ship steps below read git
+          # history only; every write rides the explicit GH_TOKEN
+          # of its own step.
+          persist-credentials: false
+          # The verdict reads origin/main to build the commit list
+          # (subject, body) the squash carries byte-for-byte, so
+          # the history walk needs the other side of the range.
+          fetch-depth: 0
+          fetch-tags: false
+
+      - name: Harden DNS (the poisoned-resolver defense)
+        uses: ./.github/actions/harden-dns
+
+      - name: Open the task pull request (idempotent)
+        if: github.event_name == 'push' || inputs.mode == 'open'
+        env:
+          GH_TOKEN: ${{ secrets.MAINTENANCE_PAT || github.token }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          number="$(gh pr list --head "$BRANCH" --state open \
+            --json number --jq '.[].number' | head -n1 || true)"
+          if [ -n "$number" ]; then
+            echo "pull request #$number is already open; nothing to do"
+            exit 0
+          fi
+          title="$(git log --reverse --format=%s origin/main..HEAD | head -n1)"
+          {
+            echo "Automated task ship lane (night-* branch push)."
+            echo
+            echo "Commit messages on this branch:"
+            echo
+            git log --reverse --format='- %s (%h)' origin/main..HEAD
+          } > pr_body.md
+          gh pr create --base main --head "$BRANCH" \
+            --title "$title" --body-file pr_body.md
+
+      - name: Squash-merge once every workflow run is green
+        if: github.event_name == 'push' || inputs.mode == 'merge'
+        env:
+          GH_TOKEN: ${{ secrets.MAINTENANCE_PAT || github.token }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          # The green proof is the set of workflow runs on the pull
+          # request's head commit — real entities that cannot linger
+          # as ghost placeholders. Check runs can: a placeholder can
+          # sit in_progress long after every workflow run on the
+          # same commit is already green, which would hold the
+          # verdict at WAIT until the window expired. A cancelled
+          # run is a superseded sibling event (a newer push to the
+          # same ref), not a failure — the surviving run on the same
+          # commit carries the verdict. The verdict also carries a
+          # floor: the review lanes below must all be present and
+          # green, because runs can register late — merging on
+          # whatever happens to exist would let one lane stand in
+          # for the whole battery.
+          for attempt in $(seq 1 80); do
+            state_line="$(gh pr view "$BRANCH" \
+              --json state,mergeStateStatus,headRefOid \
+              --jq '[.state, .mergeStateStatus, .headRefOid] | @tsv')"
+            pr_state="$(printf '%s' "$state_line" | cut -f1)"
+            merge_state="$(printf '%s' "$state_line" | cut -f2)"
+            head_sha="$(printf '%s' "$state_line" | cut -f3)"
+            if [ "$pr_state" != "OPEN" ]; then
+              echo "the pull request for $BRANCH is no longer open (already merged or closed); nothing to do"
+              exit 0
+            fi
+            if [ "$merge_state" = "BEHIND" ]; then
+              gh pr update-branch "$BRANCH" || true
+            else
+              # The jq verdict program legitimately holds $runs/$lanes/
+              # $lane for jq to see - they are not shell expansions, so
+              # the single-quote warning is a false positive here.
+              # shellcheck disable=SC2016
+              verdict="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$head_sha&per_page=100" --jq '
+                ([.workflow_runs[] | select(.name != "Dragon Guard - Task Ship")]) as $runs |
+                (["Dragon Guard - CI", "Dragon Guard - Gate-keepers",
+                  "Dragon Guard - CodeQL", "zelynic - Fuzz",
+                  "Dragon Guard - Miri", "zelynic - Proofs",
+                  "Dragon Guard - Supermassive",
+                  "Dragon Guard - Supermassive Container E2E",
+                  "Dragon Guard - Supermassive E2E",
+                  "Dragon Guard - Supermassive Server",
+                  "Dragon Guard - Supermassive Verify",
+                  "Dragon Guard - Security Audit",
+                  "Dragon Guard - realtime resource contract test",
+                  "netrunner-night-C77"]) as $lanes |
+                if any($runs[]; .conclusion == "failure" or .conclusion == "timed_out"
+                       or .conclusion == "action_required"
+                       or .conclusion == "startup_failure") then "FAIL"
+                elif ($runs | length > 0) and
+                  ($lanes | all(. as $lane | $runs | any(.[];
+                     .name == $lane and .status == "completed" and
+                     (.conclusion == "success" or .conclusion == "neutral"
+                      or .conclusion == "skipped")))) then "MERGE"
+                else "WAIT"
+                end')"
+              case "$verdict" in
+                FAIL)
+                  echo "::error::a workflow run failed - the lane never merges red:"
+                  gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$head_sha&per_page=100" --jq '
+                    .workflow_runs[]
+                    | select(.name != "Dragon Guard - Task Ship")
+                    | select(.conclusion == "failure" or .conclusion == "timed_out" or
+                             .conclusion == "action_required" or .conclusion == "startup_failure")
+                    | "  - \(.name): \(.conclusion) (run \(.id))"' || true
+                  exit 1
+                  ;;
+                MERGE)
+                  subject="$(git log --reverse --format=%s origin/main..HEAD | head -n1)"
+                  body="$(git log --format=%B origin/main..HEAD)"
+                  # The merge needs a bypass actor: the ruleset's
+                  # require_extra_approval_for_unattributed_changes
+                  # holds the merge away from github.token whenever
+                  # the head commits are bot-authored (every weekly
+                  # maintenance branch), and only the
+                  # OrganizationAdmin PAT cuts through. A missing or
+                  # expired MAINTENANCE_PAT silently degrades to the
+                  # fallback token and surfaces as a bare "base
+                  # branch policy prohibits the merge" - name the
+                  # real cause instead of making the owner decode it.
+                  if ! gh pr merge "$BRANCH" --squash \
+                    --subject "$subject" --body "$body" 2>merge_err.txt; then
+                    if grep -q "base branch policy prohibits" merge_err.txt; then
+                      echo "::error::the merge was prohibited by the base branch policy - not a bypass actor."
+                      echo "::error::GH_TOKEN fell back to github.token because secrets.MAINTENANCE_PAT is"
+                      echo "::error::missing, expired, or lacks the OrganizationAdmin identity."
+                      echo "::error::the ruleset never allows github.token to land unattributed (bot-authored) commits."
+                      echo "::error::restore MAINTENANCE_PAT with a fresh OrganizationAdmin PAT, then re-run"
+                      echo "::error::this job; the verdict already proved every lane green."
+                    else
+                      cat merge_err.txt >&2
+                    fi
+                    exit 1
+                  fi
+                  gh pr view "$BRANCH" --json state,mergeCommit \
+                    --jq '"merged: " + .state + " as " + .mergeCommit.oid'
+                  # night-branch-hygiene-1: a merged head branch is
+                  # disposable. The weekly slot branch is recreated
+                  # by the maintenance sentinel's next force-push (a
+                  # force push creates the ref), so the remote
+                  # branch list mirrors the open review queue and no
+                  # merged branch lingers to reopen a ghost pull
+                  # request (the zylaxium duplicate-squash defect is
+                  # exactly that class). Hygiene is not a gate - the
+                  # merge already landed, so a failed delete warns
+                  # instead of failing the lane.
+                  if gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$BRANCH" >/dev/null 2>&1; then
+                    echo "head branch $BRANCH deleted after the merge"
+                  else
+                    echo "::warning::head branch $BRANCH could not be deleted after the merge"
+                    echo "::warning::(inspect the token scopes)"
+                  fi
+                  exit 0
+                  ;;
+              esac
+            fi
+            echo "attempt $attempt: waiting for the workflow runs"
+            sleep 30
+          done
+          echo "::error::the workflow runs never reached an all-green state within the wait window" >&2
+          exit 1

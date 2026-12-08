@@ -24,7 +24,7 @@ a blast radius; none should outlive its purpose.
 | `GPG_SUBKEY_SEC` | repo Actions secrets | the release-signing identity: the ASCII-armored SIGN-CI subkey export only, pinned by full fingerprint `04A4E2E83F008DB5EDD3E3C8FE651912005874A7` (primary `42A3 798A 67CA A831 A6B3  A926 9877 FF11 4331 17A3` stays vault-side) | forged release artifacts — the highest-value target in the project |
 | `GPG_SUBKEY_PW` | repo Actions secrets | passphrase for the SIGN-CI signing subkey | useless without the key; still rotate together with it |
 | `CRATES_IO_TOKEN` | repo Actions secrets | crates.io **publish-update** scope (NIGHT-dinner-1) | a bad crate version upload; crates.io versions are permanent — yank, never re-upload |
-| `MAINTENANCE_PAT` | repo Actions secrets | fine-grained PAT, this repo only, **Contents: read/write** and nothing else — no Workflows, no Administration, no PR rights (night-simple-2) | the Sunday lane can push its diff-gated lane (Cargo.lock files, the prebuilt lane, the repos-for-ci catalog) to main as the ruleset's bypass user — the lane's own diff gates keep that the ceiling; workflows, source and rulesets are beyond both the scope and the walls |
+| `MAINTENANCE_PAT` | repo Actions secrets | fine-grained PAT, this repo only, **Contents: read/write** and **Pull requests: read/write** and nothing else — no Workflows, no Administration (night-simple-2 cut the Contents-only shape; night-cyber-blade-6 adds the pull-request seat the Task Ship lane needs: opening, merging and head-branch deletion ride it) | the Sunday lane can push its diff-gated lane (Cargo.lock files, the prebuilt lane, the repos-for-ci catalog) to the slot branch and the Task Ship lane can land its pull request on main — the lane's own diff gates keep the write ceiling at exactly that set; workflows, source and rulesets are beyond both the scope and the walls |
 | `GITHUB_TOKEN` | automatic per-job | per-workflow, scoped by each job's `permissions:` block | nothing to rotate; the least-privilege `permissions:` on every job is the control |
 
 Rotation procedures:
@@ -43,8 +43,9 @@ Rotation procedures:
   blast radius). Update the repo secret in the same sitting.
 - **MAINTENANCE_PAT**: GitHub → Developer settings → Fine-grained
   tokens → regenerate, keeping the scope exactly as cut (this repo
-  only, **Contents: read/write**, nothing else — the night-simple-2
-  contract). Update the repo secret in the same sitting. The validate
+  only, **Contents: read/write** and **Pull requests: read/write**,
+  nothing else — the night-simple-2 contract as night-cyber-blade-6
+  extends it). Update the repo secret in the same sitting. The validate
   job's preflight answers a dead token with the regeneration
   instruction inside the first Sunday minute — an expired PAT fails
   fast and loud, never a cryptic remote-rejected after the sweep.
@@ -56,7 +57,7 @@ Rotation procedures:
 | `audit.yml` — Dragon Guard - Security Audit | every push/PR (unfiltered since night-dragon-maintenance-2; the weekly clock retired by night-fly-1) | `cargo audit` (RustSec) over all four committed lockfiles (root, `proofs/`, `fuzz/`, `ebpf/` — night-supply-1) + `cargo deny` (licenses/advisories) over the root tree | Observation-only by design: read the advisory, decide patch-vs-accept, record the decision in the audit trail. A red is information, not an emergency — the scan rides every commit it scans |
 | `codeql.yml` — Dragon Guard - CodeQL | every push/PR (night-fly-1) | CodeQL security analysis of the userspace tree | Triage the alert; a confirmed finding gets a dated audit doc + a fix commit in the same task |
 | `fuzz.yml` — zelynic - Fuzz | 60s/target on every push + PR; deep session via the dispatch button's `deep` input (600s/target, night-fly-1) | `cargo fuzz` over the three hostile-input parser surfaces (/proc/net rows, --during grammar, comm sanitizer), corpus cached between runs, seeds committed under `fuzz/seeds/` | A crash is a parser bug: fix the parser to return the named error, never the panic; the failing input rides the CI log |
-| `maintenance.yml` — Dragon Guard - AXP1-ZnQ Supply-Chain Sentinel (AXP1-ZnQ = Architect's eXecution Protocol 1) | weekly (Sun 10:00 WIB) | RustSec advisory DB over all four lockfiles (pre-pass scan + post-sweep verdict), the registry sweep, GPG subkey expiry (30-day warning), and the repos-for-ci catalog refresh — the address pool re-probed alive AND fresh after the dependency update, tombstoned and rewritten by the AXP1-ZnQ refresher (night-learning-into-darkness-1, [docs/AXP1-ZnQ.md](AXP1-ZnQ.md)) | Scenario A (fixable): the sweep cleared it — green, the fix ships in the same run. Scenario B (unfixable): the job fails hard, CALL OWNER — the commit lane stays gated. The GPG warning starts the §1 rotation. The `scan_only` dispatch input is the owner's red button: the whole verdict, nothing ships (night-solid-defense-1). The refresher never blocks the lane: a zero-live catalog warns CALL OWNER and ships nothing of itself. The ship credential is the owner's `MAINTENANCE_PAT` (night-simple-2): the quality ruleset evaluates the push's identity and `github-actions[bot]` cannot enter a bypass list, so the commit job checks out and pushes under the owner's PAT — direct to main, no PR — with the preflight failing fast when the credential is missing or dead |
+| `maintenance.yml` — Dragon Guard - AXP1-ZnQ Supply-Chain Sentinel (AXP1-ZnQ = Architect's eXecution Protocol 1) | weekly (Sun 10:00 WIB) | RustSec advisory DB over all four lockfiles (pre-pass scan + post-sweep verdict), the registry sweep, GPG subkey expiry (30-day warning), and the repos-for-ci catalog refresh — the address pool re-probed alive AND fresh after the dependency update, tombstoned and rewritten by the AXP1-ZnQ refresher (night-learning-into-darkness-1, [docs/AXP1-ZnQ.md](AXP1-ZnQ.md)) | Scenario A (fixable): the sweep cleared it — green, the fix ships in the same run. Scenario B (unfixable): the job fails hard, CALL OWNER — the commit lane stays gated. The GPG warning starts the §1 rotation. The `scan_only` dispatch input is the owner's red button: the whole verdict, nothing ships (night-solid-defense-1). The refresher never blocks the lane: a zero-live catalog warns CALL OWNER and ships nothing of itself. The ship credential is the owner's `MAINTENANCE_PAT` (night-simple-2): the quality ruleset evaluates the push's identity and `github-actions[bot]` cannot enter a bypass list, so the commit job checks out and commits under the owner's PAT. Since night-cyber-blade-6 the commit lands on the `night-maintenance-weekly` slot branch and the Task Ship lane (`pr-ship.yml`) carries it the review path: it opens the pull request, waits for every workflow run on the branch head to report green, squash-merges to main, and deletes the merged head branch (night-branch-hygiene-1 — the remote branch list mirrors the open review queue). The preflight still fails fast when the credential is missing or dead |
 
 Plus the push-time guards (not scheduled, but part of the posture):
 `gate-keepers.yml` wholesale on every push and PR, `ci.yml`,
@@ -64,6 +65,19 @@ Plus the push-time guards (not scheduled, but part of the posture):
 `miri.yml`, `codeql.yml`, `fuzz.yml`, `proofs.yml` (night-frontier-Z6: the proofs package's per-push for-all and property lanes, capped at 15 minutes wall; since night-frontier-Z12 the for-all tier is a twelve-theorem matrix of one-harness jobs) and `supermassive-verify.yml` (the privileged runtime verification lane, riding every push at its measured 7.2 minutes since night-fly-1 retired its nightly clock; the solver-bound night tier proofs-night.yml retired whole the same day — its single scheduled fire burned 300.6 minutes cancelled with zero solver verdicts — and Z12 made the per-push tier strong enough that no night vehicle is missed), and the three-arm
 prebuilt-parity enforcement
 (NIGHT-dinner-1 — commit time, publish time, release time). Since
+night-cyber-blade-6 the posture also carries the ship lane:
+`pr-ship.yml` (Dragon Guard - Task Ship) rides every push to a
+`night-*` branch — it opens the pull request for the slot branch
+idempotently, polls the real workflow runs on the branch head (never
+the PR mergeStateStatus: an org-admin bypass actor reads that state
+as CLEAN while CI is still running, and check runs can linger as
+ghost placeholders — the zylaxium lessons), squash-merges only when
+every lane in the floor set reports green, carries the task commit's
+subject and body byte-for-byte into the squashed main commit, and
+deletes the merged head branch right after (night-branch-hygiene-1).
+The floor set names all fourteen push-triggered lanes below, so one
+lucky lane never stands in for the battery; a failed run fails the
+merge hard — the lane never merges red. Since
 the owner's unfiltered-CI simplification
 (night-dragon-maintenance-2) every push-triggered lane is blind:
 any change to anything burns every lane (the former estate-wide
