@@ -319,12 +319,14 @@ zelynic is written in Rust, which provides:
   inventory (NIGHT-hunt-15: recounted from the drifted "six" to the
   real set, then consolidated in the same audit — the two separate
   TIOCGWINSZ probes became one canonical terminal-layer probe;
-  re-censused 2026-11-25 at 64 blocks + 8 marker impls): the terminal
+  re-censused 2026-11-25 at 64 blocks + 8 marker impls, re-counted
+  2026-12-08 at 63 blocks + 8 marker impls — pidfd.rs dropped one
+  block): the terminal
   reset estate (`terminal/guard.rs` 14, `term_reset/outer.rs` 14,
   `term_reset/mod.rs` 10, `terminal/raw.rs` 8 — the raw-mode
   enter/exit, the canonical TIOCGWINSZ probe, the OSC 11 asks, and
   the diff engine's one write syscall per frame); the pidfd family
-  (`src/ebpf/connections/pidfd.rs` 8 — pidfd_open/send_signal/waitid
+  (`src/ebpf/connections/pidfd.rs` 7 — pidfd_open/getfd/close
   identity); the raw `bpf()` syscall wrappers plus `libc::close`
   (`bpf_syscall.rs` 3 — link create/pin/close); `libc::flock`
   (`lock.rs`, operation guard); `libc::clock_gettime`
@@ -332,7 +334,8 @@ zelynic is written in Rust, which provides:
   (`capabilities/bpffs.rs` — the doctor's real-bpffs mount check,
   NIGHT-hunt-28, moved here from mod.rs at the NIGHT-improve-44
   split); and the single-seat callers `terminal/hup.rs`,
-  `ebpf/identity/depth.rs`, and `commands/probe_role.rs`. The eight
+  `src/ebpf/identity/depth.rs`, and `commands/probe_role.rs`. The
+  eight
   `unsafe impl aya::Pod` markers (`limiter/types.rs` four,
   `limiter/rate_ring.rs` two, `loader.rs`, `limiter/hist.rs`) are
   zero-code layout attestations for map value types. All are standard

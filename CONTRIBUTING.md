@@ -211,9 +211,12 @@ scripts/
                 .githooks/pre-commit — the commit-time gate,
                 NIGHT-dinner-1: prebuilt lane parity, plus the
                 advisory actions-pin health arm, NIGHT-improve-40)
-  package/            — the install family (NIGHT-dinner-27:
-                scripts/install.sh + uninstall.sh moved here, the
-                repo-root clutter retired)
+  package/            — the install family (NIGHT-dinner-27 moved
+                the repo-root pair here, the clutter retired; the
+                install half itself retired with
+                scripts/package/install.sh in
+                night-dragon-maintenance-3 — the from-source path
+                is bootstrap-ebpf.sh + a plain cp)
     install-on-my-machine.sh — user-space build, escalated install
     uninstall.sh     — the install's exact inverse
   setup.sh             — the lazy one-command pipeline (NIGHT-improve-18:
