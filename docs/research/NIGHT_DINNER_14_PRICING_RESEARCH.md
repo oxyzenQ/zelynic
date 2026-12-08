@@ -22,6 +22,12 @@
 > payment channel and there is no public crypto payment address
 > (COMMERCIAL_LICENSE.md section 5); the superseded sentence stays in
 > place as the record of its time, marked there.
+>
+> Update 2026-12-08 (night-depth-cleanup-Z-1): the money channel moved
+> again — Open Collective (oxyzenQ-systems) is now the single payment
+> channel and the Ko-fi lane is closed. The 2026-12-01 note above is
+> the record of its window, not the current policy
+> (COMMERCIAL_LICENSE.md section 5).
 
 Research date: 2026-09-28. Prices are point-in-time snapshots from
 public sources, each named with its date; competitor pricing moves,
@@ -44,7 +50,9 @@ multi-year discount (20% off 2 years, 30% off 3 years).
 
 *(Superseded 2026-12-01 by night-business-1: payment now runs through
 the owner's single payment channel, Ko-fi by default — there is no
-public crypto payment address. See COMMERCIAL_LICENSE.md section 5.)*
+public crypto payment address. Superseded again 2026-12-08 by
+night-depth-cleanup-Z-1: the channel is Open Collective
+(oxyzenQ-systems); see COMMERCIAL_LICENSE.md section 5.)*
 
 ## 2. The market scan
 
