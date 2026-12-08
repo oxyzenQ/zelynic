@@ -20,7 +20,7 @@ schema = 2
 generated = "2026-12-08T10:10:00Z"
 toolchain = "nightly-2026-09-18"
 bpf_linker = "0.11.1"
-ebpf_tree_blake3 = "a889a83f9eebc775b7507189bf5ae0d30ba7ed43f2ad071c5e22f60e4331970b"
+ebpf_tree_blake3 = "e9db9769926deab0221b958317b6e2b1658a63a9acb1f24095fec0f27aa0c2c8"
 built_by = "rezky_nightky (oxyzenQ) <130107241+oxyzenQ@users.noreply.github.com>"
 
 [[object]]
