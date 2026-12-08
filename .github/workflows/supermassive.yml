@@ -877,7 +877,17 @@ jobs:
             profile: best
             vm_timeout: "600"
     runs-on: ubuntu-26.04
-    timeout-minutes: 10
+    # The wedge-guard relationship the estate's VM batteries follow:
+    # the outer cap must outlive the guests' inner budgets, so a slow
+    # guest burns its own vm_timeout first and the harness prints the
+    # wedge verdict instead of GitHub's silent cap kill. Four shards
+    # here carry 720 s guests and six sit exactly at 600 s — under the
+    # old 10-minute cap a slow guest died at the outer boundary with
+    # no verdict (the 2026-12-08 best-specs survival kill at 10.3
+    # min). 15 minutes is the estate ceiling and keeps every guest
+    # budget strictly inside; the warm baseline (0.7-3.4 min) is
+    # untouched.
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7, NIGHT-hunt-20 SHA pin
