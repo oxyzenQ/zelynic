@@ -937,10 +937,10 @@ jobs:
         # comment speaks of; the job cap stays the judge of last
         # resort.
         run: |-
-          sudo timeout 300 apt-get -o Acquire::Retries=5 update -qq \
-            || { sleep 10; sudo timeout 300 apt-get -o Acquire::Retries=5 update -qq; }
-          sudo timeout 300 apt-get -o Acquire::Retries=5 install -y --no-install-recommends qemu-system-x86 \
-            || { sleep 10; sudo timeout 300 apt-get -o Acquire::Retries=5 install -y --no-install-recommends qemu-system-x86; }
+          qapt() { sudo timeout 300 apt-get -o Acquire::Retries=5 "$@"; }
+          qapt update -qq || { sleep 10; qapt update -qq; }
+          qapt install -y --no-install-recommends qemu-system-x86 \
+            || { sleep 10; qapt install -y --no-install-recommends qemu-system-x86; }
 
       # The staged bundle (kernel + initramfs, the stage job's own
       # build for THIS run's HEAD): the shard downloads its envelope
@@ -1137,10 +1137,10 @@ jobs:
         # comment speaks of; the job cap stays the judge of last
         # resort.
         run: |-
-          sudo timeout 300 apt-get -o Acquire::Retries=5 update -qq \
-            || { sleep 10; sudo timeout 300 apt-get -o Acquire::Retries=5 update -qq; }
-          sudo timeout 300 apt-get -o Acquire::Retries=5 install -y --no-install-recommends qemu-system-x86 \
-            || { sleep 10; sudo timeout 300 apt-get -o Acquire::Retries=5 install -y --no-install-recommends qemu-system-x86; }
+          qapt() { sudo timeout 300 apt-get -o Acquire::Retries=5 "$@"; }
+          qapt update -qq || { sleep 10; qapt update -qq; }
+          qapt install -y --no-install-recommends qemu-system-x86 \
+            || { sleep 10; qapt install -y --no-install-recommends qemu-system-x86; }
 
       - name: Download the staged micro-VM bundle
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8, NIGHT-hunt-20 SHA pin
