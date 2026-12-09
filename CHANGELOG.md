@@ -867,11 +867,15 @@ v80.0.0
   that survives its re-run — or a second red after the round was
   spent — exits hard with the lane list: nothing ships. The wait
   window grows to hold the battery plus one redeemed attempt (140
-  polls of 30 s, the exempt-set cap 45 -> 75 minutes), and the
-  workflow declares `actions: write` so the github.token fallback
-  keeps the re-run door the primary PAT already carries. The audit
-  that found it also verified the estate's supply-chain shape
-  against the zejtron reference: the two main rulesets (the quality
+  polls of 30 s, the exempt-set cap 45 -> 75 minutes). The re-run
+  rides the job's ephemeral github.token (`actions: write`, the
+  crates-io infra-failure carve-out's split): the same live pass
+  proved the fine-grained PAT answers the workflow-dispatch
+  endpoint but is refused on the rerun endpoint ("Resource not
+  accessible by personal access token", both --failed and
+  whole-run), so the re-run no longer depends on the PAT at all.
+  The audit that found it also verified the estate's supply-chain
+  shape against the zejtron reference: the two main rulesets (the quality
   PR gate + required "build.sh check-all -q" check with the
   OrganizationAdmin bypass; the safety deletion/non-fast-forward
   pair with no bypass), the sentinel's pre/post cargo-audit

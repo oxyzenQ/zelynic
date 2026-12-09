@@ -100,12 +100,12 @@ permissions:
   contents: read
   pull-requests: write
   # night-independent-2: the bounded re-run round re-executes a red
-  # lane on the same head (`gh run rerun`). The primary GH_TOKEN
-  # (MAINTENANCE_PAT) already carries the Actions: write seat, but
-  # the `|| github.token` fallback must not silently lose the
-  # re-run door the lane's own law depends on — declaring the scope
-  # keeps the fallback path functional instead of degrading it to
-  # warn-and-give-up.
+  # lane on the same head (`gh run rerun`) and rides the job's
+  # ephemeral github.token (RERUN_TOKEN), not the MAINTENANCE_PAT —
+  # the fine-grained PAT answers the dispatch endpoint but is
+  # refused on the rerun endpoint (the 2026-12-09 slot pass captured
+  # the refusal), the same split the crates-io infra-failure
+  # carve-out documents. Declaring the scope keeps that door real.
   actions: write
 
 jobs:
@@ -177,6 +177,14 @@ jobs:
         if: github.event_name == 'push' || inputs.mode == 'merge'
         env:
           GH_TOKEN: ${{ secrets.MAINTENANCE_PAT || github.token }}
+          # night-independent-2: the bounded re-run round rides THIS
+          # job's ephemeral github.token, never the PAT — the live
+          # 2026-12-09 slot pass proved the fine-grained PAT answers
+          # the dispatch endpoint but is refused on the rerun
+          # endpoint ("Resource not accessible by personal access
+          # token", both --failed and whole-run), the same split the
+          # crates-io infra-failure carve-out documents.
+          RERUN_TOKEN: ${{ github.token }}
           BRANCH: ${{ github.ref_name }}
         run: |
           set -euo pipefail
@@ -271,10 +279,10 @@ jobs:
                                .conclusion == "startup_failure")
                       | .id')"
                     for run_id in $rerun_ids; do
-                      if gh run rerun "$run_id" --failed 2>rerun_err.txt; then
+                      if GH_TOKEN="$RERUN_TOKEN" gh run rerun "$run_id" --failed 2>rerun_err.txt; then
                         echo "bounded re-run issued for run $run_id (failed jobs only)"
                         requeued=$((requeued + 1))
-                      elif gh run rerun "$run_id" 2>>rerun_err.txt; then
+                      elif GH_TOKEN="$RERUN_TOKEN" gh run rerun "$run_id" 2>>rerun_err.txt; then
                         echo "bounded re-run issued for run $run_id (whole run - startup-failure class)"
                         requeued=$((requeued + 1))
                       else
