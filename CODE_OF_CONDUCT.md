@@ -14,6 +14,7 @@ In the interest of fostering an open, professional, and rigorous engineering env
 `oxyzenQ-systems` operates on a philosophy of **"Boring and Serious"** engineering. We value technical precision, honest discussion, and high-quality code over hype or drama.
 
 Examples of behavior that contributes to a positive environment:
+
 * Demonstrating empathy and kindness toward other people.
 * Being respectful of differing opinions, viewpoints, and experiences.
 * Giving and gracefully accepting constructive feedback.
@@ -21,6 +22,7 @@ Examples of behavior that contributes to a positive environment:
 * Accepting responsibility and apologizing to those affected by our mistakes, and learning from the experience.
 
 Examples of unacceptable behavior:
+
 * The use of sexualized language or imagery, and unwelcome sexual attention or advances.
 * Trolling, insulting or derogatory comments, and personal or political attacks.
 * Public or private harassment.
@@ -51,3 +53,21 @@ All complaints will be reviewed and investigated promptly and fairly. The Archit
 ## Attribution
 
 This Code of Conduct is adapted from the [Contributor Covenant](https://www.contributor-covenant.org), version 2.0.
+
+<!-- ZELYNIC-DISCLAIMER -->
+<!--
+  Documentation Disclaimer — read before relying on any data point.
+
+  This document may contain stale data, hardcoded counts, or outdated
+  file paths and symbol names. Maintainers update source code but may
+  forget to sync every doc — perfect sync across every .md file is a
+  known maintenance burden with diminishing returns.
+
+  Source code (`src/**/*.rs`, `ebpf/src/**/*.rs`) is the single source of
+  truth. Always cross-check against the actual source files before
+  relying on any specific number (target count, LOC, rate bound),
+  file path, function name, or config key.
+
+  If you find a discrepancy, please open a PR — the doc is wrong, not
+  the source.
+-->
