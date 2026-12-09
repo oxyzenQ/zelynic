@@ -264,13 +264,13 @@ jobs:
                   if [ "$rerun_issued" -eq 0 ]; then
                     rerun_issued=1
                     requeued=0
-                    rerunnable_ids="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$head_sha&per_page=100" --jq '
+                    rerun_ids="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$head_sha&per_page=100" --jq '
                       .workflow_runs[]
                       | select(.name != "Dragon Guard - Task Ship")
                       | select(.conclusion == "failure" or .conclusion == "timed_out" or
                                .conclusion == "startup_failure")
                       | .id')"
-                    for run_id in $rerunnable_ids; do
+                    for run_id in $rerun_ids; do
                       if gh run rerun "$run_id" --failed 2>rerun_err.txt; then
                         echo "bounded re-run issued for run $run_id (failed jobs only)"
                         requeued=$((requeued + 1))
