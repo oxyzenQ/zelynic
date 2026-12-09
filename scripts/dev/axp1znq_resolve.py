@@ -58,6 +58,15 @@ def build_parser() -> argparse.ArgumentParser:
         help="stop at the first live address and print it alone (for $(...) capture)",
     )
     parser.add_argument("--json", action="store_true", help="machine report instead of a table")
+    parser.add_argument(
+        "--candidates",
+        action="store_true",
+        help=(
+            "print every active catalog address one per line (authored order), "
+            "no probing - for seats whose own consumer read IS the gate "
+            "(night-solid-defense-4, the consumer-is-the-gate law)"
+        ),
+    )
     parser.add_argument("--attempts", type=int, default=2, help="probe attempts per address")
     parser.add_argument(
         "--connect-timeout",
@@ -84,6 +93,9 @@ def main() -> int:
     if args.first and args.json:
         print("--first and --json cannot ride together", file=sys.stderr)
         return 2
+    if args.candidates and (args.first or args.json):
+        print("--candidates cannot ride with --first or --json", file=sys.stderr)
+        return 2
     try:
         with open(args.file, "r", encoding="utf-8") as handle:
             text = handle.read()
@@ -95,6 +107,17 @@ def main() -> int:
     if not entries:
         print(f"AXP1-ZnQ resolver: {args.file} carries no active address", file=sys.stderr)
         return 2
+
+    # night-solid-defense-4 (the consumer-is-the-gate law): when the
+    # seat's own consumer read is the only honest gate (the dists/
+    # listing, served per-connection by the archive's fleet), the
+    # resolver hands the whole ordered pool over and the seat's read
+    # decides - a one-connection probe verdict cannot speak for the
+    # next connection under a per-connection lottery.
+    if args.candidates:
+        for entry in entries:
+            print(entry.target)
+        return 0
 
     banner = "AXP1-ZnQ (Architect's eXecution Protocol 1) resolver"
     print(f"{banner}: {args.file}, {len(entries)} candidate(s)", file=sys.stderr)

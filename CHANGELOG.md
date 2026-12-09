@@ -851,6 +851,29 @@ v80.0.0
 
 ### Fixed
 
+- **night-solid-defense-4: the consumer-is-the-gate law — the
+  listing seats' own scrape IS the failover walk, closing the
+  per-connection lottery the client-fidelity pass could not beat.**
+  The 2026-12-09 evidence closed the loop: the same curl identity
+  drew 200 and 403 on back-to-back connections through
+  archive.ubuntu.com's 24-address pool (five sequential sandbox hits:
+  403, 403, 200, 403, 403 on four different IPs), so no
+  one-connection probe — stdlib or curl — can speak for the seat's
+  own next connection. The resolver grew `--candidates` (print the
+  whole ordered pool, no probing), and the three latest-head listing
+  seats (`netrunner-night-c77.yml`, `supermassive.yml`,
+  `supermassive-e2e.yml`) now walk the pool themselves: each
+  address's dists/ listing is read by the seat's own curl with the
+  retry contract, and the first listing that actually reads wins —
+  the exact failover law, judged by the only read that matters. The
+  per-connection lottery cannot hand the walk a mirror its own
+  consumer cannot read, because there is no separate consumer
+  anymore: the walk and the read are one act. (The
+  night-solid-defense-3 client-fidelity machinery stays: the probe
+  core's opt-in curl client, the resolver's `--probe-with`, and the
+  eleventh edge-proof law — the walker seats simply graduated past
+  probing to the stricter gate.)
+
 - **night-solid-defense-3: the client-fidelity law — a lane probes AS
   the client that actually consumes, closing the walker class the
   2026-12-09 slot commit exposed (path fidelity is not enough when

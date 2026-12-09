@@ -491,31 +491,36 @@ jobs:
           # InRelease 200 while 403ing the directory index (the
           # 2026-12-07 fleet evidence this seat now carries), so the
           # walk demands the artifact the seat actually reads.
-          # night-solid-defense-3 (the client-fidelity law): the
-          # walk judges AS the seat's own consumer - the 2026-12-09
-          # slot commit proved the archive can serve the stdlib probe
-          # a 200 on dists/ in the same second the seat's curl scrape
-          # drew 403 six times, so a listing seat is only judged
-          # honestly by the client that reads it: --probe-with curl.
-          MIRROR="$(python3 scripts/dev/axp1znq_resolve.py \
+          # night-solid-defense-4 (the consumer-is-the-gate law): the
+          # dists/ listing is served per-connection by the archive's
+          # fleet (the 2026-12-09 evidence: the same curl identity
+          # drew 200 and 403 on back-to-back connections through the
+          # archive's 24-address pool), so no one-connection probe
+          # can speak for the seat's own read. The walk IS the
+          # scrape: the seat tries every catalog address in authored
+          # order and the first listing that actually reads wins -
+          # the exact failover law, judged by the only client that
+          # matters, the seat's own.
+          MIRROR=""
+          SUITES=""
+          for CANDIDATE in $(python3 scripts/dev/axp1znq_resolve.py \
             --file repos-for-ci/apt-mirrors.txt \
-            --probe-path dists/ \
-            --probe-with curl \
-            --first)"
-          echo "AXP1-ZnQ archive base: ${MIRROR}"
-          mkdir -p /tmp/stage/best && cd /tmp/stage/best
-          # NIGHT-dinner-12: the dists index + Release probes carry the
-          # curl retry contract (a plain-HTTP archive mirror 500s on
-          # its bad days; the resolver must not die on one bad poll).
-          SUITES=$(curl -fsSL --retry 6 --retry-all-errors --retry-delay 10 --retry-max-time 300 --connect-timeout 15 \
-            "${MIRROR}/dists/" \
-            | grep -oE 'href="[a-z0-9]+/"' | cut -d'"' -f2 | tr -d '/' \
-            | grep -v -- '-' | sort -u)
+            --candidates); do
+            echo "AXP1-ZnQ walk: ${CANDIDATE} - reading its dists/ listing"
+            # NIGHT-dinner-12: the read carries the curl retry contract
+            # (a plain-HTTP archive mirror 500s on its bad days).
+            SUITES=$(curl -fsSL --retry 2 --retry-all-errors --connect-timeout 15 --max-time 90 \
+              "${CANDIDATE}/dists/" \
+              | grep -oE 'href="[a-z0-9]+/"' | cut -d'"' -f2 | tr -d '/' \
+              | grep -v -- '-' | sort -u || true)
+            if test -n "$SUITES"; then MIRROR="$CANDIDATE"; break; fi
+          done
           if test -z "$SUITES"; then
-            echo "FAIL: the dists index resolved no base suites — archive restructure?"
-            curl -fsSL --retry 6 --retry-all-errors "${MIRROR}/dists/" | head -40 || true
+            echo "FAIL: no catalog address served the dists/ listing - the walk names the evidence above"
             exit 1
           fi
+          echo "AXP1-ZnQ archive base: ${MIRROR}"
+          mkdir -p /tmp/stage/best && cd /tmp/stage/best
           echo "base suites: $(echo "$SUITES" | tr '\n' ' ')"
           RELEASES=$(for s in $SUITES; do
             rel=$(curl -fsSL --retry 6 --retry-all-errors --retry-delay 10 --retry-max-time 300 --connect-timeout 15 \

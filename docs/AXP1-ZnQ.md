@@ -102,9 +102,17 @@ contract, the freshness witness off the response's own Date header);
 the default remains this module's stdlib GET, and the three
 latest-head listing seats (`netrunner-night-c77.yml`,
 `supermassive.yml`, `supermassive-e2e.yml` — every seat whose first
-consumer is the curl scrape) now probe with curl. The apt seats keep
-the stdlib client: apt is not curl, and no evidence says the archive
-discriminates the InRelease path by client. The Sunday refresher probes the whole
+consumer is the curl scrape) judge the listing with their own read
+(the consumer-is-the-gate law, night-solid-defense-4: the dists/
+listing is served per-connection by the archive's fleet — the same
+curl identity drew 200 and 403 on back-to-back connections through
+the archive's 24-address pool, 2026-12-09 — so the seat walks the
+whole ordered pool via `--candidates` and the first listing its own
+curl actually reads wins; a one-connection probe verdict cannot
+speak for the next connection under a per-connection lottery). The
+apt seats keep the stdlib client: apt is not curl, and no evidence
+says the archive discriminates the InRelease path by client. The
+Sunday refresher probes the whole
 catalog through `dists/noble/InRelease` — curation judges the mirror
 pool itself, suite-agnostic; seat precision happens at resolve time.
 
