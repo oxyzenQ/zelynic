@@ -24,7 +24,11 @@ code:
   8. duplicate honesty: two lines naming one address get one probe
      and one verdict - a flaky second read cannot bypass the
      never-empty guard into a zero-active rewrite; and no temp file
-     survives the write (the atomic-write law).
+     survives the write (the atomic-write law);
+  9. note-always: the commit note ships every pass - the explicit
+     quiet verdict when no catalog moved, the moved summaries when
+     one did, and no note at all on a dry run
+     (night-solid-defense-2).
 
 Run: python3 scripts/dev/axp1znq_edge_proof.py   (binds 127.0.0.1 only)
 """
@@ -336,11 +340,60 @@ def main() -> int:
     if not ok:
         failures.append("duplicate honesty / atomic write")
 
+    # 10. Note-always law (night-solid-defense-2): the commit note
+    #     ships every pass, never only when a catalog moved. The old
+    #     only-when-moved posture tied the note to the address lane
+    #     while the commit lane depends on it - a week where the
+    #     dependency sweep moved Cargo.lock but no address moved
+    #     shipped no note, so the commit job's artifact download died
+    #     the hard "Artifact not found" error that continue-on-error
+    #     absorbed into a red annotation on a green run (the
+    #     2026-12-07 Sunday pass, run 50). Three shapes pinned here:
+    #     a quiet pass writes the explicit quiet note, a moved pass
+    #     writes the moved summary, and a dry run writes no note.
+    note_quiet = tmp / "note-quiet.txt"
+    # --min-lines 1: the floor law would otherwise mark the 1-alive
+    # pool below the 10 default and the note would rightly carry the
+    # below-floor summary - the quiet shape needs the floor off, the
+    # note must never lie by omission.
+    refresh, target = run_refresher(
+        fresh_catalog,
+        tmp / "t10a",
+        extra=["--max-age-days", "14", "--min-lines", "1", "--note-file", str(note_quiet)],
+    )
+    ok = note_quiet.is_file() and "no catalog moved this pass" in note_quiet.read_text()
+
+    note_moved = tmp / "note-moved.txt"
+    moved_catalog = tmp / "moved.txt"
+    moved_catalog.write_text(f"http://127.0.0.1:{port}\nhttps://192.0.2.1/ubuntu\n")
+    refresh, target = run_refresher(
+        moved_catalog,
+        tmp / "t10b",
+        extra=["--max-age-days", "14", "--min-lines", "1", "--note-file", str(note_moved)],
+    )
+    ok = (
+        ok
+        and note_moved.is_file()
+        and "rewrote" in note_moved.read_text()
+        and "# down" in target.read_text()
+    )
+
+    note_dry = tmp / "note-dry.txt"
+    refresh, target = run_refresher(
+        fresh_catalog,
+        tmp / "t10c",
+        extra=["--max-age-days", "14", "--dry-run", "--note-file", str(note_dry)],
+    )
+    ok = ok and not note_dry.exists()
+    print(f"TEST note-always: {'PASS' if ok else 'FAIL'}")
+    if not ok:
+        failures.append("note-always law")
+
     server.shutdown()
     if failures:
         print(f"EDGE PROOF: FAIL ({failures})")
         return 1
-    print("EDGE PROOF: all nine laws hold")
+    print("EDGE PROOF: all ten laws hold")
     return 0
 
 

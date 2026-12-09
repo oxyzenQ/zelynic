@@ -36,8 +36,10 @@ The write law (mature LTS, minimal owner intervention):
     rewritten (a flaky runner probe must never erase the owner's
     pool) - the lane warns (::warning:: in CI) and names CALL THE
     OWNER in the note, the only critical it escalates;
-  - idempotent: unchanged catalog, unchanged file - no write, no
-    commit-note, no churn;
+  - idempotent: unchanged catalog, unchanged file - no catalog write,
+    no churn; the commit note (when --note-file is given) still ships
+    every pass, so a quiet week's commit body carries the week's
+    address verdict (the note-always law, night-solid-defense-2);
   - freshness: an HTTP address probed through --probe-path reads the
     index's own Date header; an index older than --max-age-days is
     STALE and fails the write (the owner asked for repos that are
@@ -65,6 +67,8 @@ from axp1znq_probe import (
 )
 
 DOWN_LINE = re.compile(r"^# down (\d{4}-\d{2}-\d{2}) ")
+
+BANNER = "AXP1-ZnQ (Architect's eXecution Protocol 1) refresher"
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -100,7 +104,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--note-file",
         default="",
-        help="commit-note path to write when the catalog moved (maintenance lane)",
+        help="commit-note path (maintenance lane); always written when given and not a dry run",
     )
     parser.add_argument("--dry-run", action="store_true", help="report only, write nothing")
     return parser
@@ -146,7 +150,6 @@ def refresh_one(
     unique_entries: dict = {}
     for entry in entries:
         unique_entries.setdefault(entry.raw, entry)
-    banner = "AXP1-ZnQ (Architect's eXecution Protocol 1) refresher"
     if not entries:
         return {
             "path": path,
@@ -154,7 +157,7 @@ def refresh_one(
             "critical": True,
             "wrote": False,
             "warn": False,
-            "summary": f"{banner}: {path.name} carries no active address - CALL THE OWNER",
+            "summary": f"{BANNER}: {path.name} carries no active address - CALL THE OWNER",
         }
 
     with concurrent.futures.ThreadPoolExecutor(
@@ -188,7 +191,7 @@ def refresh_one(
             "wrote": False,
             "warn": False,
             "summary": (
-                f"{banner}: {path.name} 0 alive of {len(unique_entries)} unique address(es) "
+                f"{BANNER}: {path.name} 0 alive of {len(unique_entries)} unique address(es) "
                 f"({len(entries)} lines) ({down} down, {stale} stale) - "
                 "catalog untouched, CALL THE OWNER"
             ),
@@ -210,7 +213,7 @@ def refresh_one(
 
     changed = new_text != original
     summary = (
-        f"{banner}: {path.name} {alive} alive of {len(unique_entries)} unique address(es) "
+        f"{BANNER}: {path.name} {alive} alive of {len(unique_entries)} unique address(es) "
         f"({len(entries)} lines), {down} down, {stale} stale "
         f"({'rewrote' if changed else 'no change'})"
     )
@@ -270,10 +273,27 @@ def main() -> int:
                 f"below the {args.min_lines}-address floor - CALL THE OWNER"
             )
 
-    moved = [r for r in records if r["changed"]]
-    if moved and not args.dry_run and args.note_file:
-        note = "\n".join(r["summary"] for r in moved)
-        Path(args.note_file).write_text(note + "\n", encoding="utf-8")
+    # The note-always law (night-solid-defense-2, rev 4): the note
+    # ships EVERY pass, never only when a catalog moved. The old
+    # only-when-moved posture tied the note's existence to the
+    # address lane while the commit lane depends on it - a week
+    # where the dependency sweep moved Cargo.lock but no address
+    # moved shipped no note, so no artifact existed, and the commit
+    # job's download died the hard "Artifact not found" error that
+    # continue-on-error absorbed into a red annotation on a green
+    # run (the 2026-12-07 Sunday pass, run 50). The note now states
+    # the week's address verdict every pass: the moved, critical and
+    # below-floor summaries when any of those fired (the note must
+    # never lie by omission), and the explicit quiet line when
+    # nothing moved. A dry run proves the verdicts and writes
+    # nothing, the same law the catalog write carries.
+    if args.note_file and not args.dry_run:
+        note_lines = [
+            r["summary"] for r in records if r["changed"] or r["critical"] or r["warn"]
+        ]
+        if not note_lines:
+            note_lines = [f"{BANNER}: no catalog moved this pass"]
+        Path(args.note_file).write_text("\n".join(note_lines) + "\n", encoding="utf-8")
         print(f"AXP1-ZnQ refresher: commit note written to {args.note_file}")
     return 0
 

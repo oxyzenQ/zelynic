@@ -851,6 +851,31 @@ v80.0.0
 
 ### Fixed
 
+- **night-solid-defense-2: the AXP1-ZnQ note ships every pass — the
+  note-always law closes the Dragon Guard run-50 class (a red
+  annotation on a green run, and a commit body that silently lost
+  its address verdict).** The refresher wrote the commit note only
+  when a catalog moved, while the commit lane depends on the note:
+  the 2026-12-07 Sunday pass swept serde 1.0.229 (yanked) into a
+  Cargo.lock move, no repos-for-ci address moved, so no note
+  existed, no `axp1-address-note` artifact was uploaded
+  (`if-no-files-found: ignore`), and the commit job's download died
+  the hard "Artifact not found" error that `continue-on-error`
+  absorbed — a green run carrying one red error annotation, and a
+  weekly commit body with no address section. The refresher now
+  writes the note unconditionally (the moved, critical and
+  below-floor summaries when any of those fired — the note must
+  never lie by omission — or the explicit quiet line when nothing
+  moved; a dry run still writes nothing), the upload and download
+  steps are hard (`if-no-files-found: error`, no
+  `continue-on-error`), and the quiet lane is silent and green by
+  construction: a missing note is a broken lane, not a quiet week.
+  Pinned by the new tenth law of the edge proof
+  (`axp1znq_edge_proof.py`: the quiet pass's explicit note, the
+  moved pass's summary note, and the dry run's no-note), and the
+  `docs/AXP1-ZnQ.md` wiring prose now states the law with the
+  run-50 evidence.
+
 - **night-depth-cleanup-2C-1: the histogram null-branch
   discriminator's first red proved the instrument itself broken —
   both lanes' probes now read the kernel honestly (run

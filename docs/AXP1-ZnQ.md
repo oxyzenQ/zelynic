@@ -129,8 +129,10 @@ writes the survivors back. The write law:
   same-directory temp file and `os.replace` — a mid-write failure
   can never leave the pool partial or empty for the diff gate to
   ship;
-- idempotent: unchanged catalog, unchanged file — no write, no
-  commit-note, no churn;
+- idempotent: unchanged catalog, unchanged file — no catalog write,
+  no churn; the commit note (when `--note-file` is given) still ships
+  every pass, so a quiet week's commit body carries the week's
+  address verdict (the note-always law, night-solid-defense-2);
 - `--dry-run` reports the verdicts and writes nothing.
 
 The probe's own contract carries the rev-3 laws too: a malformed
@@ -143,11 +145,13 @@ refresher's freshness contract (no witness, no PASS — alive-but-
 unwitnessed is the lie the catalog must not keep) while the resolver
 rides unchanged (freshness never blocks the pick); and the tcp kind
 refuses out-of-range ports as DOWN instead of letting the socket
-layer silently wrap them. The full law set is pinned by the nine-law
+layer silently wrap them. The full law set is pinned by the ten-law
 local harness (`scripts/dev/axp1znq_edge_proof.py`: the stale
 refusal, the resolve-despite-age pick, the all-dead exit 1, the fresh
 survivor, the malformed-HTTP DOWN, the `--first` stdout purity, the
-index-404 DOWN, the witness law, and duplicate-honesty-atomic-write).
+index-404 DOWN, the witness law, duplicate-honesty-atomic-write, and
+the note-always law — the quiet pass's explicit note, the moved
+pass's summary note, and the dry run's no-note).
 
 ## The wiring (the Sunday cadence)
 
@@ -165,8 +169,18 @@ mirrors it over the checkout the same rsync way as the prebuilt lane;
 the allowed-diff gates in both jobs admit `repos-for-ci/` beside the
 lockfiles and the prebuilt lane; the staging wall's explicit-path law
 holds (`git add repos-for-ci`, never a glob — the 9708883 leak
-class); and the refresher's note rides its own optional artifact into
-the commit body. Since night-cyber-blade-6 the commit lands on the
+class); and the refresher's note rides its own always-shipped
+artifact into the commit body — the note-always law
+(night-solid-defense-2): the refresher writes the note every pass
+(the moved, critical and below-floor summaries, or the explicit
+quiet line when nothing moved), never only when a catalog moved.
+The old optional posture tied the note's existence to the address
+lane while the commit lane depends on it: a week where the
+dependency sweep moved Cargo.lock but no address moved shipped no
+note, so no artifact existed, and the commit job's download died
+the hard "Artifact not found" error that continue-on-error absorbed
+into a red annotation on a green run (the 2026-12-07 Sunday pass,
+run 50). Since night-cyber-blade-6 the commit lands on the
 `night-maintenance-weekly` slot branch (never direct on main): the
 Dragon Guard - Task Ship lane (`pr-ship.yml`) opens the pull request
 for it, waits for every workflow run on the branch head to report
@@ -207,7 +221,7 @@ never-empty guard keeps the catalog untouched, the lane calls the
 owner), the failover pick ignoring a reported-but-nonblocking age,
 the all-dead exit-1 loud, and the fresh survivor written back. The
 harness doubles as the probe core's regression gate: any future probe
-change must keep all four green.
+change must keep all ten green.
 
 ## The honest edges
 
