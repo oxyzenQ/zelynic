@@ -530,14 +530,16 @@ jobs:
           # workflow_dispatch by the very user the bypass names — the
           # ruleset scores the token's identity, not the dispatch
           # actor). The PAT carries Contents: read/write on this repo
-          # and nothing else, and the lane's diff gates below confine
-          # what it can ever push to Cargo.lock files, the prebuilt
-          # lane and the repos-for-ci catalog — so the identity that
-          # clears the ruleset cannot widen what the lane ships. The
-          # || fallback keeps the checkout alive before the owner
-          # lands the secret; the validate job's preflight above owns
-          # the loud, fast failure instead of this job dying cryptic
-          # after the sweep burned.
+          # plus the Pull requests and Actions: write seats the ship
+          # lane's own doors need (the inventory lives in
+          # docs/MAINTENANCE.md §1), and the lane's diff gates below
+          # confine what it can ever push to Cargo.lock files, the
+          # prebuilt lane and the repos-for-ci catalog — so the
+          # identity that clears the ruleset cannot widen what the
+          # lane ships. The || fallback keeps the checkout alive
+          # before the owner lands the secret; the validate job's
+          # preflight above owns the loud, fast failure instead of
+          # this job dying cryptic after the sweep burned.
           token: ${{ secrets.MAINTENANCE_PAT || github.token }}
           fetch-depth: 0
           # The estate's one DELIBERATE persist-credentials exception

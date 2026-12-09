@@ -851,6 +851,37 @@ v80.0.0
 
 ### Fixed
 
+- **night-independent-2: the Task Ship lane regains hands-off
+  shipping — one bounded re-run round redeems a flaky first red on
+  the slot head before the lane gives up.** The 2026-12-09 slot
+  pass proved the gap live: the ROOT limiter depth stresstest leg
+  failed attempt 1 and passed attempt 2 on the same tree
+  (shared-runner contention), and the FAIL verdict aborted the
+  auto-merge four times — landing the weekly commit took a human
+  re-run plus a manual merge dispatch, the exact Sunday-morning
+  babysitting the lane was built to remove. The verdict's FAIL
+  branch now issues exactly one `gh run rerun --failed` round per
+  invocation (the whole-run fallback covers the startup-failure
+  class; action_required runs are skipped — they cannot re-run
+  without approval), the wait continues on the same head, and a red
+  that survives its re-run — or a second red after the round was
+  spent — exits hard with the lane list: nothing ships. The wait
+  window grows to hold the battery plus one redeemed attempt (140
+  polls of 30 s, the exempt-set cap 45 -> 75 minutes), and the
+  workflow declares `actions: write` so the github.token fallback
+  keeps the re-run door the primary PAT already carries. The audit
+  that found it also verified the estate's supply-chain shape
+  against the zejtron reference: the two main rulesets (the quality
+  PR gate + required "build.sh check-all -q" check with the
+  OrganizationAdmin bypass; the safety deletion/non-fast-forward
+  pair with no bypass), the sentinel's pre/post cargo-audit
+  verdict, the strict Cargo.lock + ebpf-prebuilt/ + repos-for-ci/
+  diff walls, and the slot-branch ship path all held — the bot's
+  landed commit stayed inside the allow-list. Direct-push-to-main
+  (the zejtron ship shape) stays deliberately NOT adopted here: the
+  battery-verified squash merge is the stronger last mile, and the
+  PR battery's compute is free on a public repo.
+
 - **night-solid-defense-4: the consumer-is-the-gate law — the
   listing seats' own scrape IS the failover walk, closing the
   per-connection lottery the client-fidelity pass could not beat.**
