@@ -9,6 +9,14 @@
 Thank you for your interest in contributing to zelynic! This document covers
 the build process, project structure, and coding standards.
 
+## Code of Conduct
+
+Participation in every project space (issues, pull requests, discussions)
+rides on the [Code of Conduct](CODE_OF_CONDUCT.md) — the estate runs on
+precision and honest discussion, and the short version of its standards is
+"boring and serious": report anything abusive to
+[oxyzenQ@proton.me](mailto:oxyzenQ@proton.me).
+
 ## Contributor License Agreement
 
 zelynic is dual-licensed (AGPL-3.0-only + Commercial), so contributions
