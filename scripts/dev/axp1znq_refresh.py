@@ -288,9 +288,7 @@ def main() -> int:
     # nothing moved. A dry run proves the verdicts and writes
     # nothing, the same law the catalog write carries.
     if args.note_file and not args.dry_run:
-        note_lines = [
-            r["summary"] for r in records if r["changed"] or r["critical"] or r["warn"]
-        ]
+        note_lines = [r["summary"] for r in records if r["changed"] or r["critical"] or r["warn"]]
         if not note_lines:
             note_lines = [f"{BANNER}: no catalog moved this pass"]
         Path(args.note_file).write_text("\n".join(note_lines) + "\n", encoding="utf-8")
