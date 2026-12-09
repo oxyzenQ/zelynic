@@ -851,6 +851,32 @@ v80.0.0
 
 ### Fixed
 
+- **night-solid-defense-3: the client-fidelity law — a lane probes AS
+  the client that actually consumes, closing the walker class the
+  2026-12-09 slot commit exposed (path fidelity is not enough when
+  the archive discriminates by client identity).** The three
+  latest-head listing seats walked the catalog with the stdlib probe
+  while their consumer is curl, and the archive proved the gap live:
+  the stdlib probe read the dists/ listing 200 in the same second
+  the seat's curl scrape drew 403 six times over a minute — the
+  resolver picked a mirror its own consumer could not read, the walk
+  died on the scrape, and the Task Ship lane refused the merge (the
+  lane never merges red). The probe core now speaks two clients: the
+  default stdlib GET (unchanged, the refresher and the apt seats keep
+  it) and the opt-in curl client — one curl process per attempt,
+  curl's own default identity, the same verdict contract (2xx PASS,
+  the freshness witness off the response's own Date header via
+  `%header{date}`, an HTTP error an HTTP verdict, never an
+  "unreachable"). The resolver grew `--probe-with
+  {stdlib,curl}`, and the three listing seats
+  (`netrunner-night-c77.yml`, `supermassive.yml`,
+  `supermassive-e2e.yml` — every seat whose first consumer is the
+  curl scrape) now probe with curl. Pinned by the new eleventh law
+  of the edge proof (a server that serves the stdlib client and 403s
+  the curl client on the same URL yields opposite verdicts per
+  client, and the curl client carries the freshness witness on a
+  friendly server); all eleven laws hold locally.
+
 - **night-solid-defense-2: the AXP1-ZnQ note ships every pass — the
   note-always law closes the Dragon Guard run-50 class (a red
   annotation on a green run, and a commit body that silently lost

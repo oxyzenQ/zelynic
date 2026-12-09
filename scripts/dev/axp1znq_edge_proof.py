@@ -28,7 +28,13 @@ code:
   9. note-always: the commit note ships every pass - the explicit
      quiet verdict when no catalog moved, the moved summaries when
      one did, and no note at all on a dry run
-     (night-solid-defense-2).
+     (night-solid-defense-2);
+  10. client fidelity (night-solid-defense-3): a server that serves
+     the stdlib client and 403s the curl client on the same URL is
+     DOWN under the curl client and PASS under the stdlib client -
+     the verdict follows the client the seat reads with, and the
+     curl client carries the freshness witness (the Date header off
+     the response's own head) the same way the stdlib one does.
 
 Run: python3 scripts/dev/axp1znq_edge_proof.py   (binds 127.0.0.1 only)
 """
@@ -127,6 +133,33 @@ class FlakyFirstReadHandler(http.server.BaseHTTPRequestHandler):
             # RST the connection: the client sees ConnectionResetError.
             self.connection.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0))
             self.connection.close()
+            return
+        self.send_response_only(200)
+        self.send_header("Date", FRESH_DATE)
+        self.send_header("Content-Type", "text/plain")
+        self.send_header("Content-Length", str(len(BODY)))
+        self.end_headers()
+        self.wfile.write(BODY)
+
+    def log_message(self, *args):
+        pass
+
+
+class ClientFidelityHandler(http.server.BaseHTTPRequestHandler):
+    """Serves the stdlib client 200 and 403s the curl client on the
+    same URL - the archive.ubuntu.com dists/ listing shape (the
+    2026-12-09 walker evidence: the archive served the stdlib probe
+    a 200 in the same second the seat's curl scrape drew 403)."""
+
+    def do_GET(self):
+        agent = self.headers.get("User-Agent", "")
+        # curl's default UA starts with "curl/"; the stdlib probe
+        # speaks AXP1-ZnQ-probe/1 (axp1znq_probe.py's own header).
+        if agent.startswith("curl/"):
+            self.send_response_only(403)
+            self.send_header("Date", FRESH_DATE)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
             return
         self.send_response_only(200)
         self.send_header("Date", FRESH_DATE)
@@ -389,11 +422,44 @@ def main() -> int:
     if not ok:
         failures.append("note-always law")
 
+    # 11. Client fidelity (night-solid-defense-3): a server that
+    #     serves the stdlib client and 403s the curl client on the
+    #     same URL must yield opposite verdicts per client - the
+    #     verdict follows the client the seat reads with. The stdlib
+    #     walk picks the address; the curl walk walks past it (and
+    #     fails loud on this one-candidate catalog); the curl client
+    #     on a friendly server carries the freshness witness (the
+    #     Date header) the same way the stdlib one does.
+    cf = http.server.ThreadingHTTPServer(("127.0.0.1", 0), ClientFidelityHandler)
+    cport = cf.server_address[1]
+    threading.Thread(target=cf.serve_forever, daemon=True).start()
+    cf_catalog = tmp / "cf.txt"
+    cf_catalog.write_text(f"http://127.0.0.1:{cport}\n")
+    stdlib_pick = run_resolver(cf_catalog, extra=["--first"])
+    curl_pick = run_resolver(cf_catalog, extra=["--first", "--probe-with", "curl"])
+    ok = (
+        stdlib_pick.returncode == 0
+        and f"127.0.0.1:{cport}" in stdlib_pick.stdout
+        and curl_pick.returncode == 1
+        and "HTTP 403" in curl_pick.stderr
+    )
+    # and the curl client reads the Date header (freshness witness)
+    # on a friendly server: the resolver narration names the age.
+    friendly = run_resolver(
+        fresh_catalog,
+        extra=["--first", "--probe-with", "curl"],
+    )
+    ok = ok and friendly.returncode == 0 and "index age 0d" in friendly.stderr
+    cf.shutdown()
+    print(f"TEST client-fidelity: {'PASS' if ok else 'FAIL'}")
+    if not ok:
+        failures.append("client fidelity")
+
     server.shutdown()
     if failures:
         print(f"EDGE PROOF: FAIL ({failures})")
         return 1
-    print("EDGE PROOF: all ten laws hold")
+    print("EDGE PROOF: all eleven laws hold")
     return 0
 
 

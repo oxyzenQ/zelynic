@@ -30,7 +30,20 @@ The catalog law (repos-for-ci/*.txt):
   - a bare hostname is accepted and defaults to https (defensive for
     an owner-authored line, never used by the shipped catalog);
   - stdlib only (urllib, socket, concurrent.futures) - no third-party
-    dependency joins the maintenance surface, the LTS law.
+    dependency joins the maintenance surface, the LTS law;
+  - the HTTP probe speaks two clients (night-solid-defense-3): the
+    default is this module's own stdlib GET (urllib, UA
+    AXP1-ZnQ-probe/1); the opt-in curl client has the walk shell out
+    to the curl binary with curl's own default identity, for seats
+    whose consumer IS curl. An archive can serve a listing to one
+    client and 403 it to another on the same URL (the 2026-12-09
+    walker evidence, run 51's slot commit: the stdlib probe read the
+    dists/ index 200 in the same second the seat's curl scrape drew
+    403 six times), so a listing seat is only judged honestly by the
+    client that reads it. The curl client is per-call opt-in - the
+    refresher and the apt seats keep the stdlib client - and curl is
+    a system binary the seats already depend on, not a Python
+    dependency: the stdlib-only law holds.
 
 Every function here is thread-safe and allocation-quiet: the refresher
 probes a whole catalog on a thread pool, so nothing in this module
@@ -41,6 +54,7 @@ from __future__ import annotations
 
 import http.client
 import socket
+import subprocess
 import time
 import urllib.error
 import urllib.request
@@ -110,6 +124,114 @@ def index_age_days(date_header: str, now: datetime) -> Optional[int]:
     if published.tzinfo is None:
         published = published.replace(tzinfo=timezone.utc)
     return max(0, int((now - published).total_seconds() // 86400))
+
+
+def probe_http_curl(
+    target: str,
+    probe_path: str = "",
+    connect_timeout: float = 4.0,
+    total_timeout: float = 15.0,
+    attempts: int = 2,
+    max_age_days: Optional[int] = None,
+) -> ProbeResult:
+    """Probe one HTTP(S) address as curl, the client-fidelity shape.
+
+    night-solid-defense-3: the seats that read a mirror with curl are
+    judged by curl's own identity, not this module's stdlib GET. An
+    archive can serve a URL to one client and 403 it to another on
+    the same second (the 2026-12-09 walker evidence: the stdlib probe
+    read the dists/ listing 200 while the seat's curl scrape drew 403
+    six times over a minute), so a seat whose consumer is curl is
+    only judged honestly by curl. One curl process per attempt, the
+    same verdict contract as probe_http (2xx PASS, freshness off the
+    response's own Date header, everything else DOWN with a narrated
+    reason); curl's exit status and stderr carry the failure detail
+    the same way urllib's exceptions do.
+    """
+    url = target
+    if probe_path:
+        url = f"{target.rstrip('/')}/{probe_path.lstrip('/')}"
+    last_detail = "no attempt made"
+    for attempt in range(1, max(1, attempts) + 1):
+        started = time.perf_counter()
+        try:
+            completed = subprocess.run(
+                [
+                    "curl",
+                    "-fsS",
+                    "--connect-timeout",
+                    str(int(max(1, connect_timeout))),
+                    "--max-time",
+                    str(int(max(1, total_timeout))),
+                    # %header{date}: one line, the first Date header's
+                    # value, empty when absent (curl >= 7.84; the
+                    # nested-brace form %{header{date}} parses as a
+                    # broken variable on curl 8.x - verified live).
+                    "-w",
+                    "\n%{http_code} %header{date}",
+                    url,
+                ],
+                capture_output=True,
+                text=True,
+                timeout=total_timeout + 10.0,
+            )
+            latency_ms = int((time.perf_counter() - started) * 1000)
+            if completed.returncode == 22:
+                # curl -f folds a non-2xx into exit 22; the stderr
+                # tail names the code. Same contract as urllib's
+                # HTTPError branch: an HTTP error is an HTTP verdict,
+                # never an "unreachable".
+                import re as _re
+
+                code_match = _re.search(r"returned error: (\d{3})", completed.stderr)
+                code = code_match.group(1) if code_match else "???"
+                last_detail = f"HTTP {code} on the probe path (curl)"
+            elif completed.returncode != 0:
+                reason = (
+                    " ".join(completed.stderr.split())[:120] or f"curl exit {completed.returncode}"
+                )
+                last_detail = f"unreachable ({reason})"
+            else:
+                # the stamp is the last line: "200 Wed, 09 Dec 2026 ..."
+                # (status, one space, the Date value, possibly empty).
+                stamp = completed.stdout.rpartition("\n")[2]
+                status_text = stamp.split(" ", 1)[0] if stamp else ""
+                date_header = stamp[len(status_text) :].strip()
+                try:
+                    status = int(status_text)
+                except ValueError:
+                    status = 0
+                if 200 <= status < 300:
+                    now = datetime.now(timezone.utc)
+                    age = index_age_days(date_header, now)
+                    if age is None and max_age_days is not None and probe_path:
+                        return ProbeResult(
+                            VERDICT_STALE,
+                            latency_ms,
+                            None,
+                            "no freshness witness (Date header missing or unparsable)",
+                        )
+                    if age is not None and max_age_days is not None and age > max_age_days:
+                        return ProbeResult(
+                            VERDICT_STALE,
+                            latency_ms,
+                            age,
+                            f"stale index (age {age}d > {max_age_days}d)",
+                        )
+                    shape = f"HTTP {status} (curl)"
+                    if age is not None:
+                        shape += f", index age {age}d"
+                    return ProbeResult(VERDICT_PASS, latency_ms, age, shape)
+                last_detail = f"HTTP {status} on the probe path (curl)"
+        except OSError as why:
+            reason = " ".join(str(why).split())[:120]
+            last_detail = f"unreachable ({reason})"
+        except subprocess.TimeoutExpired as why:
+            reason = " ".join(str(why).split())[:120]
+            last_detail = f"unreachable (curl run over {total_timeout + 10.0:.0f}s: {reason})"
+        if attempt < attempts:
+            time.sleep(1.0)
+    return ProbeResult(VERDICT_DOWN, None, None, f"{last_detail} after {attempts} attempt(s)")
 
 
 def probe_http(
@@ -248,11 +370,20 @@ def probe_entry(
     total_timeout: float = 15.0,
     attempts: int = 2,
     max_age_days: Optional[int] = None,
+    client: str = "stdlib",
 ) -> ProbeResult:
-    """Dispatch one catalog entry to the probe its kind wants."""
+    """Dispatch one catalog entry to the probe its kind wants.
+
+    client: "stdlib" (this module's own GET) or "curl" (the walk
+    shells out to the curl binary with curl's own default identity -
+    night-solid-defense-3, the client-fidelity law: a seat whose
+    consumer is curl is judged by curl). The tcp kind ignores the
+    client - a socket connect has no HTTP identity to be faithful to.
+    """
     if entry.kind == "tcp":
         return probe_tcp(entry.target, connect_timeout=connect_timeout, attempts=attempts)
-    return probe_http(
+    http_probe = probe_http_curl if client == "curl" else probe_http
+    return http_probe(
         entry.target,
         probe_path=probe_path,
         connect_timeout=connect_timeout,

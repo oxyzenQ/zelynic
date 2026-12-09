@@ -352,9 +352,18 @@ jobs:
           # InRelease 200 while 403ing the directory index (the
           # 2026-12-07 fleet evidence this seat now carries), so the
           # walk demands the artifact the seat actually reads.
+          # night-solid-defense-3 (the client-fidelity law): the
+          # walk judges AS the seat's own consumer. The 2026-12-09
+          # slot commit proved the archive can serve the stdlib probe
+          # a 200 on dists/ in the same second the seat's curl scrape
+          # drew 403 six times - path fidelity alone is not enough
+          # when the archive discriminates by client identity - so
+          # this listing seat probes with curl's own identity
+          # (--probe-with curl), the client that reads the scrape.
           MIRROR="$(python3 scripts/dev/axp1znq_resolve.py \
             --file repos-for-ci/apt-mirrors.txt \
             --probe-path dists/ \
+            --probe-with curl \
             --first)"
           echo "AXP1-ZnQ archive base: ${MIRROR}"
           mkdir -p /tmp/stage/best && cd /tmp/stage/best

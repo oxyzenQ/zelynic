@@ -66,6 +66,16 @@ def build_parser() -> argparse.ArgumentParser:
         help="TCP-kind connect timeout s (HTTP probes ride the total timeout)",
     )
     parser.add_argument("--total-timeout", type=float, default=15.0, help="whole-request timeout s")
+    parser.add_argument(
+        "--probe-with",
+        choices=("stdlib", "curl"),
+        default="stdlib",
+        help=(
+            "HTTP probe client: stdlib (this module's own GET) or curl "
+            "(curl's own identity - night-solid-defense-3, for seats whose "
+            "consumer IS curl)"
+        ),
+    )
     return parser
 
 
@@ -98,6 +108,7 @@ def main() -> int:
             connect_timeout=args.connect_timeout,
             total_timeout=args.total_timeout,
             attempts=args.attempts,
+            client=args.probe_with,
         )
         results.append((entry, result))
         if result.verdict == VERDICT_DOWN:

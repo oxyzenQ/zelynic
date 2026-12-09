@@ -87,8 +87,24 @@ latest-head walkers probe `dists/` itself — their first consumer is
 the suite listing scrape, and InRelease aliveness does not imply
 listing aliveness: archive.ubuntu.com serves noble InRelease 200
 while 403ing the directory index (fleet evidence, 2026-12-07), so a
-walker that probed InRelease picked it and died on the scrape. The
-Sunday refresher probes the whole
+walker that probed InRelease picked it and died on the scrape.
+
+The probe client is per-seat by the same law
+(night-solid-defense-3, the client-fidelity law): a lane probes AS
+the client that actually consumes. The 2026-12-09 slot commit proved
+path fidelity alone is not enough — the stdlib probe read the
+archive's dists/ listing 200 in the same second the seat's curl
+scrape drew 403 six times, so the archive serves the listing to one
+client identity and 403s it to another on the same URL. The
+resolver's `--probe-with curl` walks the catalog with curl's own
+default identity (one curl process per attempt, the same verdict
+contract, the freshness witness off the response's own Date header);
+the default remains this module's stdlib GET, and the three
+latest-head listing seats (`netrunner-night-c77.yml`,
+`supermassive.yml`, `supermassive-e2e.yml` — every seat whose first
+consumer is the curl scrape) now probe with curl. The apt seats keep
+the stdlib client: apt is not curl, and no evidence says the archive
+discriminates the InRelease path by client. The Sunday refresher probes the whole
 catalog through `dists/noble/InRelease` — curation judges the mirror
 pool itself, suite-agnostic; seat precision happens at resolve time.
 
@@ -145,13 +161,13 @@ refresher's freshness contract (no witness, no PASS — alive-but-
 unwitnessed is the lie the catalog must not keep) while the resolver
 rides unchanged (freshness never blocks the pick); and the tcp kind
 refuses out-of-range ports as DOWN instead of letting the socket
-layer silently wrap them. The full law set is pinned by the ten-law
+layer silently wrap them. The full law set is pinned by the eleven-law
 local harness (`scripts/dev/axp1znq_edge_proof.py`: the stale
 refusal, the resolve-despite-age pick, the all-dead exit 1, the fresh
 survivor, the malformed-HTTP DOWN, the `--first` stdout purity, the
-index-404 DOWN, the witness law, duplicate-honesty-atomic-write, and
-the note-always law — the quiet pass's explicit note, the moved
-pass's summary note, and the dry run's no-note).
+index-404 DOWN, the witness law, duplicate-honesty-atomic-write, the
+note-always law, and the client-fidelity law - the opposite verdicts
+per client on a server that serves one and 403s the other).
 
 ## The wiring (the Sunday cadence)
 
@@ -201,7 +217,12 @@ discovery curl) and `supermassive-e2e.yml` (the jammy floor leg, the
 best-specs latest-kernel seat and the noble 6.8 family leg). Each
 seat swaps its hardcoded address for one resolver call — no new
 machinery needed, that is the point of the pool — and fails loud when
-nothing alive answers, never a dead default.
+nothing alive answers, never a dead default. Since
+night-solid-defense-3 the three listing seats (the latest-kernel
+walkers whose first consumer is the curl scrape) probe with
+`--probe-with curl` — the client-fidelity law, the same shape as the
+per-seat probe path: the walk demands the artifact the seat actually
+reads, with the client that actually reads it.
 
 The open adoption surface, named honestly: the pinned
 cloud-images.ubuntu.com URL in `supermassive-server.yml` (an image
@@ -221,7 +242,7 @@ never-empty guard keeps the catalog untouched, the lane calls the
 owner), the failover pick ignoring a reported-but-nonblocking age,
 the all-dead exit-1 loud, and the fresh survivor written back. The
 harness doubles as the probe core's regression gate: any future probe
-change must keep all ten green.
+change must keep all eleven green.
 
 ## The honest edges
 
