@@ -2893,11 +2893,14 @@ def stage_server_histogram():
             return None
         return hist
 
-    def _structural_pins(hist, label, failures):
+    def _structural_pins(hist, label, failures, torn_notes):
         """The mirror-arithmetic pins on every non-null half — the
         userspace read's own math, asserted wherever the half
         answers. The sum word's HEALTH is never asserted (its
-        lifetime semantics are the row's own); its ARITHMETIC is."""
+        lifetime semantics are the row's own); its ARITHMETIC is.
+        torn_notes collects the designed first-sample torn-window
+        reads (min>0, max==0) for the row's note — named, never
+        failed."""
         shift = hist.get("sample_shift")
         if shift != 10:
             failures.append(f"{label}: sample_shift {shift!r} != 10 (HIST_SAMPLE_SHIFT)")
@@ -2944,10 +2947,34 @@ def stage_server_histogram():
                     f"{label} {half_name}.size: derived count {count} != bucket "
                     f"samples {total} (the buckets are the count)"
                 )
-            if agg_min > agg_max:
+            if agg_min > agg_max and agg_max != 0:
                 failures.append(
                     f"{label} {half_name}.size: exact bounds incoherent: "
                     f"min {agg_min} > max {agg_max}"
+                )
+            elif agg_min > agg_max and agg_max == 0:
+                # The first-sample torn window (night-frontier-Z12):
+                # the kernel stores min BEFORE max (enforce_helpers's
+                # record site, two volatile replaces), the userspace
+                # read is one non-atomic 816-byte map copy, and a
+                # fresh row read between the two stores answers
+                # min>0 with max==0 — the only torn shape mid-stream
+                # can never produce (min only ratchets DOWN against
+                # an old min <= old max, so a torn mid-stream read
+                # stays min <= max). The hist.rs doc names the read's
+                # own contract ("a half can lag the other by an
+                # in-flight sample"); this pin stays STRICTER than
+                # that contract everywhere else. Named in the row's
+                # note, never a FAIL: a nanosecond window once per
+                # row lifetime is the designed seam, not a broken
+                # mirror (the 2026-12-09 PR-22 attempt-1 red was
+                # exactly this shape — min 150 > max 0, leg 2, 58.7
+                # GB of traffic, attempt 2 green).
+                torn_notes.append(
+                    f"{label} {half_name}.size: first-sample torn window "
+                    f"read (min {agg_min} > max 0) — the designed "
+                    "non-atomic-read seam hist.rs names; not a bounds "
+                    "failure"
                 )
             if count > 0 and agg_mean != agg_sum // count:
                 failures.append(
@@ -2969,7 +2996,8 @@ def stage_server_histogram():
     if hist1 is None:
         return False
     leg1_failures: list = []
-    _structural_pins(hist1, "leg 1", leg1_failures)
+    leg1_torn: list = []
+    _structural_pins(hist1, "leg 1", leg1_failures, leg1_torn)
     if leg1_failures:
         record(
             "server: histogram live proof (bulk traffic + depth JSON)",
@@ -2995,7 +3023,8 @@ def stage_server_histogram():
     run_zel(["u", str(a_id)], timeout=30)
 
     failures: list = []
-    _structural_pins(hist2, "leg 2", failures)
+    leg2_torn: list = []
+    _structural_pins(hist2, "leg 2", failures, leg2_torn)
 
     dl2 = ((hist2.get("download") or {}).get("size") or {}).get("samples", 0)
     ul2 = ((hist2.get("upload") or {}).get("size") or {}).get("samples", 0)
@@ -3071,6 +3100,12 @@ def stage_server_histogram():
         f"{((hist2.get('download') or {}).get('srtt') or {}).get('samples', 0)} "
         "(named, not asserted — loopback physics)"
     )
+    # The designed seam, named on the row it was read in: the torn
+    # notes ride the PASS detail (and the FAIL detail too — the
+    # evidence stays with the row either way).
+    torn = leg1_torn + leg2_torn
+    if torn:
+        note += "; " + "; ".join(torn)
     if failures:
         record(
             "server: histogram live proof (bulk traffic + depth JSON)",
