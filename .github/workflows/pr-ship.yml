@@ -12,7 +12,10 @@
 #   force-pushes the night-maintenance-weekly slot branch
 #   -> THIS lane opens the pull request (idempotent)
 #   -> the full unfiltered battery runs on the branch head
-#   -> every workflow run reports green
+#   -> every workflow run reports green (a single first red earns
+#      exactly one bounded re-run round on the same head — the
+#      night-independent-2 law; a red that survives its re-run
+#      ships nothing)
 #   -> the squash lands on main (byte-for-byte subject and body,
 #      Signed-off-by included)
 #   -> the head branch deletes right after the merge
@@ -58,11 +61,17 @@
 # branch is the trigger; the dispatch buttons are the owner's
 # manual doors). The ceiling is the law's own exception for this
 # lane: the wait loop must outlive the battery it waits for — the
-# Supermassive lanes alone run ~24 minutes — and shipping the
-# weekly commit is maintenance-critical work, so pr-ship.yml rides
-# the night-fly-1 exempt set (check-timeout-caps.py) beside
-# release.yml and maintenance.yml, at the same 45-minute cap the
-# sentinel's validate job carries.
+# Supermassive lanes alone run ~24 minutes, and since
+# night-independent-2 the loop also holds one bounded re-run round
+# (a first red lane re-executes on the same head before the lane
+# gives up — the measured E2E stresstest legs flake under
+# shared-runner contention: the 2026-12-09 slot pass failed the
+# ROOT limiter depth leg on attempt 1 and passed attempt 2 on the
+# same tree, which cost the lane its auto-merge and a human
+# rescue), so the window is the battery plus one redeemed attempt.
+# Shipping the weekly commit is maintenance-critical work, so
+# pr-ship.yml rides the night-fly-1 exempt set (check-timeout-caps.py)
+# beside release.yml and maintenance.yml, at a 75-minute cap.
 name: Dragon Guard - Task Ship
 
 on:
@@ -90,16 +99,24 @@ concurrency:
 permissions:
   contents: read
   pull-requests: write
+  # night-independent-2: the bounded re-run round re-executes a red
+  # lane on the same head (`gh run rerun`). The primary GH_TOKEN
+  # (MAINTENANCE_PAT) already carries the Actions: write seat, but
+  # the `|| github.token` fallback must not silently lose the
+  # re-run door the lane's own law depends on — declaring the scope
+  # keeps the fallback path functional instead of degrading it to
+  # warn-and-give-up.
+  actions: write
 
 jobs:
   ship:
     name: open or merge the task pull request
     runs-on: ubuntu-26.04
     # The night-fly-1 exempt-set cap (the header comment's law): the
-    # loop polls every 30 seconds and 80 attempts ride well inside
-    # the window the slowest battery lane (Supermassive, ~24
-    # minutes) needs.
-    timeout-minutes: 45
+    # loop polls every 30 seconds and 140 attempts hold the battery
+    # plus one bounded re-run round — the slowest lane (Supermassive,
+    # ~24 minutes) run twice over — inside the window.
+    timeout-minutes: 75
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7, NIGHT-hunt-20 SHA pin
@@ -163,20 +180,23 @@ jobs:
           BRANCH: ${{ github.ref_name }}
         run: |
           set -euo pipefail
-          # The green proof is the set of workflow runs on the pull
-          # request's head commit — real entities that cannot linger
-          # as ghost placeholders. Check runs can: a placeholder can
-          # sit in_progress long after every workflow run on the
-          # same commit is already green, which would hold the
-          # verdict at WAIT until the window expired. A cancelled
-          # run is a superseded sibling event (a newer push to the
-          # same ref), not a failure — the surviving run on the same
-          # commit carries the verdict. The verdict also carries a
-          # floor: the review lanes below must all be present and
-          # green, because runs can register late — merging on
-          # whatever happens to exist would let one lane stand in
-          # for the whole battery.
-          for attempt in $(seq 1 80); do
+          # night-independent-2: exactly one bounded re-run round per
+          # invocation (the rerun_issued latch below). The verdict
+          # polls the real workflow runs on the pull request's head
+          # commit — real entities that cannot linger as ghost
+          # placeholders. Check runs can: a placeholder can sit
+          # in_progress long after every workflow run on the same
+          # commit is already green, which would hold the verdict at
+          # WAIT until the window expired. A cancelled run is a
+          # superseded sibling event (a newer push to the same ref),
+          # not a failure — the surviving run on the same commit
+          # carries the verdict. The verdict also carries a floor:
+          # the review lanes below must all be present and green,
+          # because runs can register late — merging on whatever
+          # happens to exist would let one lane stand in for the
+          # whole battery.
+          rerun_issued=0
+          for attempt in $(seq 1 140); do
             state_line="$(gh pr view "$BRANCH" \
               --json state,mergeStateStatus,headRefOid \
               --jq '[.state, .mergeStateStatus, .headRefOid] | @tsv')"
@@ -226,6 +246,52 @@ jobs:
                     | select(.conclusion == "failure" or .conclusion == "timed_out" or
                              .conclusion == "action_required" or .conclusion == "startup_failure")
                     | "  - \(.name): \(.conclusion) (run \(.id))"' || true
+                  # night-independent-2 (the bounded re-run): a single
+                  # first red earns exactly one re-run round on the
+                  # same head. The measured E2E stresstest legs flake
+                  # under shared-runner contention (the 2026-12-09
+                  # slot pass: the ROOT limiter depth leg failed
+                  # attempt 1 and passed attempt 2 on the same tree,
+                  # aborting the auto-merge until a human re-ran the
+                  # lane and dispatched the merge by hand). The gate
+                  # automates that one human step — the same tree,
+                  # real re-execution, no verdict relaxation — and it
+                  # stays bounded and loud: a red that survives its
+                  # re-run (or a second red after the round was
+                  # spent) exits hard and nothing ships.
+                  # action_required runs cannot re-run without
+                  # approval and are skipped with a warning.
+                  if [ "$rerun_issued" -eq 0 ]; then
+                    rerun_issued=1
+                    requeued=0
+                    rerunnable_ids="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$head_sha&per_page=100" --jq '
+                      .workflow_runs[]
+                      | select(.name != "Dragon Guard - Task Ship")
+                      | select(.conclusion == "failure" or .conclusion == "timed_out" or
+                               .conclusion == "startup_failure")
+                      | .id')"
+                    for run_id in $rerunnable_ids; do
+                      if gh run rerun "$run_id" --failed 2>rerun_err.txt; then
+                        echo "bounded re-run issued for run $run_id (failed jobs only)"
+                        requeued=$((requeued + 1))
+                      elif gh run rerun "$run_id" 2>>rerun_err.txt; then
+                        echo "bounded re-run issued for run $run_id (whole run - startup-failure class)"
+                        requeued=$((requeued + 1))
+                      else
+                        echo "::warning::run $run_id could not be re-run:"
+                        cat rerun_err.txt >&2
+                      fi
+                    done
+                    if [ "$requeued" -gt 0 ]; then
+                      echo "the bounded re-run round is in flight; the wait continues on the same head"
+                      sleep 30
+                      continue
+                    fi
+                    echo "::error::no failed run accepted a re-run (rerunnable set empty or refused)"
+                  else
+                    echo "::error::the bounded re-run round was already spent this invocation"
+                  fi
+                  echo "::error::the red survived or returned - the lane never merges red twice"
                   exit 1
                   ;;
                 MERGE)
