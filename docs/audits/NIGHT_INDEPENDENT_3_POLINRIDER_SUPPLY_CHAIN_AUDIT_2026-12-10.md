@@ -74,16 +74,33 @@ API (`verified: true, reason: valid`).
   inert under the current zero-approval ruleset. Recorded so a
   future "add one required approval" decision also prices this
   flag's interaction.
-- **F4 — the Actions-creates-PRs setting is OFF.** The live slot
-  pass proved it: `gh pr create` under `GITHUB_TOKEN` returns
-  `GitHub Actions is not permitted to create or approve pull
-  requests`. Security-wise this is the stricter posture (automation
-  cannot mint pull requests at all); operationally it is the one
-  toggle the PAT-free Sunday lane still depends on (Settings >
-  General > Pull Requests > Allow GitHub Actions to create and
-  approve pull requests). Recorded as a named owner decision, not a
-  gap: with it OFF the pull request is opened by hand and the merge
-  door resumes on the existing PR.
+- **F4 — the Actions-creates-PRs setting.** The first live slot
+  pass proved the OFF posture: `gh pr create` under `GITHUB_TOKEN`
+  returned `GitHub Actions is not permitted to create or approve
+  pull requests`. The owner then enabled it at the ORG level
+  (Settings > Actions > General > Workflow permissions > Allow
+  GitHub Actions to create and approve pull requests — the repo
+  checkbox is org-gated), and the second pass proved it live: the
+  Task Ship lane minted pull request #25 as `github-actions[bot]`
+  through the ephemeral GITHUB_TOKEN. Verified working end to end.
+- **F5 — the platform holds runs on bot-minted pull requests.** The
+  second pass's new wall: the pull_request-triggered battery runs on
+  a GITHUB_TOKEN-minted pull request are created but parked in
+  `action_required` (verified per-run: event pull_request, actor
+  github-actions[bot], conclusion action_required) — they never run
+  without an approval click, and the estate's bounded re-run
+  correctly refuses them (night-independent-2's law). The verdict
+  lane treats them as red and ships nothing — the right behavior,
+  proven live. Contrast proven in the same pass: an owner-identity
+  dispatch (triggering_actor oxyzenQ) runs immediately. Two
+  runbooks price this, owner decision: (a) a MINIMAL fine-grained
+  PAT with only Pull requests: write opens the Sunday pull request
+  — it cannot push main, cannot merge (no Contents: write), is not
+  a bypass actor, and its PRs trigger runs normally; or (b) keep
+  the pure-GITHUB_TOKEN path and approve the held runs once per
+  Sunday (one click, the guard stays whole). This session landed
+  the tree on a fresh head by owner-identity push, whose
+  push-triggered battery runs free.
 
 ## Task 3 verdicts — dependency and supply chain
 

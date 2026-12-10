@@ -45,14 +45,26 @@ force-push, and the ship lane fans the battery out on the slot
 branch. ONE repository setting completes the PAT-free path and is
 the lane's only remaining external dependency: Settings > General >
 Pull Requests > **Allow GitHub Actions to create and approve pull
-requests** must be ON (the 2026-12-10 slot pass caught its refusal
-live: a bare `GitHub Actions is not permitted to create or approve
-pull requests` on the open step — the lane's own error now names
-the toggle). With it ON the Sunday path is end-to-end token-free;
-with it OFF the pull request is opened by hand on the slot branch —
-the merge door resumes idempotently on the existing PR. The gate
-`check-secret-names.sh` now fails on any stale `MAINTENANCE_PAT`
-reference by name.
+requests** must be ON — org-gated (the repo checkbox is grey until
+the ORG level enables it: Organizations > Settings > Actions >
+General > Workflow permissions), verified live on 2026-12-10 when
+the ship lane minted pull request #25 as `github-actions[bot]` the
+moment the org toggle landed. With it OFF the pull request is
+opened by hand on the slot branch — the merge door resumes
+idempotently on the existing PR.
+
+ONE platform guard rides behind that toggle (the same pass caught
+it live): the pull_request-triggered battery runs on a
+GITHUB_TOKEN-minted pull request are parked in `action_required` —
+they never run without an approval click, the bounded re-run
+refuses them (night-independent-2's law), and the verdict correctly
+reds the lane. Owner-priced runbooks (2026-12-10, audit finding
+F5): (a) a MINIMAL fine-grained PAT with ONLY Pull requests: write
+opens the Sunday pull request — no Contents (cannot push main or
+merge), no bypass membership, PRs trigger runs normally; or (b)
+keep the pure-GITHUB_TOKEN path and approve the held runs once per
+Sunday. The gate `check-secret-names.sh` now fails on any stale
+`MAINTENANCE_PAT` reference by name.
 
 Rotation procedures:
 

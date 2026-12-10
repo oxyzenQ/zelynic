@@ -878,7 +878,16 @@ v80.0.0
   push event either); the stale PAT narratives in the workflows,
   the secret-name gate's inventory (now four secrets, a stale
   `MAINTENANCE_PAT` spelling fails by name), MAINTENANCE.md §1/§2
-  and AXP1-ZnQ.md all sync to the live estate.
+  and AXP1-ZnQ.md all sync to the live estate. The slot passes that
+  proved it live also priced the last two platform guards: the
+  org-gated Allow-Actions-to-create-PRs toggle (OFF refused the
+  open step with a named error; ON minted pull request #25 as
+  `github-actions[bot]` the moment it landed) and the bot-minted-PR
+  run hold (pull_request runs on a GITHUB_TOKEN-minted PR park in
+  `action_required` until an approval click — audit finding F5,
+  owner runbooks in MAINTENANCE.md §1: a minimal Pull
+  requests-write-only PAT opens the PR, or one weekly approval
+  click keeps the pure-GITHUB_TOKEN posture).
 - **night-independent-5: the banned serde family leaves the weekly
   dependency diff — proofs drops it from the graph, ebpf freezes it,
   and a new gate holds the law on every lockfile.** The owner read
