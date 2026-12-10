@@ -144,7 +144,7 @@ case "${MODE}" in
 			frozen="$(echo "${updates}" | grep -E 'Updating (serde|serde_json|serde_core|serde_derive) v' || true)"
 			if [ -n "${frozen}" ]; then
 				echo "FROZEN ${dir}: the frozen family sits behind the registry (the sweep pins it back):"
-				echo "${frozen}" | sed 's/^/  /'
+				awk '{ printf "  %s\n", $0 }' <<<"${frozen}"
 			fi
 		else
 			moves=0
