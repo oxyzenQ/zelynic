@@ -205,38 +205,19 @@ jobs:
 
       - name: Harden DNS (the poisoned-resolver defense)
         uses: ./.github/actions/harden-dns
-      # night-simple-2 (the zylaxion production line, ported): fail
-      # fast and loud when the ship credential is missing or dead — a
-      # Sunday morning must never burn the whole sweep + checks lane
-      # to then die on an empty secret or an expired token with a
-      # cryptic remote-rejected. The scan-only red button ships
-      # nothing and skips this. 200 = the PAT answers; 401 = expired
-      # or revoked — regenerate and re-land the secret.
-      - name: Preflight the ship credential (MAINTENANCE_PAT)
-        if: inputs.scan_only != true
-        env:
-          MAINTENANCE_PAT: ${{ secrets.MAINTENANCE_PAT }}
-        run: |
-          if [ -z "$MAINTENANCE_PAT" ]; then
-            echo "::error::the MAINTENANCE_PAT secret is not set - add the repo-scoped PAT under"
-            echo "::error::Settings > Secrets and variables > Actions; until it lands,"
-            echo "::error::the Sunday lane ships nothing"
-            exit 1
-          fi
-          code="$(curl -s -o /dev/null -w '%{http_code}' \
-            -H "Authorization: Bearer $MAINTENANCE_PAT" \
-            "https://api.github.com/repos/${GITHUB_REPOSITORY}")"
-          if [ "$code" = "401" ]; then
-            echo "::error::the MAINTENANCE_PAT token is expired or revoked - regenerate it"
-            echo "::error::and update the MAINTENANCE_PAT secret"
-            exit 1
-          fi
-          if [ "$code" != "200" ]; then
-            echo "::error::the MAINTENANCE_PAT token answered ${code} on the repository"
-            echo "::error::endpoint - check its scope and expiry"
-            exit 1
-          fi
-          echo "preflight: the ship credential answers (HTTP ${code})"
+      # night-independent-4 (2026-12-10): the MAINTENANCE_PAT is
+      # retired from the estate — the owner cut the repo secret and
+      # both rulesets now carry an EMPTY bypass list, so the lane
+      # runs on github.token alone. The old night-simple-2 preflight
+      # (fail fast on a missing or dead PAT) has nothing left to
+      # probe: the ephemeral github.token exists whenever this job
+      # runs, and the ship lane's doors (PR open, battery dispatch,
+      # merge) are github.token actions gated by the job permissions
+      # and the ruleset's own requirements. A dead door now fails
+      # fast at the door itself — the first Sunday minute still
+      # surfaces it, just without a preflight duplicating the
+      # verdict.
+
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # @stable, NIGHT-hunt-20 SHA pin
         with:
@@ -515,32 +496,35 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
+      # night-independent-4 (2026-12-10): the commit job dispatches
+      # the Task Ship lane on the slot branch. A GITHUB_TOKEN push
+      # fires no push event (the platform's recursion rule), so the
+      # dispatch — the documented workflow_dispatch exception, the
+      # one event type a GITHUB_TOKEN call DOES create runs for — is
+      # the door that gets the unfiltered battery onto the bot's own
+      # head without any PAT.
+      actions: write
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7, NIGHT-hunt-20 SHA pin
         with:
           ref: main
-          # night-simple-2 (the zylaxion production line, ported): the
-          # ship lane pushes with the owner's own repo-scoped PAT, not
-          # the GITHUB_TOKEN — the quality ruleset evaluates the
-          # PUSH's identity, and the built-in github-actions[bot]
-          # cannot enter a ruleset bypass list at all (the sibling
-          # estate's run 46376783688: remote rejected under a
-          # workflow_dispatch by the very user the bypass names — the
-          # ruleset scores the token's identity, not the dispatch
-          # actor). The PAT carries Contents: read/write on this repo
-          # plus the Pull requests and Actions: write seats the ship
-          # lane's own doors need (the inventory lives in
-          # docs/MAINTENANCE.md §1), and the lane's diff gates below
-          # confine what it can ever push to Cargo.lock files, the
-          # prebuilt lane and the repos-for-ci catalog — so the
-          # identity that clears the ruleset cannot widen what the
-          # lane ships. The || fallback keeps the checkout alive
-          # before the owner lands the secret; the validate job's
-          # preflight above owns the loud, fast failure instead of
-          # this job dying cryptic after the sweep burned.
-          token: ${{ secrets.MAINTENANCE_PAT || github.token }}
+          # night-independent-4 (2026-12-10): the ship lane pushes
+          # with the job's ephemeral github.token — the MAINTENANCE_PAT
+          # is retired (the owner cut the secret; both rulesets carry
+          # an EMPTY bypass list, so no actor stands above the rules
+          # anymore). The lane never pushes main: it force-pushes the
+          # night-maintenance-weekly slot branch, and the Task Ship
+          # lane carries the review path from there. The lane's diff
+          # gates below confine what the token can ever push to
+          # Cargo.lock files, the prebuilt lane and the repos-for-ci
+          # catalog — the same ceiling as before, minus the bypass
+          # seat. Every checkout in the estate but this one pins
+          # persist-credentials: false; the exception is deliberate
+          # (night-dragon-maintenance-6) — do not "normalize" it
+          # without moving the push to an API call first.
+          token: ${{ github.token }}
           fetch-depth: 0
           # The estate's one DELIBERATE persist-credentials exception
           # (night-dragon-maintenance-6): this job commits the swept
@@ -680,3 +664,25 @@ jobs:
           # The slot branch is born again by this very force push on
           # the next Sunday, so a deleted ref costs nothing.
           git push --force origin "HEAD:refs/heads/night-maintenance-weekly"
+
+      - name: Dispatch the Task Ship lane (the battery fan-out door)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # night-independent-4 (2026-12-10): a GITHUB_TOKEN push
+          # fires no push event (the platform's recursion rule), so
+          # the force-push above lands the slot branch with zero
+          # workflow runs and nothing for the ship lane to wait on.
+          # The workflow_dispatch event is the documented GITHUB_TOKEN
+          # exception that DOES create runs: mode=ship opens the pull
+          # request, dispatches every battery lane on this exact
+          # head, and holds the merge door until the full unfiltered
+          # battery (CI with the required "build.sh check-all -q"
+          # status check, Gate-keepers, CodeQL, the whole estate)
+          # reports green — the squash-merge only happens then, and
+          # the merged head branch deletes right after
+          # (night-branch-hygiene-1). A red that survives its one
+          # bounded re-run ships nothing.
+          gh workflow run pr-ship.yml --ref night-maintenance-weekly -f mode=ship
+          echo "Task Ship dispatched on night-maintenance-weekly (mode=ship)"

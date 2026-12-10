@@ -117,9 +117,10 @@
 #       physics page and the v20-era archive had no rows)
 #  21.  Secret-name consistency (night-dragon-maintenance-4 —
 #       scripts/gates/check-secret-names.sh: every secrets.X reference
-#       in any tracked file resolves to the canonical five-secret
+#       in any tracked file resolves to the canonical four-secret
 #       inventory (GITHUB_TOKEN, CRATES_IO_TOKEN, GPG_SUBKEY_SEC,
-#       GPG_SUBKEY_PW, MAINTENANCE_PAT); the crates.io alias spellings (CARGO_TOKEN,
+#       GPG_SUBKEY_PW; the MAINTENANCE_PAT seat retired with
+#       night-independent-4 — a stale spelling fails by name); the crates.io alias spellings (CARGO_TOKEN,
 #       CRATES_TOKEN) are forbidden repo-wide and CARGO_REGISTRY_TOKEN
 #       lives only at the workflow consumption site; every managed
 #       secret stays wired to a workflow and named in
@@ -960,7 +961,7 @@ fi
 header "Secret-Name Consistency (check-secret-names.sh)"
 if [ -f scripts/gates/check-secret-names.sh ]; then
 	if bash scripts/gates/check-secret-names.sh 2>&1; then
-		info "secret names: the five-secret inventory is canonical across workflows, docs, and scripts"
+		info "secret names: the four-secret inventory is canonical across workflows, docs, and scripts"
 		PASS=$((PASS + 1))
 	else
 		fail "secret-name drift found (a secrets.X reference outside the canonical inventory, or the rotation table out of sync — see the gate output above)"

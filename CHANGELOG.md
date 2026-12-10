@@ -104,9 +104,8 @@ v80.0.0
   credentials persisted — became a Sunday-morning time bomb the week
   the ruleset landed: the sweep would run green for twenty minutes
   and the push would die cryptic, every Sunday, forever. The commit
-  job's checkout now carries
-  `token: ${{ secrets.MAINTENANCE_PAT || github.token }}` — the
-  owner's own fine-grained PAT (this repo only, **Contents:
+  job's checkout now carries the owner's own fine-grained PAT token
+  (the `MAINTENANCE_PAT` secret — this repo only, **Contents:
   read/write**, nothing else: no Workflows, no Administration, no PR
   rights), the quality ruleset's always-bypass user, direct to
   `main`, no PR — while the validate job gains the fail-fast
@@ -851,6 +850,35 @@ v80.0.0
 
 ### Fixed
 
+- **night-independent-4: the ship path runs on github.token alone —
+  the MAINTENANCE_PAT seat retires without breaking the Sunday
+  lane.** The owner cut the repo secret and emptied both rulesets'
+  bypass lists, which left the estate's automation three steps from
+  dead: the maintenance preflight hard-failed on the missing
+  secret, a GITHUB_TOKEN slot-branch push fires no push event (the
+  platform's recursion rule) so the battery could never run on the
+  bot's own head, and the old merge narrative assumed only an
+  OrganizationAdmin PAT could cut through. All three close. The
+  preflight steps out (a dead door now fails fast at the door
+  itself); the commit job dispatches `pr-ship.yml` (new mode
+  `ship`) on the slot branch after its force-push — the
+  workflow_dispatch and repository_dispatch events are the
+  documented GITHUB_TOKEN exceptions that DO create runs, so the
+  Task Ship lane fans the whole unfiltered battery out on the bot's
+  head itself (six lanes gained the trigger: ci, gate-keepers,
+  proofs, supermassive-container, supermassive-server already had
+  it alongside resource-contract); the merge rides the job's
+  ephemeral github.token with `contents: write`, held by exactly
+  one thing — the required `build.sh check-all -q` status check —
+  because the ruleset requires zero approving reviews and the
+  `require_extra_approval_for_unattributed_changes` extra approval
+  has no effect when a ruleset requires zero approvals (the
+  official REST documentation). The BEHIND-branch path re-dispatches
+  the battery on the moved head (a GITHUB_TOKEN update fires no
+  push event either); the stale PAT narratives in the workflows,
+  the secret-name gate's inventory (now four secrets, a stale
+  `MAINTENANCE_PAT` spelling fails by name), MAINTENANCE.md §1/§2
+  and AXP1-ZnQ.md all sync to the live estate.
 - **night-independent-5: the banned serde family leaves the weekly
   dependency diff — proofs drops it from the graph, ebpf freezes it,
   and a new gate holds the law on every lockfile.** The owner read

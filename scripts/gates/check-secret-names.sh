@@ -47,14 +47,16 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$REPO_ROOT"
 
 # The canonical inventory. Order never matters; the set is the contract.
-# night-simple-2: MAINTENANCE_PAT joins — the Sunday ship lane's own
-# fine-grained PAT (this repo only, Contents: read/write), wired into
-# maintenance.yml's preflight and commit-job checkout.
+# night-independent-4 (2026-12-10): MAINTENANCE_PAT retired — the
+# owner cut the repo secret, the ship lane runs on github.token, and
+# every stale MAINTENANCE_PAT reference left in the tree fails this
+# gate by name (a stale reference is a lane that pushes with a token
+# nobody configured).
 # night-blade-1: GPG_PRIVATE_KEY/GPG_PASSPHRASE retired — the release
 # signing identity is the SIGN-CI subkey export under its LTS names.
-CANONICAL_SECRETS="GITHUB_TOKEN CRATES_IO_TOKEN GPG_SUBKEY_SEC GPG_SUBKEY_PW MAINTENANCE_PAT"
+CANONICAL_SECRETS="GITHUB_TOKEN CRATES_IO_TOKEN GPG_SUBKEY_SEC GPG_SUBKEY_PW"
 # The non-builtin members — the ones a human configures and the docs must track.
-MANAGED_SECRETS="CRATES_IO_TOKEN GPG_SUBKEY_SEC GPG_SUBKEY_PW MAINTENANCE_PAT"
+MANAGED_SECRETS="CRATES_IO_TOKEN GPG_SUBKEY_SEC GPG_SUBKEY_PW"
 
 is_canonical() {
 	local name="$1"
