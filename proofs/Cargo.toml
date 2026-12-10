@@ -45,7 +45,22 @@ publish = false
 [dev-dependencies]
 # The property-exhaustion instrument (the shrinkable counterexample
 # machine). Dev-only: the property harness module is #[cfg(test)].
-proptest = "1"
+#
+# night-independent-5 (2026-12-10): default-features = false, the
+# default set re-added minus bit-set. The upstream default set is
+# ["std", "fork", "timeout", "bit-set"]; the bit-set feature pulls
+# bit-set -> bit-vec -> serde, and serde is banned across the estate
+# (deny.toml, night-dragon-maintenance-X1) — a dev-only instrument
+# dragging the banned JSON stack into proofs/Cargo.lock was the one
+# lockfile lane the weekly sweep kept moving without the estate ever
+# asking for it. std/fork/timeout stay, so the harness semantics are
+# unchanged (no law harness uses a BitSet strategy, a fork restart,
+# or the timeout option — the harness module is pure property
+# exhaustion over #[path]-included law bytes), and the only graph
+# delta is the serde family leaving proofs/Cargo.lock. The gate
+# scripts/gates/check-serde-independence.py holds the new zero-serde
+# law for this lockfile.
+proptest = { version = "1", default-features = false, features = ["std", "fork", "timeout"] }
 
 [lints]
 # The cfg name the kani harness module evaluates: cfg(kani) is set

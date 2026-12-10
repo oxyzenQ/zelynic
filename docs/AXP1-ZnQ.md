@@ -205,7 +205,19 @@ note, so no artifact existed, and the commit job's download died
 the hard "Artifact not found" error that continue-on-error absorbed
 into a red annotation on a green run (the 2026-12-07 Sunday pass,
 run 50). Since night-cyber-blade-6 the commit lands on the
-`night-maintenance-weekly` slot branch (never direct on main): the
+`night-maintenance-weekly` slot branch (never direct on main): since
+night-independent-4 (2026-12-10) the commit job then DISPATCHES the
+Task Ship lane on that slot branch — a GITHUB_TOKEN push fires no
+push event (the platform's recursion rule), so the documented
+workflow_dispatch exception is the door that carries the unfiltered
+battery to the bot's own head; the ship lane runs on `GITHUB_TOKEN`
+alone (the MAINTENANCE_PAT seat is retired, both rulesets carry an
+EMPTY bypass list; the org-level Allow-Actions-to-create-PRs toggle
+is ON and proven — pull request #25 was minted by
+`github-actions[bot]` on 2026-12-10 — and the one residual guard,
+the `action_required` hold on runs of a bot-minted PR, is priced in
+docs/MAINTENANCE.md §1 and audit finding F5 with two owner
+runbooks) — the
 Dragon Guard - Task Ship lane (`pr-ship.yml`) opens the pull request
 for it, waits for every workflow run on the branch head to report
 green (a single first red earns exactly one bounded re-run round on

@@ -84,6 +84,11 @@ name: Dragon Guard - Gate-keepers
   # request (any base) burns the wholesale gate.
   push:
   pull_request:
+  # night-independent-4 (2026-12-10): the Task Ship battery fan-out
+  # dispatches this lane on the slot branch (a GITHUB_TOKEN push
+  # fires no push event; the workflow_dispatch exception is the one
+  # door that runs the bot's own battery).
+  workflow_dispatch: {}
 
 permissions:
   contents: read

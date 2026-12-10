@@ -16,7 +16,7 @@ then act on it.
 
 ## 1. Secret inventory
 
-Four secrets carry the pipeline. Each has a defined rotation path and
+Three secrets carry the pipeline. Each has a defined rotation path and
 a blast radius; none should outlive its purpose.
 
 | Secret | Where | Scope | Blast radius if leaked |
@@ -24,8 +24,47 @@ a blast radius; none should outlive its purpose.
 | `GPG_SUBKEY_SEC` | repo Actions secrets | the release-signing identity: the ASCII-armored SIGN-CI subkey export only, pinned by full fingerprint `04A4E2E83F008DB5EDD3E3C8FE651912005874A7` (primary `42A3 798A 67CA A831 A6B3  A926 9877 FF11 4331 17A3` stays vault-side) | forged release artifacts — the highest-value target in the project |
 | `GPG_SUBKEY_PW` | repo Actions secrets | passphrase for the SIGN-CI signing subkey | useless without the key; still rotate together with it |
 | `CRATES_IO_TOKEN` | repo Actions secrets | crates.io **publish-update** scope (NIGHT-dinner-1) | a bad crate version upload; crates.io versions are permanent — yank, never re-upload |
-| `MAINTENANCE_PAT` | repo Actions secrets | fine-grained PAT, this repo only, **Contents: read/write**, **Pull requests: read/write** and **Actions: write** — no Workflows (classic scope), no Administration (night-simple-2 cut the Contents-only shape; night-cyber-blade-6 adds the pull-request seat the Task Ship lane needs: opening, merging and head-branch deletion ride it; night-independent-2 corrects the inventory to match the live token, which answers the workflow-dispatch endpoint — the `scan_only` red button and the Task Ship bounded re-run ride the Actions seat) | the Sunday lane can push its diff-gated lane (Cargo.lock files, the prebuilt lane, the repos-for-ci catalog) to the slot branch and the Task Ship lane can land its pull request on main — the lane's own diff gates keep the write ceiling at exactly that set; the token can trigger and re-run the estate's own workflows but never author one (workflow files ride Contents), and source and rulesets are beyond both the scope and the walls |
 | `GITHUB_TOKEN` | automatic per-job | per-workflow, scoped by each job's `permissions:` block | nothing to rotate; the least-privilege `permissions:` on every job is the control |
+
+night-independent-4 (2026-12-10): the `MAINTENANCE_PAT` seat is
+RETIRED. The owner cut the repo secret and emptied both rulesets'
+bypass lists — no actor stands above the rules anymore — and the
+whole ship path (slot-branch push, pull request, battery dispatch,
+merge, head-branch deletion) now runs on the per-job `GITHUB_TOKEN`
+alone. The platform math that makes that safe: the ruleset requires
+zero approving reviews, and the `require_extra_approval_for_
+unattributed_changes` extra approval has no effect when a ruleset
+requires zero approvals (the official REST documentation), so the
+merge is held by exactly one thing — the required
+`build.sh check-all -q` status check — which the battery proves
+green before the Task Ship lane ever calls the merge endpoint. A
+GITHUB_TOKEN push fires no push event, so the battery reaches the
+bot's own head via the documented workflow_dispatch exception: the
+commit job dispatches `pr-ship.yml` (mode `ship`) after its
+force-push, and the ship lane fans the battery out on the slot
+branch. ONE repository setting completes the PAT-free path and is
+the lane's only remaining external dependency: Settings > General >
+Pull Requests > **Allow GitHub Actions to create and approve pull
+requests** must be ON — org-gated (the repo checkbox is grey until
+the ORG level enables it: Organizations > Settings > Actions >
+General > Workflow permissions), verified live on 2026-12-10 when
+the ship lane minted pull request #25 as `github-actions[bot]` the
+moment the org toggle landed. With it OFF the pull request is
+opened by hand on the slot branch — the merge door resumes
+idempotently on the existing PR.
+
+ONE platform guard rides behind that toggle (the same pass caught
+it live): the pull_request-triggered battery runs on a
+GITHUB_TOKEN-minted pull request are parked in `action_required` —
+they never run without an approval click, the bounded re-run
+refuses them (night-independent-2's law), and the verdict correctly
+reds the lane. Owner-priced runbooks (2026-12-10, audit finding
+F5): (a) a MINIMAL fine-grained PAT with ONLY Pull requests: write
+opens the Sunday pull request — no Contents (cannot push main or
+merge), no bypass membership, PRs trigger runs normally; or (b)
+keep the pure-GITHUB_TOKEN path and approve the held runs once per
+Sunday. The gate `check-secret-names.sh` now fails on any stale
+`MAINTENANCE_PAT` reference by name.
 
 Rotation procedures:
 
@@ -41,14 +80,10 @@ Rotation procedures:
   revoke + generate. Keep the **publish-update** scope (the crate name
   exists since 2026-09-27; publish-new rights would only widen the
   blast radius). Update the repo secret in the same sitting.
-- **MAINTENANCE_PAT**: GitHub → Developer settings → Fine-grained
-  tokens → regenerate, keeping the scope exactly as cut (this repo
-  only, **Contents: read/write** and **Pull requests: read/write**,
-  nothing else — the night-simple-2 contract as night-cyber-blade-6
-  extends it). Update the repo secret in the same sitting. The validate
-  job's preflight answers a dead token with the regeneration
-  instruction inside the first Sunday minute — an expired PAT fails
-  fast and loud, never a cryptic remote-rejected after the sweep.
+- **MAINTENANCE_PAT** (retired, night-independent-4): nothing to
+  rotate — the secret is cut and the lane runs on `GITHUB_TOKEN`. If
+  a stale reference ever reappears, `check-secret-names.sh` fails the
+  push with the file and line.
 
 ## 2. Scheduled guards (what fires when, and what to do)
 
@@ -57,7 +92,7 @@ Rotation procedures:
 | `audit.yml` — Dragon Guard - Security Audit | every push/PR (unfiltered since night-dragon-maintenance-2; the weekly clock retired by night-fly-1) | `cargo audit` (RustSec) over all four committed lockfiles (root, `proofs/`, `fuzz/`, `ebpf/` — night-supply-1) + `cargo deny` (licenses/advisories) over the root tree | Observation-only by design: read the advisory, decide patch-vs-accept, record the decision in the audit trail. A red is information, not an emergency — the scan rides every commit it scans |
 | `codeql.yml` — Dragon Guard - CodeQL | every push/PR (night-fly-1) | CodeQL security analysis of the userspace tree | Triage the alert; a confirmed finding gets a dated audit doc + a fix commit in the same task |
 | `fuzz.yml` — zelynic - Fuzz | 60s/target on every push + PR; deep session via the dispatch button's `deep` input (600s/target, night-fly-1) | `cargo fuzz` over the three hostile-input parser surfaces (/proc/net rows, --during grammar, comm sanitizer), corpus cached between runs, seeds committed under `fuzz/seeds/` | A crash is a parser bug: fix the parser to return the named error, never the panic; the failing input rides the CI log |
-| `maintenance.yml` — Dragon Guard - AXP1-ZnQ Supply-Chain Sentinel (AXP1-ZnQ = Architect's eXecution Protocol 1) | weekly (Sun 10:00 WIB) | RustSec advisory DB over all four lockfiles (pre-pass scan + post-sweep verdict), the registry sweep, GPG subkey expiry (30-day warning), and the repos-for-ci catalog refresh — the address pool re-probed alive AND fresh after the dependency update, tombstoned and rewritten by the AXP1-ZnQ refresher (night-learning-into-darkness-1, [docs/AXP1-ZnQ.md](AXP1-ZnQ.md)) | Scenario A (fixable): the sweep cleared it — green, the fix ships in the same run. Scenario B (unfixable): the job fails hard, CALL OWNER — the commit lane stays gated. The GPG warning starts the §1 rotation. The `scan_only` dispatch input is the owner's red button: the whole verdict, nothing ships (night-solid-defense-1). The refresher never blocks the lane: a zero-live catalog warns CALL OWNER and ships nothing of itself. The ship credential is the owner's `MAINTENANCE_PAT` (night-simple-2): the quality ruleset evaluates the push's identity and `github-actions[bot]` cannot enter a bypass list, so the commit job checks out and commits under the owner's PAT. Since night-cyber-blade-6 the commit lands on the `night-maintenance-weekly` slot branch and the Task Ship lane (`pr-ship.yml`) carries it the review path: it opens the pull request, waits for every workflow run on the branch head to report green, squash-merges to main, and deletes the merged head branch (night-branch-hygiene-1 — the remote branch list mirrors the open review queue). Since night-independent-2 the Task Ship verdict holds one bounded re-run round: a single first red on the branch head is re-run once on the same tree (the measured E2E stresstest legs flake under shared-runner contention), and a red that survives ships nothing — the lane never merges red twice. The preflight still fails fast when the credential is missing or dead |
+| `maintenance.yml` — Dragon Guard - AXP1-ZnQ Supply-Chain Sentinel (AXP1-ZnQ = Architect's eXecution Protocol 1) | weekly (Sun 10:00 WIB) | RustSec advisory DB over all four lockfiles (pre-pass scan + post-sweep verdict), the registry sweep, GPG subkey expiry (30-day warning), and the repos-for-ci catalog refresh — the address pool re-probed alive AND fresh after the dependency update, tombstoned and rewritten by the AXP1-ZnQ refresher (night-learning-into-darkness-1, [docs/AXP1-ZnQ.md](AXP1-ZnQ.md)) | Scenario A (fixable): the sweep cleared it — green, the fix ships in the same run. Scenario B (unfixable): the job fails hard, CALL OWNER — the commit lane stays gated. The GPG warning starts the §1 rotation. The `scan_only` dispatch input is the owner's red button: the whole verdict, nothing ships (night-solid-defense-1). The refresher never blocks the lane: a zero-live catalog warns CALL OWNER and ships nothing of itself. Since night-independent-4 (2026-12-10) the ship credential is the job's `GITHUB_TOKEN` — the `MAINTENANCE_PAT` seat is retired, both rulesets carry an EMPTY bypass list, and the commit job force-pushes the `night-maintenance-weekly` slot branch and then DISPATCHES the Task Ship lane (`pr-ship.yml`, mode `ship`): a GITHUB_TOKEN push fires no push event, so the workflow_dispatch exception (the documented one that does create runs) is the door that gets the unfiltered battery onto the bot's own head. The Task Ship lane opens the pull request, fans the battery out on the slot branch, waits for every workflow run on the branch head to report green, squash-merges to main (the ruleset holds the merge to the required `build.sh check-all -q` status check — zero approvals, no bypass actors), and deletes the merged head branch (night-branch-hygiene-1 — the remote branch list mirrors the open review queue). Since night-independent-2 the Task Ship verdict holds one bounded re-run round: a single first red on the branch head is re-run once on the same tree (the measured E2E stresstest legs flake under shared-runner contention), and a red that survives ships nothing — the lane never merges red twice |
 
 Plus the push-time guards (not scheduled, but part of the posture):
 `gate-keepers.yml` wholesale on every push and PR, `ci.yml`,

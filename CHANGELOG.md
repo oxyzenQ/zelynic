@@ -104,9 +104,8 @@ v80.0.0
   credentials persisted — became a Sunday-morning time bomb the week
   the ruleset landed: the sweep would run green for twenty minutes
   and the push would die cryptic, every Sunday, forever. The commit
-  job's checkout now carries
-  `token: ${{ secrets.MAINTENANCE_PAT || github.token }}` — the
-  owner's own fine-grained PAT (this repo only, **Contents:
+  job's checkout now carries the owner's own fine-grained PAT token
+  (the `MAINTENANCE_PAT` secret — this repo only, **Contents:
   read/write**, nothing else: no Workflows, no Administration, no PR
   rights), the quality ruleset's always-bypass user, direct to
   `main`, no PR — while the validate job gains the fail-fast
@@ -851,6 +850,79 @@ v80.0.0
 
 ### Fixed
 
+- **night-independent-4: the ship path runs on github.token alone —
+  the MAINTENANCE_PAT seat retires without breaking the Sunday
+  lane.** The owner cut the repo secret and emptied both rulesets'
+  bypass lists, which left the estate's automation three steps from
+  dead: the maintenance preflight hard-failed on the missing
+  secret, a GITHUB_TOKEN slot-branch push fires no push event (the
+  platform's recursion rule) so the battery could never run on the
+  bot's own head, and the old merge narrative assumed only an
+  OrganizationAdmin PAT could cut through. All three close. The
+  preflight steps out (a dead door now fails fast at the door
+  itself); the commit job dispatches `pr-ship.yml` (new mode
+  `ship`) on the slot branch after its force-push — the
+  workflow_dispatch and repository_dispatch events are the
+  documented GITHUB_TOKEN exceptions that DO create runs, so the
+  Task Ship lane fans the whole unfiltered battery out on the bot's
+  head itself (six lanes gained the trigger: ci, gate-keepers,
+  proofs, supermassive-container, supermassive-server already had
+  it alongside resource-contract); the merge rides the job's
+  ephemeral github.token with `contents: write`, held by exactly
+  one thing — the required `build.sh check-all -q` status check —
+  because the ruleset requires zero approving reviews and the
+  `require_extra_approval_for_unattributed_changes` extra approval
+  has no effect when a ruleset requires zero approvals (the
+  official REST documentation). The BEHIND-branch path re-dispatches
+  the battery on the moved head (a GITHUB_TOKEN update fires no
+  push event either); the stale PAT narratives in the workflows,
+  the secret-name gate's inventory (now four secrets, a stale
+  `MAINTENANCE_PAT` spelling fails by name), MAINTENANCE.md §1/§2
+  and AXP1-ZnQ.md all sync to the live estate. The slot passes that
+  proved it live also priced the last two platform guards: the
+  org-gated Allow-Actions-to-create-PRs toggle (OFF refused the
+  open step with a named error; ON minted pull request #25 as
+  `github-actions[bot]` the moment it landed) and the bot-minted-PR
+  run hold (pull_request runs on a GITHUB_TOKEN-minted PR park in
+  `action_required` until an approval click — audit finding F5,
+  owner runbooks in MAINTENANCE.md §1: a minimal Pull
+  requests-write-only PAT opens the PR, or one weekly approval
+  click keeps the pure-GITHUB_TOKEN posture).
+- **night-independent-5: the banned serde family leaves the weekly
+  dependency diff — proofs drops it from the graph, ebpf freezes it,
+  and a new gate holds the law on every lockfile.** The owner read
+  the weekly sweep diff and saw serde-family rows moving after the
+  X1 ban — the diff read as the ban leaking. Two traced sources, two
+  fixes. proofs/: the only dev-dependency (proptest) enabled its
+  default features, whose `bit-set` entry pulls
+  `bit-set -> bit-vec -> serde` (+ the borsh chain); the manifest
+  now re-adds the default set minus bit-set and the regenerated
+  lock is a 198-line pure deletion (serde, serde_core,
+  serde_derive, bit-set, bit-vec, borsh, bytes, the toml family and
+  their orphans gone, every other version byte-identical) with the
+  property harness re-verified at 61 passed / 0 failed on the new
+  lock. ebpf/: the family is upstream-structural — aya-ebpf (0.2.1
+  AND 0.3.0, verified against the crates.io manifests) requires
+  aya-build as a build-dependency and aya-build pulls
+  cargo_metadata -> the serde stack — so the sweep now pins each
+  member back to its locked version after the workspace's normal
+  update (cargo update has no --exclude; the freeze rides
+  --precise), a refused pin fails the lane loudly (CALL OWNER,
+  never a silent move), and a live sweep + pin-back round left all
+  four family rows byte-identical. The enforcement half is
+  scripts/gates/check-serde-independence.py (gate-keepers section
+  25): zero family members on root/fuzz/proofs, the ebpf family
+  consumed only inside the documented aya-build chain (a new
+  consumer fails the push by name), and a parse canary
+  (camino -> serde_core) turns a blind dependency walk into a loud
+  red instead of a vacuous green — the advisory nets stay whole
+  (cargo audit still scans the frozen ebpf rows every push and
+  every Sunday sentinel run). The sweep's --check twin stopped
+  lying in the same pass: its stale count matched the resolver's
+  "Updating crates.io index" progress line (printed even when zero
+  packages lock), so every workspace reported one phantom stale
+  crate on an index refresh; the count now matches versioned update
+  rows only.
 - **night-independent-2: the Task Ship lane regains hands-off
   shipping — one bounded re-run round redeems a flaky first red on
   the slot head before the lane gives up.** The 2026-12-09 slot

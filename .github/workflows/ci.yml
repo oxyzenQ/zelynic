@@ -41,6 +41,13 @@ on:
   # header carries the full simplification record.
   push:
   pull_request:
+  # night-independent-4 (2026-12-10): the Task Ship battery fan-out
+  # dispatches this lane on the slot branch — a GITHUB_TOKEN push
+  # fires no push event, and the workflow_dispatch exception is the
+  # one door that runs the bot's own battery (its `check` job
+  # carries the required "build.sh check-all -q" status check the
+  # ruleset reads at merge time).
+  workflow_dispatch: {}
 
 # Least privilege (cosmostrix contract): every job in this workflow
 # only reads the repository.

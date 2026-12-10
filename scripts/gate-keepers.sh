@@ -117,9 +117,10 @@
 #       physics page and the v20-era archive had no rows)
 #  21.  Secret-name consistency (night-dragon-maintenance-4 —
 #       scripts/gates/check-secret-names.sh: every secrets.X reference
-#       in any tracked file resolves to the canonical five-secret
+#       in any tracked file resolves to the canonical four-secret
 #       inventory (GITHUB_TOKEN, CRATES_IO_TOKEN, GPG_SUBKEY_SEC,
-#       GPG_SUBKEY_PW, MAINTENANCE_PAT); the crates.io alias spellings (CARGO_TOKEN,
+#       GPG_SUBKEY_PW; the MAINTENANCE_PAT seat retired with
+#       night-independent-4 — a stale spelling fails by name); the crates.io alias spellings (CARGO_TOKEN,
 #       CRATES_TOKEN) are forbidden repo-wide and CARGO_REGISTRY_TOKEN
 #       lives only at the workflow consumption site; every managed
 #       secret stays wired to a workflow and named in
@@ -142,6 +143,18 @@
 #       the set contract (three sidecars, one identical path set, the
 #       extend inventory) and a magic-byte sweep so an image in a
 #       format the extend pattern does not name fails by name)
+#  25.  Serde independence (night-independent-5 —
+#       scripts/gates/check-serde-independence.py: the S1/X1 ban
+#       holds beyond the root cargo deny invocation. Root, fuzz and
+#       proofs lockfiles must carry zero serde-family packages (the
+#       proofs zero joined the same day: the proptest bit-set
+#       feature cut removed the last family member outside ebpf/),
+#       and the ebpf lockfile may carry the family ONLY inside the
+#       documented aya-build chain — any new consumer of serde,
+#       serde_json, serde_core or serde_derive fails the push by
+#       name, so the JSON stack can never re-enter the estate
+#       quietly; a parse canary turns a blind dependency walk into
+#       a loud red instead of a vacuous green)
 # Pre-commit hook (NIGHT-dinner-1): the first wholesale run on a
 # clone self-installs .githooks/pre-commit (git config
 # core.hooksPath=.githooks — repo-local, never --global), so every
@@ -948,7 +961,7 @@ fi
 header "Secret-Name Consistency (check-secret-names.sh)"
 if [ -f scripts/gates/check-secret-names.sh ]; then
 	if bash scripts/gates/check-secret-names.sh 2>&1; then
-		info "secret names: the five-secret inventory is canonical across workflows, docs, and scripts"
+		info "secret names: the four-secret inventory is canonical across workflows, docs, and scripts"
 		PASS=$((PASS + 1))
 	else
 		fail "secret-name drift found (a secrets.X reference outside the canonical inventory, or the rotation table out of sync — see the gate output above)"
@@ -1019,6 +1032,20 @@ if [ -f scripts/gates/check-signature-assets.sh ]; then
 	fi
 else
 	skip "check-signature-assets.sh not found — skipping"
+fi
+
+# ── 25. Serde independence (night-independent-5) ──────────────────────────
+# The S1/X1 ban holds beyond the root cargo deny invocation: zero
+# serde-family packages on root/fuzz/proofs, and the ebpf family
+# stays inside the documented aya-build chain. python3 is a hard
+# dependency of the repo (check-policy.py, the sweep refresher) —
+# the gate runs unconditionally and fails closed.
+header "Serde Independence (check-serde-independence.py)"
+if python3 scripts/gates/check-serde-independence.py 2>&1; then
+	info "serde independence: the ban holds on every committed lockfile and manifest"
+	PASS=$((PASS + 1))
+else
+	fail "serde independence drift found (a banned family member re-entered a clean lockfile, or the ebpf chain gained an undocumented consumer — see the gate output above)"
 fi
 
 # ── Summary ────────────────────────────────────────────────────────────────

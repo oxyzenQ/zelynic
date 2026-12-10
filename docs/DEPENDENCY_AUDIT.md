@@ -457,6 +457,58 @@ pre-merge delta review (every PR), and re-resolution defenses (yanked
 deny, wildcards deny). A repeat of the 2026-08-20 incident class now
 has to cross four independent gates, not one.
 
+## night-independent-5: the serde family leaves the weekly diff (2026-12-10)
+
+The owner's complaint, verbatim in spirit: every weekly dependency
+sweep moved serde-family rows the estate banned long ago, and the
+diff read as the ban leaking. Two distinct sources, two distinct
+fixes, both verified live this pass:
+
+- **proofs/ — the family left the graph entirely.** The trace:
+  `proptest` (the only dev-dependency) enables its default features,
+  whose `bit-set` entry pulls `bit-set -> bit-vec -> serde` (plus the
+  borsh chain bit-vec's own features drag in). The harness uses
+  string_regex and plain property exhaustion — no BitSet strategy, no
+  fork restart, no timeout option — so the manifest now reads
+  `default-features = false, features = ["std", "fork", "timeout"]`:
+  the default set re-added minus bit-set. proofs/Cargo.lock
+  regenerated with a 198-line pure deletion: serde, serde_core,
+  serde_derive, bit-set, bit-vec, borsh(+derive), bytes, the toml
+  family and their now-orphaned helpers are gone; every other
+  version stayed byte-identical. The property harness re-ran at 61
+  passed / 0 failed on the new lock (the CI lane's `cargo test
+  --locked` shape), so the instrument semantics are unchanged.
+- **ebpf/ — the family is upstream-structural and stays, frozen.**
+  The trace: `aya-ebpf` (both 0.2.1 and 0.3.0, verified against the
+  crates.io manifests) declares `aya-build` as a REQUIRED
+  build-dependency, and aya-build pulls `cargo_metadata -> serde +
+  serde_derive + serde_core + serde_json + camino + cargo-platform +
+  semver`. Removing it means forking aya-ebpf; the estate chose
+  freeze + guard. The sweep (scripts/ci/sweep-cargo-workspaces.sh)
+  now carries the FREEZE_DIR table: ebpf sweeps like every other
+  workspace (the night-zen-1 freshness law stays intact) and then
+  pins each family member back to the version its lock carries via
+  `cargo update -p <crate> --precise <locked>` — a pin that cannot
+  hold (a moved dependency demands a newer member) fails the lane
+  loudly, so a frozen row moves only by owner decision, never
+  silently. Verified live: a full sweep + pin-back round left all
+  four family rows byte-identical and the lock unchanged.
+
+The enforcement half is the new gate `check-serde-independence.py`
+(gate-keepers section 25): root, fuzz and proofs lockfiles must carry
+ZERO serde-family packages, the ebpf family may only be consumed
+inside the documented aya-build chain (any new consumer fails the
+push by name), and a parse canary (camino -> serde_core) turns a
+blind dependency walk into a loud red instead of a vacuous green.
+The advisory nets do not weaken: cargo audit still scans the frozen
+ebpf rows every push and every Sunday sentinel run, so an advisory
+against a frozen crate reds its lane exactly like an unfrozen one.
+The sweep's `--check` twin also stopped lying this pass: its stale
+count matched the resolver's "Updating crates.io index" progress
+line (present even when zero packages lock), so every workspace
+reported one phantom stale crate on an index refresh — the count now
+matches versioned update rows only.
+
 ## Policy for adding dependencies
 
 Default answer is no. When a feature genuinely needs a new crate:

@@ -47,13 +47,25 @@
 # and green, because runs can register late — one lucky lane never
 # stands in for the battery.
 #
-# The merge itself rides the MAINTENANCE_PAT (github.token
-# fallback): the ruleset's
-# require_extra_approval_for_unattributed_changes holds the merge
-# away from github.token whenever the head commits are bot-authored
-# (every weekly maintenance branch), and only the OrganizationAdmin
-# identity cuts through. A merge refused by "base branch policy"
-# names the real cause instead of making the owner decode it.
+# The merge itself rides the job's ephemeral github.token since
+# night-independent-4: the MAINTENANCE_PAT is retired from the
+# estate (the owner cut the secret, and both rulesets now carry an
+# EMPTY bypass list — no actor, not even the owner's token, stands
+# above the rules). The platform math makes that work: the ruleset
+# requires zero approving reviews, and GitHub's
+# require_extra_approval_for_unattributed_changes has no effect
+# when a ruleset requires zero approvals (the official REST
+# documentation) — so the merge is held by exactly one thing, the
+# required "build.sh check-all -q" status check, which the battery
+# proves green before this lane ever calls the merge endpoint.
+# Every write here (PR open, battery dispatch, merge, head-branch
+# deletion) is a github.token action gated by the job's
+# permissions block and the diff gates upstream; a GITHUB_TOKEN
+# push fires no push event (the platform's recursion rule), so the
+# battery is DISPATCHED on the slot branch (the documented
+# workflow_dispatch exception) instead of riding the push event —
+# the fan-out below is the one door that ships the bot's own head
+# without any PAT.
 #
 # The night-fly-1 laws this lane keeps its own way: every job
 # carries a timeout-minutes cap at the floor (never below it), and
@@ -81,13 +93,17 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'open = ensure the task pull request exists; merge = wait for green workflow runs, then squash'
+        description: >-
+          open = ensure the PR exists and the battery runs;
+          merge = wait for green runs, then squash;
+          ship = open + dispatch battery + wait, then squash
         required: false
         default: 'open'
         type: choice
         options:
           - open
           - merge
+          - ship
 
 # The verdict must supersede a stale sibling, never stack: two runs
 # on the same slot branch (a re-push) cancel the older wait loop so
@@ -97,15 +113,24 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: read
+  # night-independent-4 (2026-12-10): the lane runs on github.token
+  # alone now — the MAINTENANCE_PAT is retired from the estate. The
+  # merge endpoint rides `contents: write` (the squash creates the
+  # merge commit), the head-branch deletion after the merge rides
+  # the same seat; nothing in this job pushes a branch.
+  contents: write
   pull-requests: write
   # night-independent-2: the bounded re-run round re-executes a red
   # lane on the same head (`gh run rerun`) and rides the job's
-  # ephemeral github.token (RERUN_TOKEN), not the MAINTENANCE_PAT —
-  # the fine-grained PAT answers the dispatch endpoint but is
-  # refused on the rerun endpoint (the 2026-12-09 slot pass captured
-  # the refusal), the same split the crates-io infra-failure
-  # carve-out documents. Declaring the scope keeps that door real.
+  # ephemeral github.token (RERUN_TOKEN). Declaring the scope keeps
+  # that door real.
+  # night-independent-4: the same seat also dispatches the battery
+  # lanes on the slot branch — the workflow_dispatch and
+  # repository_dispatch events are the documented GITHUB_TOKEN
+  # exceptions that DO create workflow runs, so the bot's own
+  # battery can run on a head the bot itself pushed (a GITHUB_TOKEN
+  # push fires no push event; the fan-out dispatch below is the one
+  # door that works without a PAT).
   actions: write
 
 jobs:
@@ -137,9 +162,9 @@ jobs:
         uses: ./.github/actions/harden-dns
 
       - name: Open the task pull request (idempotent)
-        if: github.event_name == 'push' || inputs.mode == 'open'
+        if: github.event_name == 'push' || inputs.mode != 'merge'
         env:
-          GH_TOKEN: ${{ secrets.MAINTENANCE_PAT || github.token }}
+          GH_TOKEN: ${{ github.token }}
           BRANCH: ${{ github.ref_name }}
         run: |
           set -euo pipefail
@@ -170,22 +195,70 @@ jobs:
             echo
             git log --reverse --format='- %s (%h)' origin/main..HEAD
           } > pr_body.md
-          gh pr create --base main --head "$BRANCH" \
-            --title "$title" --body-file pr_body.md
+          # night-independent-4 (the 2026-12-10 slot pass): the
+          # platform refuses PR creation when the repository setting
+          # 'Allow GitHub Actions to create and approve pull
+          # requests' is OFF - a bare GraphQL line that reads as a
+          # broken lane when it is one missing toggle. Name the
+          # toggle, keep the exit hard.
+          if ! gh pr create --base main --head "$BRANCH" \
+            --title "$title" --body-file pr_body.md 2>create_err.txt; then
+            if grep -q "not permitted to create or approve pull requests" create_err.txt; then
+              echo "::error::the platform refused the pull request: Settings > General > Pull Requests >"
+              echo "::error::'Allow GitHub Actions to create and approve pull requests' is OFF."
+              echo "::error::the PAT-free Sunday path needs it ON; until it lands, open the pull"
+              echo "::error::request on this branch by hand - the merge door below resumes"
+              echo "::error::idempotently on the existing PR."
+            else
+              cat create_err.txt >&2
+            fi
+            exit 1
+          fi
+
+      # night-independent-4 (the PAT-free battery fan-out): a
+      # GITHUB_TOKEN push fires no push event, so a head the
+      # maintenance bot itself pushed would sit with zero workflow
+      # runs and the verdict below would wait on nothing forever.
+      # The documented GITHUB_TOKEN exceptions — workflow_dispatch
+      # and repository_dispatch — DO create runs, so this step
+      # dispatches every battery lane on the slot branch explicitly.
+      # The owner's own night-* push keeps the old shape: their
+      # push event triggers the battery by itself, so the dispatch
+      # rides only the dispatched paths (never merge mode — that
+      # door waits on runs that already exist). pr-ship never
+      # dispatches itself: a second Task Ship run on the same ref
+      # would hit this lane's own concurrency group and cancel the
+      # run doing the dispatching.
+      - name: Dispatch the battery on the slot branch
+        if: github.event_name == 'workflow_dispatch' && inputs.mode != 'merge'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          for lane in ci.yml gate-keepers.yml codeql.yml fuzz.yml \
+            miri.yml proofs.yml supermassive.yml supermassive-container.yml \
+            supermassive-e2e.yml supermassive-server.yml supermassive-verify.yml \
+            audit.yml resource-contract.yml netrunner-night-c77.yml; do
+            echo "dispatching ${lane} on ${BRANCH}"
+            gh workflow run "${lane}" --ref "${BRANCH}"
+          done
 
       - name: Squash-merge once every workflow run is green
-        if: github.event_name == 'push' || inputs.mode == 'merge'
+        if: github.event_name == 'push' || inputs.mode != 'open'
         env:
-          GH_TOKEN: ${{ secrets.MAINTENANCE_PAT || github.token }}
+          GH_TOKEN: ${{ github.token }}
           # night-independent-2: the bounded re-run round rides THIS
-          # job's ephemeral github.token, never the PAT — the live
-          # 2026-12-09 slot pass proved the fine-grained PAT answers
-          # the dispatch endpoint but is refused on the rerun
-          # endpoint ("Resource not accessible by personal access
-          # token", both --failed and whole-run), the same split the
-          # crates-io infra-failure carve-out documents.
+          # job's ephemeral github.token.
           RERUN_TOKEN: ${{ github.token }}
           BRANCH: ${{ github.ref_name }}
+          # night-independent-4: true on the dispatched paths — the
+          # only paths where a GITHUB_TOKEN head move (the BEHIND
+          # branch update below) would leave the new head without a
+          # battery, so the loop re-dispatches. False on the
+          # owner-push path: their push event triggers the battery by
+          # itself, and a duplicate dispatch would only burn runners.
+          DISPATCH_BATTERY: ${{ github.event_name == 'workflow_dispatch' && inputs.mode != 'merge' }}
         run: |
           set -euo pipefail
           # night-independent-2: exactly one bounded re-run round per
@@ -217,6 +290,19 @@ jobs:
             fi
             if [ "$merge_state" = "BEHIND" ]; then
               gh pr update-branch "$BRANCH" || true
+              # night-independent-4: the update moved the head, and a
+              # GITHUB_TOKEN update fires no push event — on the
+              # dispatched path nothing else will run the battery on
+              # the new head, so the fan-out re-dispatches it (merge
+              # mode keeps the pure-wait door: it assumes runs exist).
+              if [ "$DISPATCH_BATTERY" = "true" ]; then
+                for lane in ci.yml gate-keepers.yml codeql.yml fuzz.yml \
+                  miri.yml proofs.yml supermassive.yml supermassive-container.yml \
+                  supermassive-e2e.yml supermassive-server.yml supermassive-verify.yml \
+                  audit.yml resource-contract.yml netrunner-night-c77.yml; do
+                  gh workflow run "${lane}" --ref "${BRANCH}" || true
+                done
+              fi
             else
               # The jq verdict program legitimately holds $runs/$lanes/
               # $lane for jq to see - they are not shell expansions, so
@@ -305,25 +391,25 @@ jobs:
                 MERGE)
                   subject="$(git log --reverse --format=%s origin/main..HEAD | head -n1)"
                   body="$(git log --format=%B origin/main..HEAD)"
-                  # The merge needs a bypass actor: the ruleset's
-                  # require_extra_approval_for_unattributed_changes
-                  # holds the merge away from github.token whenever
-                  # the head commits are bot-authored (every weekly
-                  # maintenance branch), and only the
-                  # OrganizationAdmin PAT cuts through. A missing or
-                  # expired MAINTENANCE_PAT silently degrades to the
-                  # fallback token and surfaces as a bare "base
-                  # branch policy prohibits the merge" - name the
-                  # real cause instead of making the owner decode it.
+                  # night-independent-4: the merge rides the job's
+                  # ephemeral github.token. The ruleset needs exactly
+                  # one thing from this call — the required status
+                  # check green (zero approvals required, and the
+                  # unattributed-changes extra approval has no effect
+                  # at zero) — and the verdict above already proved
+                  # the battery green before this call is reached. A
+                  # refusal here means a ruleset requirement moved;
+                  # name the real cause instead of making the owner
+                  # decode it.
                   if ! gh pr merge "$BRANCH" --squash \
                     --subject "$subject" --body "$body" 2>merge_err.txt; then
                     if grep -q "base branch policy prohibits" merge_err.txt; then
                       echo "::error::the merge was prohibited by the base branch policy - not a bypass actor."
-                      echo "::error::GH_TOKEN fell back to github.token because secrets.MAINTENANCE_PAT is"
-                      echo "::error::missing, expired, or lacks the OrganizationAdmin identity."
-                      echo "::error::the ruleset never allows github.token to land unattributed (bot-authored) commits."
-                      echo "::error::restore MAINTENANCE_PAT with a fresh OrganizationAdmin PAT, then re-run"
-                      echo "::error::this job; the verdict already proved every lane green."
+                      echo "::error::GH_TOKEN is this job's ephemeral github.token and the ruleset"
+                      echo "::error::refused its merge. The ruleset needs zero approvals, the required"
+                      echo "::error::status check green, and nothing else — inspect Settings > Rules"
+                      echo "::error::for a newer requirement, then re-run this job; the verdict already"
+                      echo "::error::proved every lane green."
                     else
                       cat merge_err.txt >&2
                     fi
