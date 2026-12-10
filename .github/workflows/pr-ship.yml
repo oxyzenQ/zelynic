@@ -3,7 +3,7 @@
 ---
 # night-cyber-blade-6 (the zylaxium night-ship-auto-1 production
 # line, ported): the task ship lane lands its own pull request, and
-# the merged head branch deletes itself after the squash.
+# the merged head branch deletes itself after the rebase merge.
 #
 # The owner's Sunday-morning law, spoken for the dependency sweep
 # and held for every night-* slot branch the estate ships:
@@ -16,18 +16,23 @@
 #      exactly one bounded re-run round on the same head — the
 #      night-independent-2 law; a red that survives its re-run
 #      ships nothing)
-#   -> the squash lands on main (byte-for-byte subject and body,
-#      Signed-off-by included)
+#   -> the rebase merge lands every branch commit on main
+#      byte-for-byte (subject, body and Signed-off-by exactly as
+#      authored — night-independent-4b, 2026-12-10: the ruleset
+#      allows merge and rebase only, squash is excluded by the
+#      owner's ruleset decision, so the zejtron rebase shape
+#      replaced the squash reconstruction)
 #   -> the head branch deletes right after the merge
 #   (night-branch-hygiene-1: the remote branch list mirrors the
 #   open review queue, never a graveyard of merged garbage that
 #   could reopen a ghost pull request).
 #
-# Why the review path at all, when the main-quality ruleset's
-# OrganizationAdmin bypass would let the PAT push straight to main?
-# Because the bypass changes WHO may write main, never WHAT the
-# write proves: the pull request is the shape that makes the
-# unfiltered battery (CI, Gate-keepers, CodeQL, Fuzz, Miri, Proofs,
+# Why the review path at all, when the rulesets once let an
+# OrganizationAdmin bypass push the retired MAINTENANCE_PAT straight
+# to main? Both seats are gone now (night-independent-4: the bypass
+# lists are empty, the PAT is cut), and the pull request remains the
+# shape that proves WHAT the write carries, not just WHO made it:
+# the unfiltered battery (CI, Gate-keepers, CodeQL, Fuzz, Miri, Proofs,
 # Supermassive, resource contract, C77, security audit — every lane
 # that burns on any push) run on the exact head the merge lands,
 # with the required status check ("build.sh check-all -q") reporting
@@ -95,8 +100,10 @@ on:
       mode:
         description: >-
           open = ensure the PR exists and the battery runs;
-          merge = wait for green runs, then squash;
-          ship = open + dispatch battery + wait, then squash
+          merge = wait for green runs, then rebase-merge;
+          ship = open + dispatch battery + wait, then rebase-merge
+          (a red that survives its re-run closes the pull request
+          and deletes the head branch - the queue-hygiene law)
         required: false
         default: 'open'
         type: choice
@@ -115,8 +122,9 @@ concurrency:
 permissions:
   # night-independent-4 (2026-12-10): the lane runs on github.token
   # alone now — the MAINTENANCE_PAT is retired from the estate. The
-  # merge endpoint rides `contents: write` (the squash creates the
-  # merge commit), the head-branch deletion after the merge rides
+  # merge endpoint rides `contents: write` (the rebase merge
+  # creates the landed commits), the head-branch deletion after the
+  # merge rides
   # the same seat; nothing in this job pushes a branch.
   contents: write
   pull-requests: write
@@ -152,9 +160,9 @@ jobs:
           # history only; every write rides the explicit GH_TOKEN
           # of its own step.
           persist-credentials: false
-          # The verdict reads origin/main to build the commit list
-          # (subject, body) the squash carries byte-for-byte, so
-          # the history walk needs the other side of the range.
+          # The PR-open step reads origin/main to build the pull
+          # request's title and body from the branch's commit list,
+          # so the history walk needs the other side of the range.
           fetch-depth: 0
           fetch-tags: false
 
@@ -244,7 +252,7 @@ jobs:
             gh workflow run "${lane}" --ref "${BRANCH}"
           done
 
-      - name: Squash-merge once every workflow run is green
+      - name: Rebase-merge once every workflow run is green
         if: github.event_name == 'push' || inputs.mode != 'open'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -252,6 +260,15 @@ jobs:
           # job's ephemeral github.token.
           RERUN_TOKEN: ${{ github.token }}
           BRANCH: ${{ github.ref_name }}
+          # night-independent-4b: the queue-hygiene gate. True only
+          # in dispatched ship mode - the maintenance bot's
+          # fully-automated door - where a red that survives its
+          # bounded re-run closes the pull request and deletes the
+          # head branch (the zejtron watchdog law: green merges, red
+          # closes, nothing lingers). An owner-pushed branch (the
+          # push event) or a manual merge-mode watch keeps the pull
+          # request open for an in-place fix.
+          AUTO_CLOSE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'ship' }}
           # night-independent-4: true on the dispatched paths — the
           # only paths where a GITHUB_TOKEN head move (the BEHIND
           # branch update below) would leave the new head without a
@@ -386,30 +403,78 @@ jobs:
                     echo "::error::the bounded re-run round was already spent this invocation"
                   fi
                   echo "::error::the red survived or returned - the lane never merges red twice"
+                  # night-independent-4b (2026-12-10): the queue-hygiene
+                  # law — a red that survives its bounded re-run never
+                  # lingers as an open pull request (the zejtron
+                  # watchdog shape: green merges, red closes, the
+                  # remote branch list mirrors the open review queue
+                  # and a red Sunday never stacks debris). Gated to
+                  # dispatched ship mode - the maintenance bot's
+                  # fully-automated door - so an owner-pushed night-*
+                  # branch keeps its pull request open for an
+                  # in-place fix, and the manual merge mode keeps its
+                  # watch-and-decide posture. The wait-window timeout
+                  # below deliberately does NOT close: a timeout is
+                  # ambiguous (slow queue, stuck lanes), not a
+                  # verdict, and the next sweep re-enters the same
+                  # pull request; only a definitive red is clean
+                  # enough to close by itself.
+                  if [ "${AUTO_CLOSE:-false}" = "true" ]; then
+                    lanes_red="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$head_sha&per_page=100" --jq '
+                      .workflow_runs[]
+                      | select(.name != "Dragon Guard - Task Ship")
+                      | select(.conclusion == "failure" or .conclusion == "timed_out" or
+                               .conclusion == "action_required" or .conclusion == "startup_failure")
+                      | "- \(.name): \(.conclusion) (run \(.id))"' || true)"
+                    {
+                      echo "Task Ship (night-independent-4b): the battery stayed red after"
+                      echo "its bounded re-run round - the lane never merges red, and a red"
+                      echo "pull request never lingers. The head branch is deleted with the"
+                      echo "close; the sweep force-pushes a fresh slot branch next Sunday and"
+                      echo "reopens a new pull request. Failed lanes - read the red runs"
+                      echo "before the next sweep:"
+                      printf '%s\n' "${lanes_red}"
+                    } > close_body.txt
+                    if ! gh pr close "$BRANCH" --delete-branch \
+                      --comment "$(cat close_body.txt)" 2>close_err.txt; then
+                      cat close_err.txt >&2 || true
+                      # the close is hygiene, not the verdict: a
+                      # refused close degrades to the open-pr posture
+                      # and the red exit below stays the signal.
+                      echo "::warning::the red pull request could not be closed automatically - close it by hand"
+                    fi
+                  fi
                   exit 1
                   ;;
                 MERGE)
-                  subject="$(git log --reverse --format=%s origin/main..HEAD | head -n1)"
-                  body="$(git log --format=%B origin/main..HEAD)"
-                  # night-independent-4: the merge rides the job's
-                  # ephemeral github.token. The ruleset needs exactly
-                  # one thing from this call — the required status
-                  # check green (zero approvals required, and the
-                  # unattributed-changes extra approval has no effect
-                  # at zero) — and the verdict above already proved
-                  # the battery green before this call is reached. A
-                  # refusal here means a ruleset requirement moved;
-                  # name the real cause instead of making the owner
-                  # decode it.
-                  if ! gh pr merge "$BRANCH" --squash \
-                    --subject "$subject" --body "$body" 2>merge_err.txt; then
+                  # night-independent-4b (2026-12-10): the merge rides
+                  # the job's ephemeral github.token through the
+                  # REBASE method — the ruleset allows merge and
+                  # rebase only (squash excluded by the owner's
+                  # ruleset decision, read live from the API this
+                  # session), so the old --squash call was a
+                  # landmine: the platform would have refused the
+                  # very next weekly merge with "base branch policy
+                  # prohibits". The ruleset needs exactly one thing
+                  # from this call — the required status check green
+                  # (zero approvals required, and the
+                  # unattributed-changes extra approval has no
+                  # effect at zero) — and the verdict above already
+                  # proved the battery green before this call is
+                  # reached. The rebase lands every branch commit on
+                  # main byte-for-byte (subject, body and
+                  # Signed-off-by exactly as authored — the law the
+                  # squash used to reconstruct by hand). A refusal
+                  # here means a ruleset requirement moved; name the
+                  # real cause instead of making the owner decode it.
+                  if ! gh pr merge "$BRANCH" --rebase 2>merge_err.txt; then
                     if grep -q "base branch policy prohibits" merge_err.txt; then
                       echo "::error::the merge was prohibited by the base branch policy - not a bypass actor."
                       echo "::error::GH_TOKEN is this job's ephemeral github.token and the ruleset"
-                      echo "::error::refused its merge. The ruleset needs zero approvals, the required"
-                      echo "::error::status check green, and nothing else — inspect Settings > Rules"
-                      echo "::error::for a newer requirement, then re-run this job; the verdict already"
-                      echo "::error::proved every lane green."
+                      echo "::error::refused its merge. The ruleset allows merge and rebase only,"
+                      echo "::error::needs zero approvals, and holds on the required status check"
+                      echo "::error::- inspect Settings > Rules for a newer requirement, then re-run"
+                      echo "::error::this job; the verdict already proved every lane green."
                     else
                       cat merge_err.txt >&2
                     fi

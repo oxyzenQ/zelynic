@@ -223,8 +223,9 @@ for it, waits for every workflow run on the branch head to report
 green (a single first red earns exactly one bounded re-run round on
 the same tree — night-independent-2, the measured E2E stresstest
 legs flake under shared-runner contention — and a red that survives
-its re-run ships nothing), squash-merges to main, and deletes the
-merged head branch —
+its re-run ships nothing), rebase-merges to main (night-independent-4b:
+the ruleset allows merge and rebase only, squash excluded), and deletes
+the merged head branch —
 the unfiltered battery proves the swept lane on the exact head the
 merge lands, and the remote branch list stays the open review queue.
 The refresher never blocks the ship lane: it exits 0

@@ -850,6 +850,62 @@ v80.0.0
 
 ### Fixed
 
+- **night-independent-5c: the serde-family freeze actually holds —
+  the pin-back reads the committed lockfile, not the row the sweep
+  just rewrote.** The night-independent-5 freeze was a no-op:
+  `pin_back_frozen` sourced the pin target from the work-tree
+  lockfile AFTER `cargo update` had already moved it, so the pin
+  targeted the registry head it was meant to undo — "Frozen serde
+  stays at" printed while the row moved. Proven mechanically on a
+  mock registry (family at 1.0.999, HEAD at 1.0.230/1.0.157): the
+  old code issued `--precise 1.0.999` for every family member and
+  the lock ended fully moved; the weekly diff would have shown the
+  banned family moving again the moment upstream published (the
+  live 2026-12-09 sweep had done exactly that — 18 family diff
+  lines, the PR #21/#22 era). The fix ports the zejtron production
+  shape whole: `committed_version` reads `git show HEAD:<lock>`, so
+  the pin target is always the committed row (HEAD is the law the
+  sweep must not move). The join/leave edges stay loud instead of
+  silent: a family member new to the lock prints a FROZEN NOTE
+  (the independence gate owns that consumer verdict by name), one
+  that left prints the upstream-chain-changed-shape note, and a
+  refused pin still fails hard (CALL OWNER, never a silent move).
+  The proof harness re-run after the fix pins every family row
+  back to its committed version with zero family diff lines.
+  DEPENDENCY_AUDIT.md's freeze section syncs to the committed-read
+  semantics (its "verified live" claim had passed only because the
+  lock sat at the registry head that week — nothing moved, so the
+  no-op was invisible).
+- **night-independent-4b: the ship lane rides rebase and closes its
+  red pull requests — the squash landmine defuses, and a red
+  Sunday never leaves an open pull request behind.** Two gaps the
+  night-independent-4 verification round caught live. First, the
+  ruleset now allows merge and rebase only (squash excluded by the
+  owner's ruleset decision, read live from the API): the Task Ship
+  lane's `gh pr merge --squash` was a landmine — the platform
+  would have refused the very next weekly merge with "base branch
+  policy prohibits" (PR #26 squeezed through at 10:17 UTC, the
+  ruleset flip landed after it). The lane now rides `--rebase`,
+  the zejtron production shape: every branch commit lands on main
+  byte-for-byte (subject, body and Signed-off-by exactly as
+  authored — the byte-for-byte law the squash used to reconstruct
+  by hand, and the micro-commit law preserved on main), and the
+  refusal hints name the real ruleset posture. Second, the queue-
+  hygiene law: a red that survives its bounded re-run exited 1 and
+  left the pull request open (the PR #21 shape — a human closed it
+  by hand at 08:36 on 2026-12-09). The FAIL verdict now closes the
+  pull request with the failed-lane list as its last comment and
+  deletes the head branch, gated to dispatched `ship` mode — the
+  maintenance bot's fully-automated door (the zejtron watchdog
+  shape: green merges, red closes, nothing lingers). An
+  owner-pushed night-* branch keeps its pull request open for an
+  in-place fix, and the manual merge mode keeps its
+  watch-and-decide posture; the wait-window timeout deliberately
+  does not close (a timeout is ambiguous, not a verdict, and the
+  next sweep re-enters the same pull request). The stale
+  OrganizationAdmin-bypass premise in the pr-ship header syncs to
+  the retired architecture, and MAINTENANCE.md, AXP1-ZnQ.md and
+  both workflow comment blocks carry the rebase + close-on-red law.
 - **night-independent-4: the ship path runs on github.token alone —
   the MAINTENANCE_PAT seat retires without breaking the Sunday
   lane.** The owner cut the repo secret and emptied both rulesets'

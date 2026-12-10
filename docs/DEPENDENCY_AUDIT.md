@@ -487,12 +487,22 @@ fixes, both verified live this pass:
   freeze + guard. The sweep (scripts/ci/sweep-cargo-workspaces.sh)
   now carries the FREEZE_DIR table: ebpf sweeps like every other
   workspace (the night-zen-1 freshness law stays intact) and then
-  pins each family member back to the version its lock carries via
-  `cargo update -p <crate> --precise <locked>` — a pin that cannot
-  hold (a moved dependency demands a newer member) fails the lane
-  loudly, so a frozen row moves only by owner decision, never
-  silently. Verified live: a full sweep + pin-back round left all
-  four family rows byte-identical and the lock unchanged.
+  pins each family member back to the version the COMMITTED
+  lockfile carries (`git show HEAD:`, read by committed_version)
+  via `cargo update -p <crate> --precise <committed>` — a pin that
+  cannot hold (a moved dependency demands a newer member) fails the
+  lane loudly, so a frozen row moves only by owner decision, never
+  silently. Honest correction (night-independent-5c, 2026-12-10):
+  the first freeze round read the pin target from the work-tree
+  lockfile AFTER the sweep had moved it — a permanent no-op whose
+  "verified live" pass was vacuous, because the lock sat at the
+  registry head that week and nothing moved to expose it. The
+  committed-read fix is proven mechanically on a mock registry
+  (family at 1.0.999, HEAD at 1.0.230/1.0.157): the pin issues
+  `--precise` against HEAD's rows and the family diff holds at
+  zero lines. A family member new to the lock or one that left it
+  prints a loud FROZEN NOTE — the independence gate owns the
+  consumer verdict either way.
 
 The enforcement half is the new gate `check-serde-independence.py`
 (gate-keepers section 25): root, fuzz and proofs lockfiles must carry
