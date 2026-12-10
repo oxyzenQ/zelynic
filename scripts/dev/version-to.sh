@@ -90,6 +90,16 @@
 #   2. Semver law: a bump that is NOT a step up from the ledger's top
 #      refuses (the stale-tree downgrade) unless --force records the
 #      deliberate release-line reset, named as such in the output.
+#      "Step up" is SemVer 2.0.0 section 11 precedence, hand-rolled
+#      in ver_lt: a pre-release PROMOTES to its own release
+#      (v80.5.0-rc.3 -> v80.5.0 is a step up, the owner's 2026-12-10
+#      promotion that GNU sort -V misordered) while any lower core,
+#      lower patch, or earlier pre-release identifier refuses. The
+#      gate runs BEFORE the already-recorded early exit: a version
+#      line that already sits in the ledger refuses exactly like a
+#      fresh one when it sorts below the top (the live-probed hole:
+#      "v80.5.0-rc.2" against a v80.5.0 tree said "already recorded"
+#      and then downgraded every manifest).
 #   3. Verification law: after any splice the file is re-parsed and
 #      the version line must sit inside "## [Released]" exactly once
 #      with Released above Unreleased — any other outcome restores
@@ -329,13 +339,81 @@ ledger_versions() {
 	awk '/^## \[Released\]$/{f=1;next} /^## \[Unreleased\]$/{f=0} f&&/^v[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.]+)?$/' CHANGELOG.md
 }
 
-# ver_lt A B — true when A sorts before B in version order (A < B).
-# sort -V is the one comparator: pre-release labels, patch and minor
-# resets all order exactly as semver says.
+# ver_lt A B — true when A < B in SemVer 2.0.0 precedence (A < B).
+# The comparator is hand-rolled on purpose: the old `sort -V`
+# one-liner carried the bug the owner hit promoting the v80.5.0 line —
+# GNU sort -V orders a shorter string before its own extensions, so
+# the FINAL release v80.5.0 sorted BEFORE its own pre-release
+# v80.5.0-rc.3 and the legitimate promotion read as a stale-tree
+# downgrade (its own comment claimed semver-exact ordering; empirically
+# false). SemVer section 11 is the law instead:
+#   - major/minor/patch compare numerically (leading zeros tolerated
+#     via the 10# base);
+#   - at a tied core, a pre-release sorts BEFORE the release it
+#     belongs to (1.0.0-rc.3 < 1.0.0) — the promotion case;
+#   - pre-release identifiers compare numerically when numeric,
+#     lexically when not, numeric < alphanumeric, and the longer
+#     identifier list sorts first when every preceding pair ties
+#     (1.0.0-alpha < 1.0.0-alpha.1).
+# Both inputs are validate_version-shaped X.Y.Z[-label]; a leading v
+# is tolerated defensively. The ledger's own recorded order
+# (rc.3 > rc.2 > rc.1 > simple.1) is the regression oracle: this
+# comparator reproduces it exactly.
 ver_lt() {
-	local first
-	first="$(printf '%s\n%s\n' "$1" "$2" | sort -V | head -1)"
-	[ "${first}" = "$1" ] && [ "$1" != "$2" ]
+	local a="${1#v}" b="${2#v}"
+	local acore bcore apre bpre
+	acore="${a}"
+	bcore="${b}"
+	apre=""
+	bpre=""
+	[[ "${acore}" == *-* ]] && {
+		apre="${acore#*-}"
+		acore="${acore%%-*}"
+	}
+	[[ "${bcore}" == *-* ]] && {
+		bpre="${bcore#*-}"
+		bcore="${bcore%%-*}"
+	}
+	local -a A B
+	IFS=. read -r -a A <<<"${acore}"
+	IFS=. read -r -a B <<<"${bcore}"
+	local i
+	for i in 0 1 2; do
+		if ((10#${A[i]:-0} < 10#${B[i]:-0})); then return 0; fi
+		if ((10#${A[i]:-0} > 10#${B[i]:-0})); then return 1; fi
+	done
+	# Tied core: a pre-release sorts BEFORE the release it belongs to —
+	# the exact case sort -V got backwards.
+	if [ -z "${apre}" ] && [ -z "${bpre}" ]; then return 1; fi
+	if [ -n "${apre}" ] && [ -z "${bpre}" ]; then return 0; fi
+	if [ -z "${apre}" ] && [ -n "${bpre}" ]; then return 1; fi
+	# Both pre-release: compare the dot-separated identifiers one past
+	# the other; the loop always terminates — an exhausted side returns
+	# inside the first three branches.
+	local -a PA PB
+	IFS=. read -r -a PA <<<"${apre}"
+	IFS=. read -r -a PB <<<"${bpre}"
+	local na nb
+	local idx=0
+	while :; do
+		na="${PA[idx]:-}"
+		nb="${PB[idx]:-}"
+		if [ -z "${na}" ] && [ -z "${nb}" ]; then return 1; fi
+		if [ -z "${na}" ]; then return 0; fi
+		if [ -z "${nb}" ]; then return 1; fi
+		if [[ "${na}" =~ ^[0-9]+$ && "${nb}" =~ ^[0-9]+$ ]]; then
+			if ((10#${na} < 10#${nb})); then return 0; fi
+			if ((10#${na} > 10#${nb})); then return 1; fi
+		elif [[ "${na}" =~ ^[0-9]+$ ]]; then
+			return 0
+		elif [[ "${nb}" =~ ^[0-9]+$ ]]; then
+			return 1
+		else
+			if [[ "${na}" < "${nb}" ]]; then return 0; fi
+			if [[ "${na}" > "${nb}" ]]; then return 1; fi
+		fi
+		idx=$((idx + 1))
+	done
 }
 
 # Relocate a ## [Released] block that sits BELOW ## [Unreleased]
@@ -403,12 +481,14 @@ git_release_history() {
 
 # The whole ledger work, run as a PRE-FLIGHT before any file is
 # mutated (NIGHT-bump-1): shape checks, the two healable repairs, the
-# semver gate, the verified splice, and the history summary. Sets
-# LEDGER_DONE=true when the version line is already properly recorded,
-# so re-runs stay idempotent and the early-exit path still heals.
+# semver gate, the verified splice, and the history summary. The
+# already-recorded case returns early — idempotent re-runs heal and
+# exit before anything mutates (night-independent-5b removed the
+# LEDGER_DONE flag the early exit used to set for the gate's reader:
+# with the gate now running ALWAYS, no reader is left and the flag is
+# dead weight).
 ledger_preflight() {
 	local ver="v$1"
-	LEDGER_DONE=false
 	if [ ! -f CHANGELOG.md ]; then
 		echo -e "  ${YELLOW}!${NC} CHANGELOG.md        → file absent, nothing to write"
 		return 0
@@ -455,6 +535,26 @@ ledger_preflight() {
 		fi
 	fi
 
+	# Law 2: the semver gate — a bump below the ledger's top is the
+	# stale-tree downgrade; --force records a deliberate line reset.
+	# The gate runs ALWAYS (night-independent-5b): an already-recorded
+	# version used to skip it entirely through the early-exit path
+	# below, and the owner-adjacent probe proved the hole live —
+	# "v80.5.0-rc.2" against a v80.5.0 tree said "already recorded" and
+	# then DOWNGRADED every manifest, re-entering the exact downgrade
+	# class this law exists to refuse. A true re-run at the ledger's
+	# top still passes (equal is not a step down); only a line below
+	# the top refuses — recorded or not.
+	local top
+	top="$(ledger_versions | head -1)"
+	if [ -n "${top}" ] && ver_lt "${ver}" "${top}" && [ "${FORCE}" != true ]; then
+		echo -e "${RED}FAIL:${NC} ${ver} is not a step up from the ledger's top (${top}) — a stale-tree downgrade, refused. A deliberate release-line reset is recorded with: ./scripts/dev/version-to.sh ${ver#v} --force" >&2
+		exit 1
+	fi
+	if [ -n "${top}" ] && ver_lt "${ver}" "${top}" && [ "${FORCE}" = true ]; then
+		echo -e "  ${YELLOW}!${NC} CHANGELOG.md        → release-line reset recorded (--force): ${ver} takes the ledger's top position while sorting below ${top}"
+	fi
+
 	# The version line never repeats — and a line stranded OUTSIDE
 	# Released (the owner's broken state) heals in place: delete the
 	# strays now, the splice below writes the line where it belongs.
@@ -462,7 +562,6 @@ ledger_preflight() {
 	total="$(grep -cxF "${ver}" CHANGELOG.md || true)"
 	inside="$(sed -n '/^## \[Released\]$/,/^## \[Unreleased\]$/p' CHANGELOG.md | grep -cxF "${ver}" || true)"
 	if [ "${total}" -gt 0 ] && [ "${inside}" -eq "${total}" ]; then
-		LEDGER_DONE=true
 		echo -e "  ${GREEN}OK${NC} CHANGELOG.md        → ${ver} already recorded in ## [Released]"
 		return 0
 	fi
@@ -473,20 +572,6 @@ ledger_preflight() {
 		mv "${tmp}" CHANGELOG.md
 		LEDGER_MUTATED=true
 		echo -e "  ${YELLOW}!${NC} CHANGELOG.md        → ${ver} recorded OUTSIDE ## [Released] (${total} line(s), ${inside} inside) — deleted; the verified splice below records it properly"
-	fi
-
-	# Law 2: the semver gate — a bump below the ledger's top is the
-	# stale-tree downgrade; --force records a deliberate line reset.
-	if [ "${LEDGER_DONE}" != true ]; then
-		local top
-		top="$(ledger_versions | head -1)"
-		if [ -n "${top}" ] && ver_lt "${ver}" "${top}" && [ "${FORCE}" != true ]; then
-			echo -e "${RED}FAIL:${NC} ${ver} is not a step up from the ledger's top (${top}) — a stale-tree downgrade, refused. A deliberate release-line reset is recorded with: ./scripts/dev/version-to.sh ${ver#v} --force" >&2
-			exit 1
-		fi
-		if [ -n "${top}" ] && ver_lt "${ver}" "${top}" && [ "${FORCE}" = true ]; then
-			echo -e "  ${YELLOW}!${NC} CHANGELOG.md        → release-line reset recorded (--force): ${ver} takes the ledger's top position while sorting below ${top}"
-		fi
 	fi
 
 	# Law 3 (the splice): write, then VERIFY — the version line must sit
