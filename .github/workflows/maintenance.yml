@@ -653,7 +653,7 @@ jobs:
           # main. The push creates-or-replaces the ref (force, the
           # zylaxion shape), the Dragon Guard - Task Ship lane
           # (pr-ship.yml) opens the pull request for it, and the
-          # squash-merge only happens after every workflow run on
+          # rebase merge only happens after every workflow run on
           # the branch head reports green — the unfiltered battery
           # (CI with the required "build.sh check-all -q" status
           # check, Gate-keepers, CodeQL, the whole estate) runs on
@@ -680,9 +680,13 @@ jobs:
           # head, and holds the merge door until the full unfiltered
           # battery (CI with the required "build.sh check-all -q"
           # status check, Gate-keepers, CodeQL, the whole estate)
-          # reports green — the squash-merge only happens then, and
-          # the merged head branch deletes right after
-          # (night-branch-hygiene-1). A red that survives its one
-          # bounded re-run ships nothing.
+          # reports green — the rebase merge only happens then
+          # (night-independent-4b: the ruleset allows merge and
+          # rebase only, squash excluded), and the merged head branch
+          # deletes right after (night-branch-hygiene-1). A red that
+          # survives its one bounded re-run ships nothing and closes
+          # itself: the pull request closes and the head branch
+          # deletes (night-independent-4b, the queue-hygiene law —
+          # the zejtron watchdog shape: green merges, red closes).
           gh workflow run pr-ship.yml --ref night-maintenance-weekly -f mode=ship
           echo "Task Ship dispatched on night-maintenance-weekly (mode=ship)"

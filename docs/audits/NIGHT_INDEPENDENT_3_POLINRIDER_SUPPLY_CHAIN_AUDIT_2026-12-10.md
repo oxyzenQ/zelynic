@@ -131,6 +131,56 @@ the proofs harness at 61 passed / 0 failed on the serde-free lock,
 and every touched workflow through yamllint with zero new
 actionlint findings.
 
+## Addendum — the re-verification round (2026-12-10, later session)
+
+The owner's mandate was "verify complete works or gimmick — prove
+100% real." The re-verification round re-ran every Task 1 scan
+clean (32 tracked `*.py` files, zero loader vocabulary; the four
+long ledger lines are valid JSON prose with no space-padding; no
+`.vscode`, no `package.json`, no `conftest.py`, zero `git =`
+dependency rows), re-read the rulesets live, and found TWO real
+defects this report's session had left behind — both now fixed
+and mechanically proven in the same change set:
+
+1. **The night-independent-5 freeze was a no-op (gimmick).**
+   `pin_back_frozen` read its pin target from the work-tree
+   lockfile AFTER `cargo update` had already moved it, so the pin
+   targeted the registry head it was meant to undo — the
+   "verified live" claim above was vacuous: the lock happened to
+   sit at the registry head that week, so nothing moved to expose
+   it. Proof: a mock registry with the family at 1.0.999 while
+   HEAD carries 1.0.230/1.0.157 made the old code issue
+   `--precise 1.0.999` for every family member and the lock ended
+   fully moved. The fix (night-independent-5c) ports the zejtron
+   production shape: `committed_version` reads `git show HEAD:`,
+   and the same mock now shows every family row pinned back to
+   its committed version with zero family diff lines.
+2. **The ship lane's `--squash` merge was a landmine.** The live
+   ruleset read (this addendum's session, authenticated API)
+   returns `allowed_merge_methods = ['merge', 'rebase']` — the
+   owner's ruleset decision excluded squash AFTER PR #26's 10:17
+   UTC merge — so the very next weekly `gh pr merge --squash`
+   would have been refused with "base branch policy prohibits."
+   The lane now rides `--rebase` (the zejtron shape; every branch
+   commit lands byte-for-byte, preserving the micro-commit law on
+   main), and the FAIL verdict now closes its own red pull
+   request and deletes the head branch on the dispatched ship
+   path (the queue-hygiene law, night-independent-4b — the PR #21
+   manual-close shape never happens again).
+3. **Ruleset ground truth refresh.** Both rulesets still carry
+   empty bypass lists; the quality ruleset holds zero approvals
+   and the required `build.sh check-all -q` check;
+   `require_extra_approval_for_unattributed_changes` reads FALSE
+   live (the owner's stated ON did not save; it is inert at zero
+   approvals either way — if the toggle is wanted, re-flip it in
+   the UI and note that GitHub disables it at zero required
+   approvals).
+
+Posture after the addendum's fixes: clean and now mechanically
+earned — the freeze holds under a moving registry, the merge
+method matches the ruleset, and the red path cleans up after
+itself.
+
 <!-- ZELYNIC-DISCLAIMER -->
 <!--
   Documentation Disclaimer — read before relying on any data point.
