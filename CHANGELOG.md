@@ -851,6 +851,41 @@ v80.0.0
 
 ### Fixed
 
+- **night-independent-5: the banned serde family leaves the weekly
+  dependency diff — proofs drops it from the graph, ebpf freezes it,
+  and a new gate holds the law on every lockfile.** The owner read
+  the weekly sweep diff and saw serde-family rows moving after the
+  X1 ban — the diff read as the ban leaking. Two traced sources, two
+  fixes. proofs/: the only dev-dependency (proptest) enabled its
+  default features, whose `bit-set` entry pulls
+  `bit-set -> bit-vec -> serde` (+ the borsh chain); the manifest
+  now re-adds the default set minus bit-set and the regenerated
+  lock is a 198-line pure deletion (serde, serde_core,
+  serde_derive, bit-set, bit-vec, borsh, bytes, the toml family and
+  their orphans gone, every other version byte-identical) with the
+  property harness re-verified at 61 passed / 0 failed on the new
+  lock. ebpf/: the family is upstream-structural — aya-ebpf (0.2.1
+  AND 0.3.0, verified against the crates.io manifests) requires
+  aya-build as a build-dependency and aya-build pulls
+  cargo_metadata -> the serde stack — so the sweep now pins each
+  member back to its locked version after the workspace's normal
+  update (cargo update has no --exclude; the freeze rides
+  --precise), a refused pin fails the lane loudly (CALL OWNER,
+  never a silent move), and a live sweep + pin-back round left all
+  four family rows byte-identical. The enforcement half is
+  scripts/gates/check-serde-independence.py (gate-keepers section
+  25): zero family members on root/fuzz/proofs, the ebpf family
+  consumed only inside the documented aya-build chain (a new
+  consumer fails the push by name), and a parse canary
+  (camino -> serde_core) turns a blind dependency walk into a loud
+  red instead of a vacuous green — the advisory nets stay whole
+  (cargo audit still scans the frozen ebpf rows every push and
+  every Sunday sentinel run). The sweep's --check twin stopped
+  lying in the same pass: its stale count matched the resolver's
+  "Updating crates.io index" progress line (printed even when zero
+  packages lock), so every workspace reported one phantom stale
+  crate on an index refresh; the count now matches versioned update
+  rows only.
 - **night-independent-2: the Task Ship lane regains hands-off
   shipping — one bounded re-run round redeems a flaky first red on
   the slot head before the lane gives up.** The 2026-12-09 slot
