@@ -42,8 +42,17 @@ GITHUB_TOKEN push fires no push event, so the battery reaches the
 bot's own head via the documented workflow_dispatch exception: the
 commit job dispatches `pr-ship.yml` (mode `ship`) after its
 force-push, and the ship lane fans the battery out on the slot
-branch. The gate `check-secret-names.sh` now fails on any stale
-`MAINTENANCE_PAT` reference by name.
+branch. ONE repository setting completes the PAT-free path and is
+the lane's only remaining external dependency: Settings > General >
+Pull Requests > **Allow GitHub Actions to create and approve pull
+requests** must be ON (the 2026-12-10 slot pass caught its refusal
+live: a bare `GitHub Actions is not permitted to create or approve
+pull requests` on the open step — the lane's own error now names
+the toggle). With it ON the Sunday path is end-to-end token-free;
+with it OFF the pull request is opened by hand on the slot branch —
+the merge door resumes idempotently on the existing PR. The gate
+`check-secret-names.sh` now fails on any stale `MAINTENANCE_PAT`
+reference by name.
 
 Rotation procedures:
 

@@ -74,6 +74,16 @@ API (`verified: true, reason: valid`).
   inert under the current zero-approval ruleset. Recorded so a
   future "add one required approval" decision also prices this
   flag's interaction.
+- **F4 — the Actions-creates-PRs setting is OFF.** The live slot
+  pass proved it: `gh pr create` under `GITHUB_TOKEN` returns
+  `GitHub Actions is not permitted to create or approve pull
+  requests`. Security-wise this is the stricter posture (automation
+  cannot mint pull requests at all); operationally it is the one
+  toggle the PAT-free Sunday lane still depends on (Settings >
+  General > Pull Requests > Allow GitHub Actions to create and
+  approve pull requests). Recorded as a named owner decision, not a
+  gap: with it OFF the pull request is opened by hand and the merge
+  door resumes on the existing PR.
 
 ## Task 3 verdicts — dependency and supply chain
 
