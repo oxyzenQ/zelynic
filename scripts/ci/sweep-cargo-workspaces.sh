@@ -37,11 +37,14 @@
 # leaking (the exact night-independent-5 complaint). The freeze is
 # a pin-back, not a skip: the workspace sweeps like every other
 # (night-zen-1's freshness law stays intact) and every frozen member
-# is then pinned to the version the lock already carries —
-# `cargo update` has no --exclude flag, so the freeze rides
-# --precise. A pin that cannot hold (a moved dependency now demands
-# a newer member) fails the lane loudly: a frozen row moves only by
-# an owner decision, never silently. The advisory nets do not
+# is then pinned back to the version the COMMITTED lockfile carries
+# (`cargo update` has no --exclude flag, so the freeze rides
+# --precise; night-independent-5c: the pin target reads
+# `git show HEAD:` — the work-tree read pinned to the registry head
+# it had just written and the freeze never held). A pin that cannot
+# hold (a moved dependency now demands a newer member) fails the
+# lane loudly: a frozen row moves only by an owner decision, never
+# silently. The advisory nets do not
 # weaken: cargo audit (audit.yml, supplychain-verdict.sh --pre)
 # still scans every committed lockfile including the frozen rows, so
 # an advisory against a frozen crate turns the lane red exactly like
@@ -73,16 +76,27 @@ is_frozen_dir() {
 	[ "${1#./}" = "${FREEZE_DIR}" ]
 }
 
-# The version a crate carries in a workspace lock, or empty when the
-# crate is absent. The lock layout puts version directly after name.
-locked_version() {
-	sed -n "/^name = \"$1\"\$/{n;s/^version = \"\(.*\)\"\$/\1/p;}" "$2"
+# The version a crate carries in the COMMITTED lockfile at HEAD, or
+# empty when the crate or the lockfile is not committed. HEAD is the
+# law the sweep must not move: reading the work tree instead reads
+# the version the sweep JUST wrote, which turned the first freeze
+# round into a permanent no-op — the pin targeted the registry head it
+# was meant to undo (night-independent-5c, 2026-12-10, proven
+# mechanically: on a mock registry with the family at 1.0.999 while
+# HEAD carries 1.0.230/1.0.157, the work-tree read issued
+# `--precise 1.0.999` for every family member and moved the lock;
+# the committed read pins back to HEAD's rows and the diff holds at
+# zero family lines). The zejtron production shape, ported whole.
+committed_version() {
+	git show "HEAD:$2" 2>/dev/null | sed -n "/^name = \"$1\"\$/{n;s/^version = \"\(.*\)\"\$/\1/p;}"
 }
 
-# Pin every frozen family member back to the version it already
-# carries (a no-op when the plain sweep did not move it). A refused
-# pin is a hard fail: the graph now demands a newer member, and that
-# is a CALL OWNER verdict, never a silent move.
+# Pin every frozen family member back to the version the COMMITTED
+# lockfile carries (a no-op when the plain sweep did not move it; the
+# pin target is HEAD's row, never the swept row — see
+# committed_version above). A refused pin is a hard fail: the graph
+# now demands a newer member, and that is a CALL OWNER verdict, never
+# a silent move.
 pin_back_frozen() {
 	dir="$1"
 	lock="${dir}/Cargo.lock"
@@ -90,10 +104,21 @@ pin_back_frozen() {
 	# table above — never user input.
 	# shellcheck disable=SC2046
 	for crate in ${FREEZE_CRATES}; do
-		version="$(locked_version "${crate}" "${lock}")"
-		[ -n "${version}" ] || continue
+		version="$(committed_version "${crate}" "${lock}")"
+		if [ -z "${version}" ]; then
+			# Never in the committed lock: nothing to hold — the
+			# crate joined the graph this sweep. The serde
+			# independence gate owns that verdict by consumer
+			# name (check-serde-independence.py).
+			echo "FROZEN NOTE: ${crate} is not in the committed ${lock} — new this sweep; the independence gate owns the verdict"
+			continue
+		fi
+		if ! grep -q "^name = \"${crate}\"\$" "${lock}"; then
+			echo "FROZEN NOTE: ${crate} left ${lock} this sweep — the upstream passenger chain changed shape" >&2
+			continue
+		fi
 		if (cd "${dir}" && cargo update -p "${crate}" --precise "${version}"); then
-			echo "Frozen ${crate} stays at ${version} in ${dir}"
+			echo "Frozen ${crate} stays at committed ${version} in ${dir}"
 		else
 			echo "FAIL: the frozen crate ${crate} cannot stay at ${version} in ${dir}" >&2
 			echo "FAIL: a moved dependency now requires a newer member — CALL OWNER, never a silent move" >&2
