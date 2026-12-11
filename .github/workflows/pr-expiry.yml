@@ -1,0 +1,190 @@
+# SPDX-FileCopyrightText: 2025-2026 rezky_nightky (oxyzenQ)
+# SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Commercial
+---
+# night-independent-8 (2026-12-11): the review queue's own decay law.
+#
+# The owner's ask: a task pull request the owner never acted on must
+# not linger forever — an absent month must not stack the queue with
+# unapproved bot dependency pull requests. The expiry window is one
+# day by default (the dispatch input can prove or tune it; the sweep
+# runs hourly so the window is honest to within the hour), and the
+# close is total: the pull request closes WITH its head branch, the
+# night-branch-hygiene-1 shape the ship lane already keeps for red
+# and merged branches. The task namespace is disposable by design —
+# the weekly sentinel force-pushes a fresh slot branch and the ship
+# lane re-mints a fresh pull request, so a closed pull request costs
+# nothing that a still-wanted sweep cannot re-create.
+#
+# The scope law: only the task namespace (night-* head branches,
+# in-repo — a fork's night-named branch is never this lane's to
+# touch, and an owner's fix/* feat/* dev pull request sits outside
+# the namespace entirely). The keep signals are explicit and cheap:
+# an approving review, a draft, or the pr-keep label — a pull request
+# the owner wants alive survives without touching this file.
+#
+# The clock is the pull request's creation, never its updated_at:
+# the Sunday sentinel force-pushes the slot branch weekly (content
+# refreshes, the owner's intent does not), so an unattended weekly
+# pull request decays on its own age — the exact shape the owner
+# asked this lane to hold.
+#
+# The sweep is idempotent and narrated: every open task pull request
+# logs its verdict (keep reason or expired age), the close comment
+# names the law and the keep signals, and a refused close reds the
+# lane — the decay law fails loudly, never silently green.
+name: Dragon Guard - Task PR Expiry
+
+on:
+  schedule:
+    # Hourly at an off-peak minute. The night-fly-1 law keeps this
+    # lane's schedule by its own exception (maintenance-critical: the
+    # review queue's age is state no commit event carries), the same
+    # class maintenance.yml belongs to; the 10-minute cap rides the
+    # sanctioned floor like every other job.
+    - cron: "37 * * * *"
+  workflow_dispatch:
+    inputs:
+      expiry_days:
+        description: >-
+          Close unapproved task pull requests older than this many
+          days (0 = expire now, the live-proof door)
+        required: false
+        default: "1"
+        type: string
+      dry_run:
+        description: >-
+          Report the verdicts only - no close, no branch delete (the
+          read-only door)
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  # The sweep closes task pull requests (pull-requests: write also
+  # covers the closing comment — the PR comment API is the issues
+  # surface) and deletes their head branches (contents: write).
+  # Nothing else is touched; the queue itself is read implicitly.
+  pull-requests: write
+  contents: write
+
+# The NIGHT-improve-32 shape: schedule and dispatch share one per-ref
+# group — a manual dispatch while a scheduled sweep is mid-flight
+# supersedes it instead of racing a second close pass (the sweep is
+# idempotent either way; the supersede keeps one verdict line per
+# hour clean).
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+
+jobs:
+  expire:
+    name: close expired task pull requests
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7, NIGHT-hunt-20 SHA pin
+        with:
+          # GITHUB_TOKEN hardening (night-dragon-maintenance-6, the
+          # estate-wide rule): the token never persists into the
+          # workspace's .git/config. The sweep writes only through
+          # the gh API calls of its own step.
+          persist-credentials: false
+          # The sweep reads no history — the shallowest checkout
+          # exists only so the local harden-dns action below has the
+          # repo on disk (a local action needs the tree).
+          fetch-depth: 1
+          fetch-tags: false
+
+      - name: Harden DNS (the poisoned-resolver defense)
+        uses: ./.github/actions/harden-dns
+
+      - name: Sweep expired task pull requests
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # Schedule runs carry no inputs — the default window holds.
+          EXPIRY_DAYS: ${{ inputs.expiry_days || '1' }}
+          DRY_RUN: ${{ inputs.dry_run || 'false' }}
+        run: |
+          set -euo pipefail
+
+          EXPIRY_DAYS="${EXPIRY_DAYS:-1}"
+          DRY_RUN="${DRY_RUN:-false}"
+
+          now_epoch="$(date -u +%s)"
+          tmpdir="$RUNNER_TEMP/task-pr-expiry"
+          mkdir -p "$tmpdir"
+          list_json="$tmpdir/open-prs.json"
+          gh pr list --state open --limit 300 \
+            --json number,title,headRefName,createdAt,isDraft,isCrossRepository,reviewDecision,labels \
+            > "$list_json"
+
+          total_open="$(jq 'length' "$list_json")"
+          echo "open pull requests scanned: $total_open"
+
+          # Every in-repo task-namespace pull request, with its keep
+          # class narrated: draft / approved / pr-keep label / age.
+          # A cross-repository night-* head is never this lane's to
+          # touch and never joins the candidate set at all.
+          candidates="$(jq -r '
+            .[]
+            | select(.isCrossRepository | not)
+            | select(.headRefName | startswith("night-"))
+            | (if .isDraft then "draft"
+               elif .reviewDecision == "APPROVED" then "approved"
+               elif ((.labels | map(.name) | index("pr-keep")) != null)
+               then "pr-keep label"
+               else "age" end) as $class
+            | [.number, .headRefName, .createdAt, $class, .title]
+            | @tsv
+          ' "$list_json")"
+
+          kept=0
+          expired=0
+          while IFS=$'\t' read -r num head created keep_class title; do
+            if [ -z "$num" ]; then
+              continue
+            fi
+            if [ "$keep_class" != "age" ]; then
+              echo "keep #$num ($head): $keep_class — the owner's explicit signal"
+              kept=$((kept + 1))
+              continue
+            fi
+            created_epoch="$(date -u -d "$created" +%s)"
+            age_days=$(( (now_epoch - created_epoch) / 86400 ))
+            if [ "$age_days" -lt "$EXPIRY_DAYS" ]; then
+              echo "keep #$num ($head): age ${age_days}d under the ${EXPIRY_DAYS}d window"
+              kept=$((kept + 1))
+              continue
+            fi
+            if [ "$DRY_RUN" = "true" ]; then
+              echo "dry-run: would close #$num ($head), age ${age_days}d — $title"
+              expired=$((expired + 1))
+              continue
+            fi
+            {
+              echo "Task PR expiry (night-independent-8): this pull request"
+              echo "carried no approving review for ${age_days} day(s) — past the"
+              echo "${EXPIRY_DAYS}-day expiry window — so the queue-decay law"
+              echo "closes it and deletes the head branch. The night-* task"
+              echo "namespace is disposable by design: the next sweep force-pushes"
+              echo "a fresh slot branch and re-mints a fresh pull request when"
+              echo "the work still matters, so an unattended month cannot stack"
+              echo "the review queue. To keep a task pull request alive: approve"
+              echo "it, convert it to a draft, or label it pr-keep."
+            } > "$tmpdir/close-body.txt"
+            if gh pr close "$num" --delete-branch \
+              --comment "$(cat "$tmpdir/close-body.txt")"; then
+              echo "expired #$num ($head) at ${age_days}d — closed, head branch deleted"
+              expired=$((expired + 1))
+            else
+              echo "::error::the close of #$num was refused — the queue-decay law reds here"
+              echo "::error::inspect the refusal above (a ruleset or permission change)"
+              exit 1
+            fi
+          done <<< "$candidates"
+
+          echo "sweep verdict: $expired expired, $kept kept (window ${EXPIRY_DAYS}d, dry-run $DRY_RUN)"
