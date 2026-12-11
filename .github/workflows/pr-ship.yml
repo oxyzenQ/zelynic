@@ -111,8 +111,10 @@ on:
           open = ensure the PR exists and the battery runs;
           merge = wait for green runs, then rebase-merge;
           ship = open + dispatch battery + wait, then rebase-merge
-          (a red that survives its re-run closes the pull request
-          and deletes the head branch - the queue-hygiene law)
+          (a definitive red that survives its re-run closes the pull
+          request and deletes the head branch - the queue-hygiene law;
+          a parked action_required hold is a wait, never a red -
+          night-independent-10)
         required: false
         default: 'open'
         type: choice
@@ -302,6 +304,43 @@ jobs:
           # because runs can register late — merging on whatever
           # happens to exist would let one lane stand in for the
           # whole battery.
+          # night-independent-10 (2026-12-12): a parked run is a
+          # wait, not a red. The F5 platform hold parks the
+          # pull_request-triggered battery on every bot-minted pull
+          # request (action_required), and the 2026-12-11 incident
+          # proved the old verdict raced the owner's documented
+          # approval click: pull request #32 closed 27 seconds
+          # after the mint on parked runs alone, before an attending
+          # owner could click anything. The verdict below reads only
+          # the definitive reds; a parked hold leaves the verdict at
+          # WAIT with this one-time comment naming the door, and the
+          # absent owner's tail belongs to the expiry lane's own
+          # clock (pr-expiry.yml), never this lane's close.
+          head_sha0="$(gh pr view "$BRANCH" \
+            --json headRefOid --jq .headRefOid)" || true
+          if [ -n "${head_sha0:-}" ]; then
+            parked="$(gh api \
+              "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$head_sha0&per_page=100" \
+              --jq '[.workflow_runs[]
+                     | select(.name != "Dragon Guard - Task Ship")
+                     | select(.conclusion == "action_required")] | length' \
+              || echo 0)"
+            if [ "${parked:-0}" -gt 0 ]; then
+              {
+                echo "Task Ship (night-independent-10): the platform hold"
+                echo "parked ${parked} lanes (the F5 class - bot-minted pull"
+                echo "request runs wait for approval). They are a wait, not a"
+                echo "red - nothing failed. To land this pull request: approve"
+                echo "the held runs (runbook b, docs/MAINTENANCE.md section 1)"
+                echo "or push this head from the owner account (runbook a);"
+                echo "the merge rides the battery once it greens. Unattended,"
+                echo "the task pull request expiry sweep closes it after its"
+                echo "window - the queue stays clean either way."
+              } > parked_body.txt
+              gh pr comment "$BRANCH" --body-file parked_body.txt \
+                || echo "parked-note comment refused (no open pull request?)" >&2
+            fi
+          fi
           rerun_issued=0
           for attempt in $(seq 1 140); do
             state_line="$(gh pr view "$BRANCH" \
@@ -334,6 +373,12 @@ jobs:
               # $lane for jq to see - they are not shell expansions, so
               # the single-quote warning is a false positive here.
               # shellcheck disable=SC2016
+              # night-independent-10: action_required is absent from the
+              # FAIL bucket on purpose - a parked hold is a wait (the
+              # one-time comment above names the runbook b door), and
+              # the floor check below still refuses to merge on any
+              # lane that is not completed-green, so an unproven run
+              # can never ride into the merge.
               verdict="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$head_sha&per_page=100" --jq '
                 ([.workflow_runs[] | select(.name != "Dragon Guard - Task Ship")]) as $runs |
                 (["Dragon Guard - CI", "Dragon Guard - Gate-keepers",
@@ -348,7 +393,6 @@ jobs:
                   "Dragon Guard - realtime resource contract test",
                   "netrunner-night-C77"]) as $lanes |
                 if any($runs[]; .conclusion == "failure" or .conclusion == "timed_out"
-                       or .conclusion == "action_required"
                        or .conclusion == "startup_failure") then "FAIL"
                 elif ($runs | length > 0) and
                   ($lanes | all(. as $lane | $runs | any(.[];
@@ -364,7 +408,7 @@ jobs:
                     .workflow_runs[]
                     | select(.name != "Dragon Guard - Task Ship")
                     | select(.conclusion == "failure" or .conclusion == "timed_out" or
-                             .conclusion == "action_required" or .conclusion == "startup_failure")
+                             .conclusion == "startup_failure")
                     | "  - \(.name): \(.conclusion) (run \(.id))"' || true
                   # night-independent-2 (the bounded re-run): a single
                   # first red earns exactly one re-run round on the
@@ -433,7 +477,7 @@ jobs:
                       .workflow_runs[]
                       | select(.name != "Dragon Guard - Task Ship")
                       | select(.conclusion == "failure" or .conclusion == "timed_out" or
-                               .conclusion == "action_required" or .conclusion == "startup_failure")
+                               .conclusion == "startup_failure")
                       | "- \(.name): \(.conclusion) (run \(.id))"' || true)"
                     {
                       echo "Task Ship (night-independent-4b): the battery stayed red after"
