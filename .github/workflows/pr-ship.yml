@@ -27,6 +27,15 @@
 #   open review queue, never a graveyard of merged garbage that
 #   could reopen a ghost pull request).
 #
+#   night-independent-8 (2026-12-11): the queue's unapproved tail
+#   also decays now — the sibling Task PR Expiry sweep (pr-expiry.yml,
+#   hourly) closes a task pull request with no approving review past
+#   the expiry window (one day by default) and deletes its head
+#   branch, so an absent owner cannot stack the review queue this
+#   lane is the merge door for. The keep signals (an approving review,
+#   a draft, the pr-keep label) are the owner's controls on that
+#   sibling lane.
+#
 # Why the review path at all, when the rulesets once let an
 # OrganizationAdmin bypass push the retired MAINTENANCE_PAT straight
 # to main? Both seats are gone now (night-independent-4: the bypass

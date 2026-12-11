@@ -125,13 +125,18 @@ maintenance.yml, crates-io.yml, and (since night-cyber-blade-6)
 pr-ship.yml, the task ship lane whose wait loop must outlive the
 battery it waits for — keep their larger caps (and, where they had
 one, their clock), because a release build, a dependency sweep, or
-a merge-wait is not a per-push test.
+a merge-wait is not a per-push test. The same exception carries
+(since night-independent-8) pr-expiry.yml, the task pull request
+expiry sweep — the review queue's own age is state no commit event
+carries, so the lane rides an hourly clock at the 10-minute floor.
 
 No test lane rides a schedule (the same law): every test is
 trigger-by-commit on main. The NIGHT-improve-9 one-clock design
 (daily/weekly cron slots for scanners, fuzz, miri, the verify lane)
 is retired; only the exception workflows above may keep a
-`schedule:` trigger. The deep fuzz session rides the dispatch
+`schedule:` trigger (pr-expiry.yml rides the exception the same way
+maintenance.yml does — the queue it watches decays without commits).
+The deep fuzz session rides the dispatch
 button's `deep` input instead of a clock.
 
 `scripts/gates/check-timeout-caps.py` (wired into

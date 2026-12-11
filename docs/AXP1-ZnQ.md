@@ -227,7 +227,12 @@ its re-run ships nothing), rebase-merges to main (night-independent-4b:
 the ruleset allows merge and rebase only, squash excluded), and deletes
 the merged head branch —
 the unfiltered battery proves the swept lane on the exact head the
-merge lands, and the remote branch list stays the open review queue.
+merge lands, and the remote branch list stays the open review queue
+— and since night-independent-8 that queue decays too: the Task PR
+Expiry sweep (`pr-expiry.yml`, hourly) closes an unapproved task
+pull request past its expiry window (one day by default) and deletes
+the head branch, so an absent month cannot stack the queue the
+Sunday sentinel re-enters.
 The refresher never blocks the ship lane: it exits 0
 with warnings recorded; the red stays the verdict step's (AXP1-ZnQ —
 Architect's eXecution Protocol 1 — and its own exit-1 law).

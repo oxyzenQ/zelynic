@@ -18,7 +18,9 @@ Three laws, one gate:
    ceiling by the law's own exception — they still carry the floor.
 3. No test lane rides a schedule: every test is trigger-by-commit on
    main. Only the law's exception workflows (release, reproducible,
-   maintenance, crates-io) may keep a `schedule:` trigger.
+   maintenance, crates-io, and the two added by name below - pr-ship
+   on the ceiling side, pr-expiry on the schedule side) may keep a
+   `schedule:` trigger.
 
 The parser is deliberately dependency-free (the estate's other
 workflow gate, check-actions-pins.sh, reads the same files with plain
@@ -51,6 +53,12 @@ EXEMPT_WORKFLOWS = {
     "maintenance.yml",
     "crates-io.yml",
     "pr-ship.yml",
+    # night-independent-8 (2026-12-11): the task PR expiry sweep is a
+    # maintenance-critical lane watching the review queue's own age
+    # — state no commit event carries, the same class maintenance.yml
+    # belongs to — so it keeps its hourly schedule by the law's own
+    # exception (its 10-minute cap still rides the floor).
+    "pr-expiry.yml",
 }
 
 JOBS_RE = re.compile(r"^jobs:\s*$")
