@@ -36,7 +36,7 @@
 
 [package]
 name = "zelynic-fuzz"
-version = "80.5.0-rc.4"
+version = "80.5.0"
 publish = false
 edition = "2024"
 

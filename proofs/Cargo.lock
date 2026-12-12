@@ -238,7 +238,7 @@ dependencies = [
 
 [[package]]
 name = "zelynic-proofs"
-version = "80.5.0-rc.4"
+version = "80.5.0"
 dependencies = [
  "proptest",
 ]
